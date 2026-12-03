@@ -19,6 +19,10 @@ on:
       from:
         description: Optional first date YYYY-MM-DD
         required: false
+      tries:
+        description: How many times to retry when Gemini is busy (each retry only fills the missing blogs, 15 minutes apart)
+        default: '6'
+        required: false
 
 permissions:
   contents: read
@@ -26,7 +30,7 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,11 +47,20 @@ jobs:
           MONTH: ${{ inputs.month }}
           COUNT: ${{ inputs.count }}
           FROM: ${{ inputs.from }}
+          TRIES: ${{ inputs.tries || '6' }}
         run: |
           set -- "$BUSINESS" "$MONTH"
           if [ -n "$COUNT" ]; then set -- "$@" --count "$COUNT"; fi
           if [ -n "$FROM" ]; then set -- "$@" --from "$FROM"; fi
-          npm run blogs -- "$@"
+          # Gemini is often busy (429/503). Each try keeps the blogs already in the CSV and writes only the missing ones.
+          for try in $(seq 1 "$TRIES"); do
+            echo "::group::try $try"
+            if npm run blogs -- "$@"; then echo "::endgroup::"; exit 0; fi
+            echo "::endgroup::"
+            if [ "$try" = "$TRIES" ]; then echo "::error::Blogs still missing after $TRIES tries; the CSV has the ones that were written."; exit 1; fi
+            echo "Waiting 15 minutes, then filling only the missing blogs"
+            sleep 900
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
