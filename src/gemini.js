@@ -3,10 +3,13 @@ const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 // Gemini often answers 429/500/503 ("high demand") for a short while: wait and try again instead of losing the whole run.
 const RETRY = new Set([429, 500, 502, 503, 504]);
+// A 429 for the DAILY quota (free tier: a few requests per model per day) does not clear by waiting minutes:
+// don't retry it, only try another model (each model has its own daily quota).
+export const isDailyQuota = body => /PerDay|per day/i.test(JSON.stringify(body?.error || ''));
 export async function withRetry(call, { tries = 5, wait = ms => new Promise(r => setTimeout(r, ms)), baseMs = 5000 } = {}) {
   for (let i = 1; ; i++) {
     try { return await call(); } catch (e) {
-      if (i >= tries || !RETRY.has(e.status)) throw e;
+      if (i >= tries || !RETRY.has(e.status) || e.daily) throw e;
       const ms = baseMs * 2 ** (i - 1);
       console.log(`  Gemini busy (${e.status}), retrying in ${Math.round(ms / 1000)}s (${i}/${tries - 1})`);
       await wait(ms);
@@ -45,7 +48,7 @@ export async function geminiJson(opts, { list = listTextModels, retry = {}, log 
   const env = (process.env.GEMINI_FALLBACK_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);
   const alts = (env.length ? env : await list(opts.apiKey)).filter(m => m !== first && m !== opts.model).slice(0, 3);
   for (const model of alts) {
-    log(`  ${first} still busy, trying ${model}`);
+    log(`  ${first} ${lastErr.daily ? 'daily quota used up' : 'still busy'}, trying ${model}`);
     try {
       const out = await withRetry(() => geminiJsonOnce({ ...opts, model }), { ...retry, tries: 3 });
       switched.set(opts.model, model);
@@ -53,7 +56,7 @@ export async function geminiJson(opts, { list = listTextModels, retry = {}, log 
       return out;
     } catch (e) {
       if (!RETRY.has(e.status) && e.status !== 404) throw e;
-      lastErr = e;
+      if (!(lastErr.daily && e.status === 404)) lastErr = e;
     }
   }
   throw lastErr;
@@ -70,7 +73,10 @@ async function geminiJsonOnce({ apiKey, model, prompt, schema, temperature = 0.9
     }),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(`Gemini ${res.status}: ${body.error?.message || res.statusText}`), { status: res.status });
+  if (!res.ok) {
+    const daily = res.status === 429 && isDailyQuota(body);
+    throw Object.assign(new Error(`Gemini ${res.status}: ${daily ? 'DAILY QUOTA used up for this key (free tier); it resets at 13:30 IST, or turn on billing for the key. ' : ''}${body.error?.message || res.statusText}`), { status: res.status, daily });
+  }
   const text = body.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
   if (!text) throw new Error(`Gemini returned no text (finishReason: ${body.candidates?.[0]?.finishReason || 'unknown'})`);
   return JSON.parse(text);

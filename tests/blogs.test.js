@@ -187,3 +187,16 @@ test('blogs may not target an area or page the site already has, nor repeat a ke
   assert.match(prompt, /angle: a printable checklist/);
   assert.match(prompt, /golf course road/);
 });
+
+test('daily quota 429 is not retried, busy 429 is', async () => {
+  const { withRetry, isDailyQuota } = await import('../src/gemini.js');
+  const day = { error: { details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] }] } };
+  assert.equal(isDailyQuota(day), true);
+  assert.equal(isDailyQuota({ error: { message: 'high demand' } }), false);
+  let n = 0;
+  await assert.rejects(withRetry(async () => { n++; throw Object.assign(new Error('q'), { status: 429, daily: true }); }, { wait: async () => {} }));
+  assert.equal(n, 1);
+  n = 0;
+  await assert.rejects(withRetry(async () => { n++; throw Object.assign(new Error('b'), { status: 429 }); }, { tries: 3, wait: async () => {} }));
+  assert.equal(n, 3);
+});

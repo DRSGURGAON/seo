@@ -48,7 +48,8 @@ async function main() {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, blogSummary(all, { id, month }));
   if (have < allDates.length) {
     console.log(`${allDates.length - have} blog(s) still missing${rows.stopped ? ' (Gemini unavailable)' : ''}: run the same command again to fill only those.`);
-    process.exitCode = 1;
+    // Exit 3 = daily quota used up: retrying the same day is pointless (the Action stops instead of waiting).
+    process.exitCode = /DAILY QUOTA/.test(rows.stopped || '') ? 3 : 1;
   }
 }
 await main().catch(e => { console.error(e.message); process.exitCode = 1; });
