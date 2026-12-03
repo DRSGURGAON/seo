@@ -1,5 +1,6 @@
 // Validates a business's posts against its post_rules. Returns a list of problem strings.
 import { findDuplicates, similarity } from './similarity.js';
+import { BLOG_RULES } from './blogs.js';
 
 export function checkPosts(biz, posts) {
   const r = biz.post_rules, tol = r.length_tolerance || 0, problems = [];
@@ -30,5 +31,16 @@ export function checkAcrossProfiles(profiles) {
           if (s > max) problems.push(`${A.biz.id} ${pa.id} & ${B.biz.id} ${pb.id}: similarity ${s.toFixed(2)} across profiles`);
         }
     }
+  return problems;
+}
+
+// Website blogs (<id>_blogs): length, no phone numbers, no near-copies of each other.
+export function checkBlogs(biz, blogs) {
+  const r = { ...BLOG_RULES, ...(biz.blog_rules || {}) }, problems = [];
+  blogs.forEach(b => {
+    if (b.words < r.min_words || b.words > r.max_words) problems.push(`blog ${b.id}: ${b.words} words, must be ${r.min_words}-${r.max_words}`);
+    if (/(\+?\d[\d\s-]{8,}\d)/.test(`${b.title} ${b.body}`)) problems.push(`blog ${b.id}: remove the phone number (the page has its own Call button)`);
+  });
+  findDuplicates(blogs.map(b => b.body), r.max_similarity).forEach(d => problems.push(`blogs ${blogs[d.i].id} & ${blogs[d.j].id}: similarity ${d.s}`));
   return problems;
 }
