@@ -4,7 +4,7 @@ Owner: Pradeep (Gurgaon). Businesses: American Express Packers and Movers (amex)
 
 ## What this does
 Generate unique SEO Google Business Profile posts per business, one per day, and publish them in two places:
-1. Google (via Localo scheduling today; Google Business Profile API later, access was rejected twice).
+1. Google: scheduled in Google's own Business Profile editor (schedule option), by hand or with the gbp skill in the browser. No Localo (dropped 2026-12-03) and no GBP API (rejected twice, not pursued).
 2. The business website, via `widget/gbp-posts.js` reading `out/<id>/posts.json` ("one post, two outputs").
 
 ## Rules
@@ -33,4 +33,5 @@ amex81 (Sector 81 profile, 2026-11-24): 30 posts in amex81_posts and scheduled i
 One-prompt flow (2026-11-24): skill `.claude/skills/gbp/SKILL.md` ("<id> ke 30 posts") plans dates from the live sheet (`node scripts/batch.js plan`), checks a written batch against all existing posts (`stage`, src/batch.js), pastes it into `<id>_posts`, runs the Sync Action and schedules each post in Localo with the built-in browser. Localo has no public API, so the Localo step is browser automation.
 Plans and business types (2026-11-24): Businesses columns `plan` (3500 = 20 posts/month spread over the month, 5000 = 30, empty = daily; src/plans.js) and `category` (business type used in prompts, default packers and movers). Offer posts are each business's own, on top of the plan. New client keywords: skill `.claude/skills/gbp-research` + `node scripts/suggest.js`.
 StorageWale (2026-11-24): website only (no GBP profile), one profile per city page: storagewale-gurgaon / -bangalore / -pune (rows 5-7, plan 5000, category managed storage, tabs <id>_posts). `stage` checks new posts against every other business so the cities never copy each other. Widget per city page reads its own out/<id>/posts.json.
+Localo dropped (2026-12-03): gbp skill step 5 schedules on Google directly. Localo-hosted photos: run the "Copy photos into the repo" Action (scripts/mirror-photos.js -> photos/pool + photos/mirror.json), then Sync; sync swaps the URLs. Do this before the Localo plan ends.
 Next: topic engine, DRS and StorageWale details, Drive photo pool, `localo_location` = Localo place id per business (used by the skill).

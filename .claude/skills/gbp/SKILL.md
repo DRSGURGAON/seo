@@ -1,15 +1,15 @@
 ---
 name: gbp
-description: One-prompt GBP posts for a business - "amex81 ke 30 posts", "drs ka January", "storagewale ke 15 post schedule karo". Plans the next free dates from the Google Sheet, writes unique SEO posts, adds them to the <id>_posts tab, and schedules every post in Localo with photo and Call now, using the built-in browser. Use whenever Pradeep names a business and asks for posts, a month, or scheduling.
+description: One-prompt GBP posts for a business - "amex81 ke 30 posts", "drs ka January", "storagewale ke 15 post schedule karo". Plans the next free dates from the Google Sheet, writes unique SEO posts, adds them to the <id>_posts tab, and schedules every post on Google (Business Profile scheduler) with photo and Call now, using the built-in browser. Use whenever Pradeep names a business and asks for posts, a month, or scheduling.
 ---
 
-# GBP batch: sheet + Localo from one prompt
+# GBP batch: sheet + Google scheduling from one prompt
 
 Pradeep says a business id (Businesses tab `id`, e.g. `amex`, `amex81`, `drs`) and either a count ("30 posts") or a month ("January"). Default: next month, sized by the business's plan.
 
 Plans (Businesses tab `plan`, src/plans.js): `3500` = 20 posts a month spread over the whole month, `5000` = 30 (daily), empty = daily. With `--month` the plan is the quota (minus posts that month already has); with `--count` the posts are spaced the same way. Offer posts (`type = offer`) are the business's own offers, on top of the plan. A new business with no keywords yet: run the gbp-research skill first. Do everything below without asking, in order, and report at the end. Stop and ask only where this file says "stop".
 
-Browser: always the **built-in browser** (`mcp__Claude_Browser__*`), never Claude in Chrome. Pradeep signs in to Google and Localo there once; if a sign-in page shows up, stop and ask him to sign in in the browser pane, then continue.
+Browser: always the **built-in browser** (`mcp__Claude_Browser__*`), never Claude in Chrome. Pradeep signs in to Google there once; if a sign-in page shows up, stop and ask him to sign in in the browser pane, then continue.
 
 Never do: change other businesses' rows or tabs, edit `businesses/*.json` or `out/*/posts.json` by hand, publish "now" instead of scheduling, type passwords.
 
@@ -20,7 +20,7 @@ node scripts/batch.js plan <id> --count 30        # or: --month 2027-01
 ```
 Reads the live sheet (`GBP_SHEET_ID` in `.env`; if missing, write `GBP_SHEET_ID=<sheet id>` into `.env`, it is git-ignored) and writes `out/<id>/batch/plan.json`: dates (the day after the last post, never today or earlier), one posting time per date (business rule), the sheet row to paste at, keywords, services, areas, season, and titles to avoid.
 - "No business" / "No <id>_posts tab": stop and tell Pradeep exactly what to add (row in Businesses; tab made by duplicating any `*_posts` tab and keeping only the header row).
-- If `out/<id>/batch/localo.json` exists from an earlier run and the sheet already holds those posts, skip to step 5 (resume): only the Localo part was unfinished.
+- If `out/<id>/batch/localo.json` exists from an earlier run and the sheet already holds those posts, skip to step 5 (resume): only the scheduling part was unfinished. (The file keeps its old name; it is the per-post schedule list.)
 
 ## 2. Write the posts
 
@@ -34,7 +34,7 @@ Write `out/<id>/batch/posts.json`: an array, one object per planned date, in dat
 ```
 node scripts/batch.js stage <id> out/<id>/batch/posts.json
 ```
-It checks every post against everything already in the sheet and the rest of the batch (length, both keywords, phone numbers, similarity < max_similarity, repeated titles, taken dates). On PROBLEM lines rewrite only those posts and stage again until it passes. Output: `sheet.tsv`, `NN.txt` (Localo text per post), `localo.json`.
+It checks every post against everything already in the sheet and the rest of the batch (length, both keywords, phone numbers, similarity < max_similarity, repeated titles, taken dates). On PROBLEM lines rewrite only those posts and stage again until it passes. Output: `sheet.tsv`, `NN.txt` (post text), `localo.json` (schedule list).
 
 ## 3. Add the posts to the sheet
 
@@ -50,31 +50,27 @@ Gotchas: keystrokes typed right after the page loads can land in a cell; if a ce
 
 `gh workflow run sync.yml --ref main`, then `gh run watch` on that run. It commits `out/<id>/posts.json` on main only if every post passes. Report if it fails; do not retry blindly.
 
-## 5. Schedule in Localo
+## 5. Schedule on Google (no Localo)
 
-Website-only business (no Google profile yet: `gbp_profile_url` and `localo_location` both empty, e.g. StorageWale today): skip this step and say so in the report; the posts still reach the website through step 4.
+Localo is no longer used. Posts are scheduled in Google's own Business Profile editor (it has a schedule option for updates, set date and time). Website-only business (`gbp_profile_url` empty, e.g. StorageWale today): skip this step and say so in the report; the posts still reach the website through step 4.
 
-Profile: `https://app.localo.com/place-place/<localo_location>/posts/scheduled`. If `localo_location` is empty, open https://app.localo.com, find the profile whose address matches the business, take the id from its URL (`/place-place/<id>/...`) and tell Pradeep to put it in the `localo_location` cell (do not write it yourself).
+Open the profile: `gbp_profile_url` from plan.json if set, else Google Search for the business name and pick the profile with the matching address (the signed-in account must be an owner/manager: "Your business on Google" panel appears). If a sign-in page shows up, stop and ask Pradeep to sign in in the browser pane.
 
-Before posting, read what is already scheduled (JS on the Scheduled page, after it loads):
-```js
-[...document.body.innerText.matchAll(/will go live on ([A-Za-z]+ \d+, \d{4}) at ([0-9:]+ [AP]M)/g)].map(m => m[1] + ' ' + m[2])
-```
-Skip every planned date that already has a post there (never two posts on one day). Count the photos once: Content > Photos, or the "Select from your published photos" picker. Photo for post n = picker photo number `(daily_count + n - 1) % photo_count` (rotation, row by row, left to right).
+Before posting, open the profile's Updates/Posts list (scheduled tab if shown) and note every date that already has an update. Skip those planned dates (never two posts on one day).
 
-Click by `find` refs (Create post, Manually, Select date, Select time, "Your post appears here", Select from your published photos, Use this photo, the combobox), not fixed coordinates: the pane size changes the layout. The dialog is one column in a narrow pane; check the post with JS instead of the preview: `const d=document.querySelector('[role=dialog]'); [...d.querySelectorAll('input')].map(i=>i.value)` (date, time), `/Call now/.test(d.innerText)`, the `NNN / 1500` counter, and `d.querySelectorAll('img').length` > 0.
+Photo for each post: the post's `image` from `out/<id>/posts.json` after step 4 (a repo copy on raw.githubusercontent.com, or empty). Download it first with Bash into `out/<id>/batch/NN.jpg` (`curl -sL -o out/<id>/batch/NN.jpg "<url>"`) so it can be uploaded from the computer. No image: use one of the profile's own photos if the editor offers a picker, else stop and ask.
 
-For each remaining post in `localo.json`, in order:
-1. Click **Create post**, wait 3 s, scroll the dialog to the top (it reopens at the last scroll position).
-2. Click **Manually** (date and time). In the date box select all and type `YYYY-MM-DD`, Enter. In the time box select all, type `HH:MM`, click the picker's **OK** (wait 1 s, it may need a second click).
-3. In "Generate content" click **Manual**. Put the text of `NN.txt` in "Your post appears here" with **form_input** on that textbox (title, newline, text; clipboard paste does not work in the built-in browser). The counter must show the post's `chars`.
-4. Scroll the dialog fully down, click **Select from your published photos**, click the photo, wait 1 s, click **Use this photo**. If the picker did not open, do not click where "Use this photo" would be: that spot is the Schedule button.
-5. Scroll fully down, set the call-to-action dropdown to **Call now**.
-6. Verify before scheduling (zoom/screenshot): preview shows the photo and "Call now", the date box and time box show the planned values. Fix anything wrong first.
-7. Click **Schedule**, wait 3 s, confirm the "Post scheduled" toast.
+Click by `find` refs / visible text, never fixed coordinates. For each remaining post in `localo.json` (same per-post data: date, time, text file `NN.txt`), in order:
+1. Click **Add update** (or "Add post" > "Add update"). Wait 3 s for the editor.
+2. Photo: **Add photos** > upload `out/<id>/batch/NN.jpg` (or pick from the profile's photos). Wait until the thumbnail shows.
+3. Description: put the text of `NN.txt` (title, newline, text) with **form_input**; confirm the character count is the post's `chars` and under 1500.
+4. Button: **Add a button** > **Call now** (uses the profile phone number).
+5. Schedule: open the schedule option (clock icon / "Schedule"), set the planned date and time (IST). If the editor has no schedule option or the date is beyond what it allows, do not publish: stop and tell Pradeep how far ahead it lets you schedule.
+6. Verify (zoom/screenshot): photo, full text, Call now, the date and time shown. Fix anything first.
+7. Click **Schedule** (never "Post"/"Publish now"), wait 3 s, confirm it shows in the scheduled list.
 
-If a post went out wrong, fix it with that post's **Edit Post > Edit Post** (same dialog, **Schedule** saves). Never leave a second copy: if one was created, delete the extra only after telling Pradeep which.
+If a post went out wrong, edit it from the scheduled list. Never leave a second copy: if one was created, delete the extra only after telling Pradeep which. If the screens differ a lot from this description, stop after the first post and describe what you see.
 
 ## 6. Verify and report
 
-Reload the Scheduled page, run the JS above: every planned date must appear exactly once at its time. Also check each card has an image and "Call now". Then reply in Hinglish, short: how many posts, date range, times, sheet rows, Action result, anything skipped or fixed, and one screenshot of the Scheduled list. Delete nothing in `out/<id>/batch/` (git-ignored) until the next run.
+Reload the profile's scheduled updates list: every planned date must appear exactly once at its time. Also check each card has an image and "Call now". Then reply in Hinglish, short: how many posts, date range, times, sheet rows, Action result, anything skipped or fixed, and one screenshot of the scheduled list. Delete nothing in `out/<id>/batch/` (git-ignored) until the next run.

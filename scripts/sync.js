@@ -5,6 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadWorkbook, parseWorkbook, feedHeader, blogFeed } from '../src/sheet.js';
 import { checkPosts, checkBlogs, checkAcrossProfiles } from '../src/check.js';
+import { applyMirror, MIRROR_FILE } from '../src/mirror.js';
 
 const args = process.argv.slice(2);
 const file = args.includes('--file') ? args[args.indexOf('--file') + 1] : null;
@@ -27,6 +28,12 @@ async function main() {
     console.log(`\n${errors.length} error(s) in the sheet. Nothing written, fix the sheet and run again.`);
     process.exitCode = 1;
     return;
+  }
+
+  // Photos already copied into the repo (npm run photos:mirror) replace their Localo URLs.
+  if (existsSync(MIRROR_FILE)) {
+    const n = applyMirror(businesses, JSON.parse(readFileSync(MIRROR_FILE, 'utf8')));
+    if (n) console.log(`${n} photo link(s) switched to the repo copies (${MIRROR_FILE}).`);
   }
 
   const writeIfChanged = (path, data) => {

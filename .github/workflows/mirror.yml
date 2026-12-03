@@ -1,0 +1,47 @@
+# Actions tab > "Copy photos into the repo" > Run workflow.
+# Downloads every Localo-hosted (or other outside) photo used in out/*/posts.json and photos.json into
+# photos/pool/ and records it in photos/mirror.json. The next "Sync posts from Google Sheet" run then
+# puts the repo copies in posts.json, so photos keep working after Localo is cancelled.
+name: Copy photos into the repo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sheet-sync
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Copy photos
+        run: npm run photos:mirror
+      - name: Commit photos
+        if: always()
+        run: |
+          git add photos/pool photos/mirror.json
+          if git diff --cached --quiet; then echo "Nothing new to copy." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git diff --cached --stat | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Copy photos into the repo"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            echo "Push attempt $i failed, retrying..."; sleep $((i * 5))
+          done
+          echo "::error::Could not push to main after 3 tries. Run this Action again."
+          exit 1
