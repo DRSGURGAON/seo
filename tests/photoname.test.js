@@ -8,7 +8,8 @@ test('photoMeta: photo description + the post keyword, city added once', () => {
   assert.deepEqual(photoMeta(biz, { topic: 'sofa packing for house shifting' }, { alt: 'packing team wrapping a sofa' }),
     { alt: 'Packing team wrapping a sofa – sofa packing for house shifting in Gurgaon', file: 'sofa-packing-for-house-shifting-in-gurgaon' });
   assert.deepEqual(photoMeta(biz, { keyword: 'what affects house shifting cost in gurgaon' }, { alt: '' }),
-    { alt: 'What affects house shifting cost in gurgaon – American Express Packers and Movers', file: 'what-affects-house-shifting-cost-in-gurgaon' });
+    { alt: 'What affects house shifting cost in Gurgaon – American Express Packers and Movers', file: 'what-affects-house-shifting-cost-in-gurgaon' });
+  assert.equal(photoMeta(biz, { topic: 'parking rules in sector 57 gurgaon' }).alt, 'Parking rules in Sector 57 Gurgaon – American Express Packers and Movers');
   assert.equal(photoMeta(biz, { title: 'Moving before Diwali?' }).file, 'moving-before-diwali-in-gurgaon');
 });
 
