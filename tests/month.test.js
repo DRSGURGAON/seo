@@ -21,9 +21,10 @@ test('dayAfter rolls over months', () => {
   assert.equal(dayAfter('2026-11-30'), '2026-12-01');
 });
 
-test('pickPhotos continues the rotation after the last used photo', () => {
+test('pickPhotos: never-used photos first, then the one used longest ago', () => {
   const photos = [{ id: 'p1', url: 'u1' }, { id: 'p2', url: 'u2' }, { id: 'p3', url: 'u3' }];
-  assert.deepEqual(pickPhotos(photos, [{ image: 'u2' }], 4), ['p3', 'p1', 'p2', 'p3']);
+  assert.deepEqual(pickPhotos(photos, [{ image: 'u2' }], 4), ['p1', 'p3', 'p2', 'p1']);
+  assert.deepEqual(pickPhotos(photos, [{ image: 'u1' }, { image: 'u3' }, { image: 'u2' }, { image: 'u1' }], 3), ['p3', 'p2', 'p1']);
   assert.deepEqual(pickPhotos(photos, [], 2), ['p1', 'p2']);
   assert.deepEqual(pickPhotos([], [], 2), ['', '']);
 });

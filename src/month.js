@@ -33,13 +33,18 @@ export function dayAfter(iso) {
 
 export const isOffer = p => p.type === 'offer';
 
-// Continue the photo rotation after the last photo used by existing daily posts (offer posts don't count).
+// Photos for the next `count` posts: never-used photos first (new uploads go out first), then the ones
+// used longest ago, so nothing repeats until the whole pool has been used. Offer posts don't count.
 export function pickPhotos(photos, existing, count) {
   if (!photos.length) return Array(count).fill('');
-  const daily = existing.filter(p => !isOffer(p));
-  const lastUrl = daily.length ? daily[daily.length - 1].image : '';
-  const start = (photos.findIndex(p => p.url === lastUrl || p.id === lastUrl) + 1) % photos.length;
-  return Array.from({ length: count }, (_, i) => photos[(start + i) % photos.length].id);
+  const lastUse = new Map();
+  existing.filter(p => !isOffer(p)).forEach((p, pos) => {
+    const i = photos.findIndex(ph => ph.url === p.image || ph.id === p.image);
+    if (i >= 0) lastUse.set(i, pos);
+  });
+  const at = i => (lastUse.has(i) ? lastUse.get(i) : -1);
+  const order = photos.map((_, i) => i).sort((a, b) => at(a) - at(b) || a - b);
+  return Array.from({ length: count }, (_, i) => photos[order[i % order.length]].id);
 }
 
 // A different posting time for every date (HH:MM), spread over `window` (whole day by default), never on :00 or :30,

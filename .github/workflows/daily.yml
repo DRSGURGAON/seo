@@ -40,6 +40,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: New photos from Google Drive into the Photos tab (so today's posts can use them)
+        if: ${{ !inputs.dry }}
+        run: node scripts/drive-photos.js
       - name: Read the newest sheet (so the queue sees today's edits; nothing is committed here)
         env:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}

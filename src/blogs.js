@@ -3,7 +3,7 @@
 // The sheet's <id>_blogs tab is the source of truth; `npm run blogs` fills it, `npm run sync` writes out/<id>/blogs.json.
 import { aeoProblems, AEO_BRIEF } from './quality.js';
 import { similarity } from './similarity.js';
-import { seasonFor } from './month.js';
+import { seasonFor, pickPhotos } from './month.js';
 
 export const BLOG_RULES = { min_words: 700, max_words: 1400, max_similarity: 0.3, per_month: 8 };
 const PHONE_RE = /(\+?\d[\d\s-]{8,}\d)/;
@@ -191,12 +191,11 @@ export async function generateBlogs({ biz, existing = [], siblings = [], dates, 
     accepted.push({ ...ok, date });
     log(`  ${date}: "${ok.title}" (${wordCount(ok.body)} words)`);
   }
-  // Rotate photos, continuing after the last photo an existing blog used.
-  const lastImg = existing.at(-1)?.image;
-  const start = photos.length ? (photos.findIndex(p => p.id === lastImg || p.url === lastImg) + 1) % photos.length : 0;
+  // Never-used photos first, then the ones used longest ago (same rule as posts).
+  const imgs = pickPhotos(photos, existing, accepted.length);
   const rows = accepted.map((b, i) => ({
     id: `${biz.id}-blog-${b.date.replace(/-/g, '')}`, date: b.date, slug: b.slug, title: b.title, description: b.description, keyword: b.keyword,
-    body: b.body, image: photos.length ? photos[(start + i) % photos.length].id : '', status: 'scheduled', words: wordCount(b.body), notes: 'gemini',
+    body: b.body, image: imgs[i], status: 'scheduled', words: wordCount(b.body), notes: 'gemini',
   }));
   if (stopped) rows.stopped = stopped;
   return rows;

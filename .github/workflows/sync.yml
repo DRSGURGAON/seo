@@ -32,13 +32,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: New photos from Google Drive (GBP Photos > <business id>) into the Photos tab
+        env:
+          SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
+          SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
+        run: node scripts/drive-photos.js
       - name: Sync from the sheet (stops here if any post fails the checks)
         env:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
         run: npm run sync
+      - name: Copy new photos into the repo, then point the JSON at the copies
+        env:
+          GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
+        run: |
+          before=$(git hash-object photos/mirror.json 2>/dev/null || true)
+          npm run photos:mirror || echo "::warning::Some photos could not be copied; they keep their outside link for now."
+          if [ "$(git hash-object photos/mirror.json 2>/dev/null || true)" != "$before" ]; then npm run sync; fi
       - name: Commit changes
         run: |
-          git add businesses out
+          git add businesses out photos/pool photos/mirror.json
           if git diff --cached --quiet; then
             echo "Sheet and repo already match, nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0

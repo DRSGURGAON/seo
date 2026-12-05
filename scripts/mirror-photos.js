@@ -17,8 +17,12 @@ mkdirSync('photos/pool', { recursive: true });
 let failed = 0;
 for (const url of todo) {
   try {
-    const res = await fetch(url);
-    const type = res.headers.get('content-type') || '';
+    let res = await fetch(url), type = res.headers.get('content-type') || '';
+    // Drive thumbnail not ready yet (fresh upload): take the original file instead.
+    const drive = url.match(/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)/);
+    if (drive && (!res.ok || !type.startsWith('image/'))) {
+      res = await fetch(`https://drive.google.com/uc?export=download&id=${drive[1]}`); type = res.headers.get('content-type') || '';
+    }
     if (!res.ok || !type.startsWith('image/')) throw new Error(`HTTP ${res.status} ${type}`);
     const path = mirrorPath(url, type);
     writeFileSync(path, Buffer.from(await res.arrayBuffer()));

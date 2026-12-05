@@ -4,6 +4,7 @@
 // The URL goes into the repo secret SHEET_IMPORT_URL, the token into SHEET_IMPORT_TOKEN.
 // Safety: it only ADDS rows. It never changes or deletes a row, and it skips any row whose id is already in the tab.
 // Never commit the real token: this repo is public.
+// Also adds new photos from Drive > GBP Photos > <business id> to the Photos tab (action drive-photos, below).
 const TOKEN = 'PASTE_TOKEN_HERE';
 const TAB_RE = /^[a-z0-9][a-z0-9-]*_(blogs|posts)$/;
 
@@ -12,6 +13,7 @@ function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad JSON' }); }
   if (!TOKEN || TOKEN === 'PASTE_TOKEN_HERE' || req.token !== TOKEN) return out({ ok: false, error: 'wrong token' });
+  if (req.action === 'drive-photos') return out(drivePhotos());
   if (!TAB_RE.test(req.tab || '')) return out({ ok: false, error: 'tab not allowed: ' + req.tab });
   const columns = req.columns || [], rows = req.rows || [];
   if (!columns.includes('id')) return out({ ok: false, error: 'columns must include id' });
@@ -44,3 +46,66 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
+
+// ---- Photos from Google Drive -------------------------------------------------------------------------
+// Pradeep drops photos into Drive > "GBP Photos" > <business id> (folders are made here on the first run).
+// Every new image there becomes a row in the Photos tab (photo_id = drive-<file id>), shared as
+// "anyone with the link can view" so the GitHub Action can copy it into the repo. Rows are only ADDED,
+// never changed; deleting a photo from Drive does not remove its row (remove the row by hand if needed).
+const PHOTO_ROOT = 'GBP Photos';
+
+function drivePhotos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ids = bizIds_(ss);
+  const root = folder_(DriveApp.getRootFolder(), PHOTO_ROOT);
+  const sh = ss.getSheetByName('Photos') || ss.insertSheet('Photos');
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, 5).setValues([['business_id', 'photo_id', 'url', 'alt', 'last_used']]);
+  const header = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map(h => String(h).trim().toLowerCase());
+  const pidCol = header.indexOf('photo_id');
+  const last = sh.getLastRow();
+  const have = new Set(last > 1 && pidCol >= 0 ? sh.getRange(2, pidCol + 1, last - 1, 1).getValues().map(r => String(r[0]).trim()) : []);
+  const add = [], added = {}, failed = [];
+  ids.forEach(id => {
+    const files = folder_(root, id).getFiles();
+    while (files.hasNext()) {
+      const f = files.next();
+      if (!/^image\//.test(f.getMimeType())) continue;
+      const pid = 'drive-' + f.getId();
+      if (have.has(pid)) continue;
+      try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { failed.push(f.getName()); continue; }
+      const row = { business_id: id, photo_id: pid, url: 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w1600', alt: alt_(f.getName()), last_used: '' };
+      add.push(header.map(h => row[h] != null ? row[h] : ''));
+      have.add(pid);
+      added[id] = (added[id] || 0) + 1;
+    }
+  });
+  if (add.length) {
+    const range = sh.getRange(last + 1, 1, add.length, header.length);
+    range.setNumberFormat('@');
+    range.setValues(add);
+  }
+  return { ok: true, folder: root.getUrl(), added: added, failed: failed };
+}
+
+// Business ids from the Businesses tab (column "id").
+function bizIds_(ss) {
+  const sh = ss.getSheetByName('Businesses');
+  const v = sh.getDataRange().getValues();
+  const col = v[0].map(h => String(h).trim().toLowerCase()).indexOf('id');
+  return v.slice(1).map(r => String(r[col]).trim()).filter(id => /^[a-z0-9][a-z0-9-]*$/.test(id));
+}
+
+function folder_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+// "packing-team_sector-57.jpg" -> "packing team sector 57"; camera names (IMG_1234, WhatsApp Image ...) -> "".
+function alt_(name) {
+  const base = name.replace(/\.[a-z0-9]+$/i, '');
+  if (/^(img|dsc|pxl|photo|image|whatsapp|screenshot|\d)/i.test(base)) return '';
+  return base.replace(/[_-]+/g, ' ').trim();
+}
+
+// Run this once by hand in the Apps Script editor (Run > drivePhotosTest) to give Drive permission and make the folders.
+function drivePhotosTest() { Logger.log(JSON.stringify(drivePhotos())); }
