@@ -181,7 +181,8 @@ export function parseWorkbook(wb) {
       ids.add(id);
       const img = cellText(p.image);
       if (img && !photoUrl[img] && !/^(https?:)?\/\//.test(img) && !img.startsWith('/')) warnings.push(`${at}: image "${img}" is not a photo_id in ${PHOTO_TAB} or a URL`);
-      posts.push({ id, date: `${date}T${time}:00${tzOffset(biz.post_rules.tz, date)}`, title, text, image: photoUrl[img] || img, cta: cellText(p.cta) || biz.post_rules.cta, ...offer });
+      const topic = cellText(p.notes).match(/^gemini:\s*(.+)$/i)?.[1]?.trim(); // the post's subject, used to name its photo
+      posts.push({ id, date: `${date}T${time}:00${tzOffset(biz.post_rules.tz, date)}`, title, text, image: photoUrl[img] || img, cta: cellText(p.cta) || biz.post_rules.cta, ...(topic ? { topic } : {}), ...offer });
     }
     posts.sort((a, b) => a.date.localeCompare(b.date));
     const blogs = parseBlogs(wb.getWorksheet(blogsTab(biz.id)), biz, photoUrl, errors, warnings);

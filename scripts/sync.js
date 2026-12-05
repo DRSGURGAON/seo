@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadWorkbook, parseWorkbook, feedHeader, blogFeed } from '../src/sheet.js';
 import { checkPosts, checkBlogs, checkAcrossProfiles } from '../src/check.js';
 import { applyMirror, MIRROR_FILE } from '../src/mirror.js';
+import { namePhotos } from '../src/photoname.js';
 
 const args = process.argv.slice(2);
 const file = args.includes('--file') ? args[args.indexOf('--file') + 1] : null;
@@ -34,6 +35,11 @@ async function main() {
   if (existsSync(MIRROR_FILE)) {
     const n = applyMirror(businesses, JSON.parse(readFileSync(MIRROR_FILE, 'utf8')));
     if (n) console.log(`${n} photo link(s) switched to the repo copies (${MIRROR_FILE}).`);
+  }
+  // Alt text and file name of each post's / blog's photo, from that post's keyword (src/photoname.js).
+  for (const { biz, posts, photos, blogs } of businesses) {
+    if (posts) namePhotos(biz, posts, photos);
+    if (blogs) namePhotos(biz, blogs, photos);
   }
 
   const writeIfChanged = (path, data) => {

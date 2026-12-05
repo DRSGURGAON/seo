@@ -12,7 +12,7 @@ var CSS=`.gbp{--a:var(--gbp-accent,#b3202f);--bg:#fff;--fg:#1e293b;--mut:#64748b
 @media(max-width:600px){.gbp-grid{grid-template-columns:1fr}}
 .gbp-card{background:var(--bg);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .15s,box-shadow .15s}
 .gbp-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.10)}
-.gbp-img{aspect-ratio:4/3;background:#e5e7eb center/cover no-repeat;display:block;width:100%;border:0;cursor:pointer}
+.gbp-img{aspect-ratio:4/3;background:#e5e7eb;display:block;width:100%;border:0;padding:0;cursor:pointer;overflow:hidden}.gbp-img img{width:100%;height:100%;object-fit:cover;display:block}
 .gbp-body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .gbp-date{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .gbp-g{width:14px;height:14px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
@@ -33,6 +33,7 @@ var CSS=`.gbp{--a:var(--gbp-accent,#b3202f);--bg:#fff;--fg:#1e293b;--mut:#64748b
 .gbp-sheet .gbp-x{display:block;-webkit-line-clamp:unset;font-size:15px;color:var(--fg)}
 .gbp-close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}`;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pic(p,load){return p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.image_alt||p.title||'')+'" loading="'+load+'" decoding="async">':''}
 function act(d,id){var a=(d.actions||[]).filter(function(x){return x.id===id})[0];return a}
 function till(p){return p.type==='offer'&&p.offer_end?'<span class="gbp-off">Offer till '+fmt(p.offer_end+'T12:00:00+05:30')+'</span>':''}
 function fmt(d){try{return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
@@ -48,7 +49,7 @@ function init(el){
   function render(){
    if(!list.length){el.innerHTML='<div class="gbp-empty">Fresh updates coming soon.</div>';return}
    var h=head+'<div class="gbp-grid">'+list.slice(0,shown).map(function(p,i){
-    return '<article class="gbp-card"><button class="gbp-img" data-i="'+i+'" aria-label="Open post" style="background-image:url(\''+esc(p.image||'')+'\')"></button><div class="gbp-body"><div class="gbp-date"><span class="gbp-g"></span>'+fmt(p.date)+till(p)+'</div><h3 class="gbp-t">'+esc(p.title)+'</h3><p class="gbp-x">'+esc(p.text)+'</p><div class="gbp-row"><button class="gbp-more" data-i="'+i+'">Read more</button>'+(pa(p)?'<a class="gbp-cta" href="'+esc(pa(p).url)+'">'+esc(pa(p).label)+'</a>':'')+'</div></div></article>'}).join('')+'</div><div class="gbp-foot">'+
+    return '<article class="gbp-card"><button class="gbp-img" data-i="'+i+'" aria-label="Open post">'+pic(p,'lazy')+'</button><div class="gbp-body"><div class="gbp-date"><span class="gbp-g"></span>'+fmt(p.date)+till(p)+'</div><h3 class="gbp-t">'+esc(p.title)+'</h3><p class="gbp-x">'+esc(p.text)+'</p><div class="gbp-row"><button class="gbp-more" data-i="'+i+'">Read more</button>'+(pa(p)?'<a class="gbp-cta" href="'+esc(pa(p).url)+'">'+esc(pa(p).label)+'</a>':'')+'</div></div></article>'}).join('')+'</div><div class="gbp-foot">'+
     (shown<list.length?'<button class="gbp-btn" data-more>Load more</button>':'')+(d.profile_url?'<a class="gbp-btn" href="'+esc(d.profile_url)+'" target="_blank" rel="noopener">View on Google</a>':'')+'</div>';
    el.innerHTML=h;
    el.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){open(list[+b.getAttribute('data-i')])}});
@@ -56,7 +57,7 @@ function init(el){
   }
   function open(p){
    var o=document.createElement('div');o.className='gbp-modal gbp';o.setAttribute('data-theme',theme);if(acc)o.style.setProperty('--gbp-accent',acc);
-   o.innerHTML='<div class="gbp-sheet" role="dialog" aria-modal="true"><button class="gbp-close" aria-label="Close">&times;</button><div class="gbp-img" style="background-image:url(\''+esc(p.image||'')+'\')"></div><div class="gbp-body"><div class="gbp-date"><span class="gbp-g"></span>'+fmt(p.date)+till(p)+'</div><h3 class="gbp-t">'+esc(p.title)+'</h3><p class="gbp-x">'+esc(p.text)+'</p>'+'<div class="gbp-acts">'+(d.actions||[]).map(function(a){return '<a class="gbp-cta" href="'+esc(a.url)+'">'+esc(a.label)+'</a>'}).join('')+'</div>'+'</div></div>';
+   o.innerHTML='<div class="gbp-sheet" role="dialog" aria-modal="true"><button class="gbp-close" aria-label="Close">&times;</button><div class="gbp-img">'+pic(p,'eager')+'</div><div class="gbp-body"><div class="gbp-date"><span class="gbp-g"></span>'+fmt(p.date)+till(p)+'</div><h3 class="gbp-t">'+esc(p.title)+'</h3><p class="gbp-x">'+esc(p.text)+'</p>'+'<div class="gbp-acts">'+(d.actions||[]).map(function(a){return '<a class="gbp-cta" href="'+esc(a.url)+'">'+esc(a.label)+'</a>'}).join('')+'</div>'+'</div></div>';
    function close(){o.remove();document.removeEventListener('keydown',k)}function k(e){if(e.key==='Escape')close()}
    o.onclick=function(e){if(e.target===o)close()};o.querySelector('.gbp-close').onclick=close;document.addEventListener('keydown',k);document.body.appendChild(o);
   }

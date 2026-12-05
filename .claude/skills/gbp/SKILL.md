@@ -58,11 +58,11 @@ Open the profile: `gbp_profile_url` from plan.json if set, else Google Search fo
 
 Before posting, open the profile's Updates/Posts list (scheduled tab if shown) and note every date that already has an update. Skip those planned dates (never two posts on one day).
 
-Photo for each post: the post's `image` from `out/<id>/posts.json` after step 4 (a repo copy on raw.githubusercontent.com, or empty). Download it first with Bash into `out/<id>/batch/NN.jpg` (`curl -sL -o out/<id>/batch/NN.jpg "<url>"`) so it can be uploaded from the computer. No image: use one of the profile's own photos if the editor offers a picker, else stop and ask.
+Photo for each post: the post's `image` from `out/<id>/posts.json` after step 4 (a repo copy on raw.githubusercontent.com, or empty). Download it first with Bash under the post's keyword file name, `image_file` in posts.json (e.g. `out/<id>/batch/sofa-packing-for-house-shifting-in-gurgaon.jpg`: `curl -sL -o "out/<id>/batch/<image_file>" "<url>"`), so Google gets a descriptive file name, not NN.jpg. No image: use one of the profile's own photos if the editor offers a picker, else stop and ask.
 
 Click by `find` refs / visible text, never fixed coordinates. For each remaining post in `localo.json` (same per-post data: date, time, text file `NN.txt`), in order:
 1. Click **Add update** (or "Add post" > "Add update"). Wait 3 s for the editor.
-2. Photo: **Add photos** > upload `out/<id>/batch/NN.jpg` (or pick from the profile's photos). Wait until the thumbnail shows.
+2. Photo: **Add photos** > upload `out/<id>/batch/<image_file>` (or pick from the profile's photos). Wait until the thumbnail shows.
 3. Description: put the text of `NN.txt` (title, newline, text) with **form_input**; confirm the character count is the post's `chars` and under 1500.
 4. Button: **Add a button** > **Call now** (uses the profile phone number).
 5. Schedule: open the schedule option (clock icon / "Schedule"), set the planned date and time (IST). If the editor has no schedule option or the date is beyond what it allows, do not publish: stop and tell Pradeep how far ahead it lets you schedule.

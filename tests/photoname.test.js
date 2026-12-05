@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { photoMeta, namePhotos, slugify } from '../src/photoname.js';
+
+const biz = { name: 'American Express Packers and Movers', primary_keyword: 'packers and movers in Gurgaon', widget: { city: 'Gurgaon' } };
+
+test('photoMeta: photo description + the post keyword, city added once', () => {
+  assert.deepEqual(photoMeta(biz, { topic: 'sofa packing for house shifting' }, { alt: 'packing team wrapping a sofa' }),
+    { alt: 'Packing team wrapping a sofa – sofa packing for house shifting in Gurgaon', file: 'sofa-packing-for-house-shifting-in-gurgaon' });
+  assert.deepEqual(photoMeta(biz, { keyword: 'what affects house shifting cost in gurgaon' }, { alt: '' }),
+    { alt: 'What affects house shifting cost in gurgaon – American Express Packers and Movers', file: 'what-affects-house-shifting-cost-in-gurgaon' });
+  assert.equal(photoMeta(biz, { title: 'Moving before Diwali?' }).file, 'moving-before-diwali-in-gurgaon');
+});
+
+test('namePhotos: unique file per business, extension from the URL, posts without photo untouched', () => {
+  const items = [
+    { date: '2026-12-01', topic: 'office shifting', image: 'https://x/p/a.png' },
+    { date: '2026-12-02', topic: 'office shifting', image: 'https://x/p/b.jpg' },
+    { date: '2026-12-03', topic: 'office shifting', image: '' },
+  ];
+  namePhotos(biz, items, []);
+  assert.equal(items[0].image_file, 'office-shifting-in-gurgaon.png');
+  assert.equal(items[1].image_file, 'office-shifting-in-gurgaon-20261202.jpg');
+  assert.equal(items[2].image_file, undefined);
+  assert.equal(slugify('Café & Co. — Sector 57'), 'cafe-co-sector-57');
+});
