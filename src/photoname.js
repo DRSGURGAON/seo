@@ -16,7 +16,9 @@ export function itemKeyword(biz, item) {
 // { alt, file } for the photo of one post/blog. photo = the Photos-tab row (may be undefined).
 export function photoMeta(biz, item, photo) {
   const city = biz.widget?.city || 'Gurgaon';
-  const kw = itemKeyword(biz, item).replace(/[.!?]+$/, '');
+  // City and area names keep their capitals in the alt text ("gurgaon" -> "Gurgaon", "sector 57" -> "Sector 57").
+  const kw = itemKeyword(biz, item).replace(/[.!?]+$/, '')
+    .replace(new RegExp(`\\b${city}\\b`, 'gi'), city).replace(/\bgurugram\b/gi, 'Gurugram').replace(/\bsector (\d+)/gi, 'Sector $1');
   const where = new RegExp(`\\b${city}\\b|\\bgurugram\\b`, 'i').test(kw) ? '' : ` in ${city}`;
   const seen = (photo?.alt || '').trim();
   const alt = seen ? `${cap(seen)} – ${kw}${where}` : `${cap(kw)}${where} – ${biz.name}`;
