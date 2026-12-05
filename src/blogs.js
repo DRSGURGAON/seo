@@ -1,6 +1,7 @@
 // Website blog articles (website only, never posted to GBP). Long-form versions of local topics:
 // one article = one search keyword = its own page /blogs/<slug>/ on the business website.
 // The sheet's <id>_blogs tab is the source of truth; `npm run blogs` fills it, `npm run sync` writes out/<id>/blogs.json.
+import { aeoProblems, AEO_BRIEF } from './quality.js';
 import { similarity } from './similarity.js';
 import { seasonFor } from './month.js';
 
@@ -91,6 +92,7 @@ export function blogProblems(biz, b, others = [], taken = new Set(), topics = ne
   if (!/^##\s/m.test(b.body)) probs.push('use ## subheadings');
   if (PHONE_RE.test(`${b.title} ${b.body}`)) probs.push('must not contain any phone number');
   for (const [re, why] of categoryFacts(biz).banned) if (re.test(`${b.title}\n${b.description}\n${b.body}`)) probs.push(why);
+  probs.push(...aeoProblems(biz, b));
   const worst = Math.max(0, ...others.map(o => similarity(b.body, o.body || '')));
   if (worst > r.max_similarity) probs.push(`too similar to an earlier blog (${worst.toFixed(2)}), use a different topic and wording`);
   return probs;
@@ -144,13 +146,14 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
     `The website already has a separate page for every area and service, so this blog must NOT target an area. Pick ONE informational long-tail keyword a real customer in ${city} would type: a question, a how-to, a cost factor, a checklist or a comparison, e.g. "how to store a sofa for 6 months" or "what affects household storage cost in ${city}". The keyword may contain "${city}" but no locality, sector or neighbourhood name.`,
     `This article's angle: ${angle}.`,
     topics.size ? `Keywords and titles must not contain any of these names (they have their own pages): ${[...topics.keys()].slice(0, 80).join(', ')}. You may mention areas inside the body.` : '',
+    ...AEO_BRIEF,
     'Rules:',
     `- ${r.min_words}-${r.max_words} words of body. Markdown only: ## and ### subheadings, short paragraphs, "- " bullet lists. No links, no images, no tables, no H1.`,
     '- Use the keyword in the title and in the first paragraph, naturally. Title under 70 characters.',
     '- description: a meta description of 120-155 characters that makes people click.',
     '- slug: 3-7 lowercase words from the keyword joined by -, e.g. "2bhk-shifting-cost-gurgaon".',
     '- Genuinely useful and specific: steps, checklists, what affects cost (no actual prices or price ranges), mistakes to avoid. Name real areas from the list where it helps.',
-    `- End with a "## Frequently asked questions" section of 3-4 questions (### for each question), then one short closing paragraph ${cf.closing}.`,
+    `- End with a "## Frequently asked questions" section of 3-4 questions (### for each question, ending with "?", each answered in 2-4 sentences), then one short closing paragraph that names ${biz.name} and ${city} and ends ${cf.closing}.`,
     '- Only describe the services listed above. Do not invent equipment, guarantees, certifications, awards, discounts, statistics or customer stories.',
     '- Transit insurance, if mentioned, is optional and separate, never included.',
     '- No phone numbers, emojis, hashtags or ALL CAPS.',
@@ -162,7 +165,8 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
 }
 
 // generate(prompt) -> {keyword,slug,title,description,body}. Injected so tests run without an API.
-export async function generateBlogs({ biz, existing = [], dates, photos = [], sitePages = [], generate, triesPerBlog = 3, log = () => {} }) {
+// siblings: blogs of the owner's other profiles (same website or same business type): new blogs must not copy them or reuse their slugs.
+export async function generateBlogs({ biz, existing = [], siblings = [], dates, photos = [], sitePages = [], generate, triesPerBlog = 3, log = () => {} }) {
   const taken = new Set(sitePages.map(s => s.split('/').pop()));
   const topics = takenTopics(biz, sitePages);
   const accepted = [];
@@ -171,7 +175,7 @@ export async function generateBlogs({ biz, existing = [], dates, photos = [], si
     if (stopped) break;
     let fix = null, ok = null;
     for (let t = 0; t < triesPerBlog && !ok; t++) {
-      const others = [...existing, ...accepted];
+      const others = [...siblings, ...existing, ...accepted];
       let b;
       // Gemini still down after all retries/fallbacks: keep the blogs written so far instead of losing them.
       try { b = await generate(buildBlogPrompt(biz, { month: date.slice(0, 7), avoid: others.map(o => `${o.title} (keyword: ${o.keyword})`).slice(-60), sitePages, fix, topics,

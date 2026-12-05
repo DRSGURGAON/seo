@@ -13,8 +13,9 @@ function body(seed, n = 800, keyword = '') {
   let x = [...seed].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
   const w = () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return 'w' + (x % 50000).toString(36); };
   const para = k => Array.from({ length: k }, w).join(' ') + '.';
-  const parts = [`${keyword} ${para(60)}`.trim(), '## Plan the move', para(150), '- ' + para(10), '- ' + para(10), '## What changes the cost', para(200),
-    '## Frequently asked questions', '### How early to book?', para(120), '### Is packing included?', para(120)];
+  const parts = [`${keyword} ${para(55)}`.trim(), '## How do you plan the move?', para(150), '- ' + para(10), '- ' + para(10), '## What changes the cost?', para(200),
+    '## Frequently asked questions', '### How early to book?', para(120), '### Is packing included?', para(120), '### Can I move on a weekend?', para(60),
+    `${biz.name} in ${biz.widget?.city || 'Gurgaon'} ${para(20)}`];
   let text = parts.join('\n\n');
   while (wordCount(text) < n) text += '\n\n' + para(40);
   return text;
@@ -89,7 +90,7 @@ test('sheet: <id>_blogs tab round-trips to blogs.json with HTML, drafts left out
   assert.deepEqual(errors, []);
   const { blogs } = businesses[0];
   assert.deepEqual(blogs.map(b => b.slug), [b1.slug, b2.slug]);
-  assert.match(blogs[0].html, /<h2>Plan the move<\/h2>/);
+  assert.match(blogs[0].html, /<h2>How do you plan the move\?<\/h2>/);
   assert.match(warnings.join(), /1 draft blog/);
   assert.deepEqual(checkBlogs(biz, blogs), []);
 });

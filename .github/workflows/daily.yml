@@ -1,0 +1,71 @@
+# Every day at 14:05 IST (just after Gemini's free daily quota resets at 13:30 IST): write the nearest missing
+# GBP posts and website blogs of every business, within a daily budget of Gemini requests (repository variable
+# DAILY_REQUESTS, default 40), add them to the Google Sheet and run Sync. Each day continues where the last stopped,
+# so every business stays a few weeks ahead without ever running into the daily limit.
+# Actions tab > "Daily content" > Run workflow to run it by hand (dry = only show the queue).
+name: Daily content
+
+on:
+  schedule:
+    - cron: '35 8 * * *' # 08:35 UTC = 14:05 IST
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: Gemini requests to use (empty = DAILY_REQUESTS variable, else 40)
+        required: false
+      dry:
+        description: Only show what is missing, write nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-content
+  cancel-in-progress: false
+
+jobs:
+  write:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
+      SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read the newest sheet (so the queue sees today's edits; nothing is committed here)
+        env:
+          GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
+        run: npm run sync || echo "::warning::Sheet has problems; planning from the last synced files instead."
+      - name: Write the nearest missing posts and blogs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
+          DAILY_REQUESTS: ${{ inputs.budget || vars.DAILY_REQUESTS || '40' }}
+        run: node scripts/daily.js ${{ inputs.dry && '--dry' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always() && !inputs.dry
+        with:
+          name: daily-content-${{ github.run_id }}
+          path: out/*/daily-*.csv
+          if-no-files-found: ignore
+      - name: Add them to the Google Sheet
+        if: always() && !inputs.dry && env.SHEET_IMPORT_URL != ''
+        run: |
+          if ls out/*/daily-*.csv >/dev/null 2>&1; then node scripts/sheet-import.js out; else echo "Nothing new to add."; fi
+
+  sync:
+    needs: write
+    if: always() && !inputs.dry && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sync.yml
+    secrets: inherit

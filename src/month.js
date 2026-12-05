@@ -1,6 +1,7 @@
 // Month generator: asks an LLM for one GBP post per day, validates each against the
 // business's post_rules, and re-asks for the ones that fail.
 import { similarity } from './similarity.js';
+import { fillerFound, FILLER } from './quality.js';
 
 const PHONE_RE = /(\+?\d[\d\s-]{8,}\d)/;
 export const POST_SCHEMA = {
@@ -73,6 +74,8 @@ export function postProblems(biz, post, others) {
   if (!low.includes(biz.primary_keyword.toLowerCase())) probs.push(`must contain "${biz.primary_keyword}" in the first sentence`);
   if (!low.includes(biz.secondary_keyword.toLowerCase())) probs.push(`must contain "${biz.secondary_keyword}" near the end`);
   if (PHONE_RE.test(full)) probs.push('must not contain any phone number');
+  const filler = fillerFound(full, 0);
+  if (filler.length) probs.push(`remove filler phrases: ${filler.join(', ')}`);
   const worst = Math.max(0, ...others.map(o => similarity(full, `${o.title} ${o.text}`)));
   if (worst > r.max_similarity) probs.push(`too similar to an earlier post (${worst.toFixed(2)}), use a different angle and wording`);
   return probs;
@@ -101,6 +104,7 @@ export function buildPrompt(biz, { count, avoidTitles, fixes = [], month }) {
     `- title + text together: ${r.min_chars}-${r.max_chars} characters. Title is a short hook question or statement (under 70 characters).`,
     `- Use "${biz.primary_keyword}" in the first sentence and "${biz.secondary_keyword}" near the end, naturally.`,
     '- Each post a DIFFERENT practical topic (a service, a packing tip, a route, a season, a customer worry, an area). Name 2-3 real areas from the list.',
+    `- Never use these phrases: ${FILLER.slice(0, 18).join(', ')}.`,
     '- Plain, helpful, specific English. No phone numbers, no prices, no emojis, no hashtags, no ALL CAPS, no fake reviews or claims.',
     '- Only describe the services listed above. Do not invent equipment, special techniques, guarantees, certifications or free extras.',
     '- Mention transit insurance only in a post that is about insurance, and there describe it as optional, never included.',
@@ -117,12 +121,16 @@ export function buildPrompt(biz, { count, avoidTitles, fixes = [], month }) {
 export async function generateMonth({ biz, existing, otherProfiles = [], photos, dates, generate, batchSize = 10, extraTries = 6, log = () => {} }) {
   const month = dates[0]?.slice(0, 7);
   const accepted = [];
-  let fixes = [];
+  let fixes = [], stopped = '';
   const maxCalls = Math.ceil(dates.length / batchSize) + extraTries;
   for (let call = 0; call < maxCalls && accepted.length < dates.length; call++) {
     const count = Math.min(batchSize, dates.length - accepted.length);
     const avoidTitles = [...otherProfiles.slice(-30), ...existing, ...accepted].map(p => p.title).slice(-80);
-    const batch = await generate(buildPrompt(biz, { count, avoidTitles, fixes, month }));
+    let batch;
+    // Gemini unavailable (daily quota, budget): keep the posts accepted so far instead of losing them.
+    try { batch = await generate(buildPrompt(biz, { count, avoidTitles, fixes, month })); } catch (e) {
+      stopped = e.message; log(`  stopped: ${e.message}`); break;
+    }
     fixes = [];
     let got = 0;
     for (const p of (Array.isArray(batch) ? batch : []).slice(0, count)) {
@@ -138,12 +146,14 @@ export async function generateMonth({ biz, existing, otherProfiles = [], photos,
     window: r.time_window === 'fixed' ? '' : (r.time_window || DEFAULT_TIME_WINDOW), seed: biz.id, fallback: r.time,
     avoid: [...existing, ...otherProfiles].map(p => String(p.date).slice(11, 16)).filter(t => /^\d\d:\d\d$/.test(t)),
   });
-  return accepted.map((p, i) => ({
+  const rows = accepted.map((p, i) => ({
     id: `${biz.id}-${dates[i].replace(/-/g, '')}`,
     date: dates[i], time: times[i], title: p.title.trim(), text: p.text.trim(),
     image: imgs[i], cta: biz.post_rules.cta, status: 'scheduled',
     chars: `${p.title} ${p.text}`.length, notes: `gemini: ${p.topic}`,
   }));
+  if (stopped) rows.stopped = stopped;
+  return rows;
 }
 
 export function toCsv(rows, columns) {
