@@ -6,6 +6,7 @@ name: Sync posts from Google Sheet
 
 on:
   workflow_dispatch:
+  workflow_call: # run at the end of "Generate month of blogs" and "Add blogs to the sheet"
 
 permissions:
   contents: write

@@ -1,0 +1,49 @@
+# Actions tab > "Add blogs to the sheet" > Run workflow, with the run numbers of earlier "Generate month of blogs"
+# (or "Night blogs") runs. Downloads their CSVs, ADDS the blogs to the <id>_blogs tabs (skips ids already there,
+# never changes a row) and then runs "Sync posts from Google Sheet". Needs SHEET_IMPORT_URL and SHEET_IMPORT_TOKEN.
+name: Add blogs to the sheet
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Run ids, separated by spaces (from the run's URL .../actions/runs/<id>)
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download the blog CSVs of those runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          for id in $RUNS; do
+            case "$id" in *[!0-9]*) echo "::error::Not a run id: $id"; exit 1;; esac
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "dl/$id"
+          done
+          find dl -name '*.blogs.csv' | sort
+      - name: Add them to the Google Sheet
+        env:
+          SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
+          SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
+        run: node scripts/sheet-import.js dl
+
+  sync:
+    needs: add
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sync.yml

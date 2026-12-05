@@ -1,6 +1,7 @@
 # Actions tab > "Generate month of blogs" > Run workflow. Needs the GEMINI_API_KEY repository secret.
-# Website-only blog articles (not GBP). The CSV is attached to the run as an artifact (not committed):
-# import it into the <id>_blogs tab of the Google Sheet, review, then run "Sync posts from Google Sheet".
+# Website-only blog articles (not GBP). The CSV is attached to the run as an artifact (not committed), and when the
+# SHEET_IMPORT_URL / SHEET_IMPORT_TOKEN secrets are set the new blogs are also ADDED to the <id>_blogs tab of the
+# Google Sheet (apps-script/sheet-import.gs) and "Sync posts from Google Sheet" runs, so nothing is imported by hand.
 name: Generate month of blogs
 
 on:
@@ -27,10 +28,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: blogs-${{ inputs.business }}
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env: # job level, so the step below can check whether they are set
+      SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
+      SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,3 +77,14 @@ jobs:
           name: ${{ inputs.business }}-${{ inputs.month }}-blogs
           path: out/${{ inputs.business }}/*.blogs.csv
           if-no-files-found: warn
+      - name: Add the new blogs to the Google Sheet
+        if: always() && env.SHEET_IMPORT_URL != ''
+        run: node scripts/sheet-import.js out/${{ inputs.business }}
+
+  sync:
+    needs: generate
+    # Also after a half-finished run (quota), so the blogs that were written reach the site.
+    if: always() && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sync.yml
