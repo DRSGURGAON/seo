@@ -38,14 +38,17 @@ async function main() {
   const call = budgeted(opts => geminiJson({ apiKey, model, ...opts }), budget);
   const sitePages = new Map();
   let done = 0;
+  let failed = 0;
   for (const task of queue) {
     if (call.state.stopped) break;
     const s = byId[task.id], biz = s.biz;
+    // One task failing must not lose the others' work: log it, go on, and save everything written.
+    try {
     if (task.kind === 'posts') {
       // Other profiles' posts too, so two businesses never publish look-alike posts.
       const others = state.filter(o => o !== s).flatMap(o => [...o.posts, ...o.newPosts]);
       const rows = await generateMonth({
-        biz, existing: [...s.posts, ...s.newPosts], usedElsewhere: [...s.blogs, ...s.newBlogs], otherProfiles: others, photos: s.photos, dates: task.dates, batchSize: 10, extraTries: 2,
+        biz, existing: [...s.posts, ...s.newPosts], usedElsewhere: [...(s.blogs || []), ...s.newBlogs], otherProfiles: others, photos: s.photos, dates: task.dates, batchSize: 10, extraTries: 2,
         log: m => console.log(`[${biz.id} posts] ${m.trim()}`), generate: prompt => call({ prompt, schema: POST_SCHEMA }),
       });
       s.newPosts.push(...rows.map(r => ({ ...r, date: `${r.date}T${r.time}:00` })));
@@ -62,6 +65,7 @@ async function main() {
       s.newBlogs.push(...rows);
       if (rows.length) { done++; say(`- ${biz.id}: blog for ${rows[0].date}: "${rows[0].title}" (${rows[0].words} words)`); }
     }
+    } catch (e) { failed++; say(`- ${biz.id} ${task.kind} ${task.dates[0]}: FAILED (${e.message}), skipped`); }
   }
   for (const s of state) {
     const id = s.biz.id;
@@ -69,6 +73,7 @@ async function main() {
     if (s.newPosts.length) writeFileSync(`out/${id}/daily-${today}.posts.csv`, toCsv(s.newPosts.map(p => ({ ...p, date: p.date.slice(0, 10) })), POST_COLUMNS));
     if (s.newBlogs.length) writeFileSync(`out/${id}/daily-${today}.blogs.csv`, toCsv(s.newBlogs, BLOG_COLUMNS));
   }
+  if (failed) process.exitCode = 1; // red run so it gets noticed, after the written rows are saved
   const left = queue.length - done;
   say(`\n${call.state.used} Gemini request(s) used. ${call.state.stopped ? call.state.stopped + '.' : 'Queue done for today.'}${left > 0 ? ` ${left} task(s) left for the next runs.` : ''}`);
 }
