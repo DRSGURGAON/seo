@@ -200,3 +200,19 @@ test('daily quota 429 is not retried, busy 429 is', async () => {
   await assert.rejects(withRetry(async () => { n++; throw Object.assign(new Error('b'), { status: 429 }); }, { tries: 3, wait: async () => {} }));
   assert.equal(n, 3);
 });
+
+test('storage businesses: prompt carries the facts, contradicting drafts are rejected', async () => {
+  const { buildBlogPrompt, blogProblems } = await import('../src/blogs.js');
+  const biz = { name: 'StorageWale', category: 'managed storage', services: ['household storage'], areas: ['Baner'], primary_keyword: 'storage pune', widget: { city: 'Pune' } };
+  const prompt = buildBlogPrompt(biz, { month: '2027-02' });
+  assert.match(prompt, /priced per item/);
+  assert.match(prompt, /free written quote/);
+  assert.doesNotMatch(prompt, /call for a free survey/);
+  const draft = { title: 'Storage tips', description: 'x'.repeat(100), slug: 'storage-tips', keyword: 'storage tips', body: '## Tips\nstorage tips. Book a free survey. Space is measured in square feet.' };
+  const probs = blogProblems(biz, draft).join(' | ');
+  assert.match(probs, /survey/);
+  assert.match(probs, /square or cubic feet/);
+  const movers = { ...biz, category: 'packers and movers' };
+  assert.match(buildBlogPrompt(movers, { month: '2027-02' }), /call for a free survey/);
+  assert.equal(blogProblems(movers, draft).some(p => /survey/.test(p)), false);
+});

@@ -90,6 +90,7 @@ export function blogProblems(biz, b, others = [], taken = new Set(), topics = ne
   }
   if (!/^##\s/m.test(b.body)) probs.push('use ## subheadings');
   if (PHONE_RE.test(`${b.title} ${b.body}`)) probs.push('must not contain any phone number');
+  for (const [re, why] of categoryFacts(biz).banned) if (re.test(`${b.title}\n${b.description}\n${b.body}`)) probs.push(why);
   const worst = Math.max(0, ...others.map(o => similarity(b.body, o.body || '')));
   if (worst > r.max_similarity) probs.push(`too similar to an earlier blog (${worst.toFixed(2)}), use a different topic and wording`);
   return probs;
@@ -105,14 +106,40 @@ export const BLOG_ANGLES = [
   'questions to ask before choosing a provider', 'season-specific care for goods',
 ];
 
+// How a business type really works, so articles never contradict its own website.
+// A business can override it with `blog_facts` (and the closing line with `blog_closing`).
+export const CATEGORY_FACTS = {
+  storage: {
+    facts: [
+      'Storage is priced per item at a fixed monthly rate per item, never per square foot, per cubic foot of space or per unit size.',
+      'Pickup is a one-time charge by the size of the load; it does not depend on distance, tolls or kilometres. Getting goods back is a flat charge per trip within city limits.',
+      'No site visit or survey is needed for most homes and small businesses: the customer sends a list of items (or uses the storage calculator on the website) and gets a written quote within a working day.',
+      'Minimum booking is one month, there is no lock-in, and longer prepaid plans cost less per month.',
+    ],
+    closing: 'inviting the reader to ask for a free written quote (no survey or site visit)',
+    // phrases that contradict the facts above
+    banned: [
+      [/\bsurvey\b/i, 'do not mention a survey or site visit: quotes are given from the list of items'],
+      [/square f(oo|ee)t|sq\.? ?ft|per (square|cubic) (foot|feet)/i, 'do not say storage is priced or measured by square or cubic feet: it is priced per item'],
+      [/\b(distance|kilomet\w*|tolls?)\b[^.]*\b(cost|charge|price|pricing|fee|transport)/i, 'do not say distance affects the price: pickup is charged by load size'],
+    ],
+  },
+};
+export function categoryFacts(biz) {
+  const base = /storage/i.test(biz.category || '') ? CATEGORY_FACTS.storage : { facts: [], closing: 'inviting the reader to call for a free survey', banned: [] };
+  return { ...base, facts: biz.blog_facts ? [].concat(biz.blog_facts) : base.facts, closing: biz.blog_closing || base.closing };
+}
+
 export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = null, angle = BLOG_ANGLES[0], topics = new Map() }) {
   const r = { ...BLOG_RULES, ...(biz.blog_rules || {}) };
   const when = `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
   const city = biz.widget?.city || 'Gurgaon';
+  const cf = categoryFacts(biz);
   return [
     `Write ONE blog article for the website of "${biz.name}", a ${biz.category || 'packers and movers'} business in ${city} (established ${biz.established}).`,
     `Services: ${biz.services.join(', ')}. Areas served: ${biz.areas.join(', ')}. Main keyword of the business: "${biz.primary_keyword}".`,
     `It is published in ${when}, in ${seasonFor(month)}. Any weather or seasonal angle must match that season.`,
+    cf.facts.length ? `How ${biz.name} works. Nothing in the article may contradict this:\n${cf.facts.map(f => `- ${f}`).join('\n')}` : '',
     '',
     `The website already has a separate page for every area and service, so this blog must NOT target an area. Pick ONE informational long-tail keyword a real customer in ${city} would type: a question, a how-to, a cost factor, a checklist or a comparison, e.g. "how to store a sofa for 6 months" or "what affects household storage cost in ${city}". The keyword may contain "${city}" but no locality, sector or neighbourhood name.`,
     `This article's angle: ${angle}.`,
@@ -123,7 +150,7 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
     '- description: a meta description of 120-155 characters that makes people click.',
     '- slug: 3-7 lowercase words from the keyword joined by -, e.g. "2bhk-shifting-cost-gurgaon".',
     '- Genuinely useful and specific: steps, checklists, what affects cost (no actual prices or price ranges), mistakes to avoid. Name real areas from the list where it helps.',
-    '- End with a "## Frequently asked questions" section of 3-4 questions (### for each question), then one short closing paragraph inviting the reader to call for a free survey.',
+    `- End with a "## Frequently asked questions" section of 3-4 questions (### for each question), then one short closing paragraph ${cf.closing}.`,
     '- Only describe the services listed above. Do not invent equipment, guarantees, certifications, awards, discounts, statistics or customer stories.',
     '- Transit insurance, if mentioned, is optional and separate, never included.',
     '- No phone numbers, emojis, hashtags or ALL CAPS.',
