@@ -11,6 +11,7 @@ test('photoMeta: photo description + the post keyword, city added once', () => {
     { alt: 'What affects house shifting cost in Gurgaon – American Express Packers and Movers', file: 'what-affects-house-shifting-cost-in-gurgaon' });
   assert.equal(photoMeta(biz, { topic: 'parking rules in sector 57 gurgaon' }).alt, 'Parking rules in Sector 57 Gurgaon – American Express Packers and Movers');
   assert.equal(photoMeta(biz, { topic: 'office shifting' }, { alt: 'loaded truck (3)' }).alt, 'Loaded truck – office shifting in Gurgaon');
+  assert.equal(photoMeta(biz, { topic: 'office shifting' }, { alt: 'movers in gurgaon (3)' }).alt, 'Movers in Gurgaon – office shifting in Gurgaon');
   assert.equal(photoMeta(biz, { title: 'Moving before Diwali?' }).file, 'moving-before-diwali-in-gurgaon');
 });
 

@@ -17,11 +17,11 @@ export function itemKeyword(biz, item) {
 export function photoMeta(biz, item, photo) {
   const city = biz.widget?.city || 'Gurgaon';
   // City and area names keep their capitals in the alt text ("gurgaon" -> "Gurgaon", "sector 57" -> "Sector 57").
-  const kw = itemKeyword(biz, item).replace(/[.!?]+$/, '')
-    .replace(new RegExp(`\\b${city}\\b`, 'gi'), city).replace(/\bgurugram\b/gi, 'Gurugram').replace(/\bsector (\d+)/gi, 'Sector $1');
+  const caps = t => t.replace(new RegExp(`\\b${city}\\b`, 'gi'), city).replace(/\bgurugram\b/gi, 'Gurugram').replace(/\bsector (\d+)/gi, 'Sector $1');
+  const kw = caps(itemKeyword(biz, item).replace(/[.!?]+$/, ''));
   const where = new RegExp(`\\b${city}\\b|\\bgurugram\\b`, 'i').test(kw) ? '' : ` in ${city}`;
   // Photo's own description, without copy numbers from the upload name ("movers in gurgaon (3)", "sofa copy 2").
-  const seen = (photo?.alt || '').replace(/\(\d+\)|\bcopy\b|\s\d+$/gi, ' ').replace(/\s+/g, ' ').trim();
+  const seen = caps(photo?.alt || '').replace(/\(\d+\)|\bcopy\b|\s\d+$/gi, ' ').replace(/\s+/g, ' ').trim();
   const alt = seen ? `${cap(seen)} – ${kw}${where}` : `${cap(kw)}${where} – ${biz.name}`;
   const base = clip(slugify(`${kw}${where}`), 70).replace(/-+$/, '') || slugify(biz.name);
   return { alt: clip(alt, 125), file: base };
