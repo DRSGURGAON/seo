@@ -88,3 +88,4 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/sync.yml
+    secrets: inherit # GBP_SHEET_ID
