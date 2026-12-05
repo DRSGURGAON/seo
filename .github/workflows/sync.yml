@@ -5,6 +5,8 @@
 name: Sync posts from Google Sheet
 
 on:
+  schedule:
+    - cron: '47 23 * * *' # every day 05:17 IST, before the website build at 06:00 IST, so sheet edits reach the site daily
   workflow_dispatch:
   workflow_call: # run at the end of "Generate month of blogs" and "Add blogs to the sheet"
 
