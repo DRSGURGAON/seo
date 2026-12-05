@@ -2,7 +2,7 @@
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 // Gemini often answers 429/500/503 ("high demand") for a short while: wait and try again instead of losing the whole run.
-const RETRY = new Set([429, 500, 502, 503, 504]);
+const RETRY = new Set([429, 500, 502, 503, 504, 'network']); // 'network': connection dropped or no answer in time
 // A 429 for the DAILY quota (free tier: a few requests per model per day) does not clear by waiting minutes:
 // don't retry it, only try another model (each model has its own daily quota).
 export const isDailyQuota = body => /PerDay|per day/i.test(JSON.stringify(body?.error || ''));
@@ -11,7 +11,7 @@ export async function withRetry(call, { tries = 5, wait = ms => new Promise(r =>
     try { return await call(); } catch (e) {
       if (i >= tries || !RETRY.has(e.status) || e.daily) throw e;
       const ms = baseMs * 2 ** (i - 1);
-      console.log(`  Gemini busy (${e.status}), retrying in ${Math.round(ms / 1000)}s (${i}/${tries - 1})`);
+      console.log(`  Gemini ${e.status === 'network' ? 'not reachable' : `busy (${e.status})`}, retrying in ${Math.round(ms / 1000)}s (${i}/${tries - 1})`);
       await wait(ms);
     }
   }
@@ -63,16 +63,24 @@ export async function geminiJson(opts, { list = listTextModels, retry = {}, log 
 }
 export const resetModelSwitch = () => switched.clear();
 
+// A request that hangs is given up after this long and retried, so one stuck call cannot hold a run for half an hour.
+const TIMEOUT_MS = 150_000;
 async function geminiJsonOnce({ apiKey, model, prompt, schema, temperature = 0.9 }) {
-  const res = await fetch(`${API}/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
-    }),
-  });
-  const body = await res.json().catch(() => ({}));
+  let res, body;
+  try {
+    res = await fetch(`${API}/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    body = await res.json().catch(() => ({}));
+  } catch (e) {
+    throw Object.assign(new Error(`Gemini not reachable (${e.name === 'TimeoutError' ? `no answer in ${TIMEOUT_MS / 1000}s` : e.cause?.code || e.message})`), { status: 'network' });
+  }
   if (!res.ok) {
     const daily = res.status === 429 && isDailyQuota(body);
     throw Object.assign(new Error(`Gemini ${res.status}: ${daily ? 'DAILY QUOTA used up for this key (free tier); it resets at 13:30 IST, or turn on billing for the key. ' : ''}${body.error?.message || res.statusText}`), { status: res.status, daily });
