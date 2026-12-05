@@ -207,9 +207,15 @@ function parseBlogs(ws, biz, photoUrl, errors, warnings) {
     const date = parseDate(b.date);
     if (!date) { errors.push(`${at}: date "${cellText(b.date)}" not understood (use 2026-12-25 or 25/12/2026)`); continue; }
     if (!title || !body) { errors.push(`${at}: title and body are required`); continue; }
-    const slug = cellText(b.slug) || slugify(title);
+    let slug = cellText(b.slug) || slugify(title);
     if (!SLUG_RE.test(slug)) { errors.push(`${at}: slug "${slug}" must be lowercase words joined by - (like 2bhk-shifting-cost-gurgaon)`); continue; }
-    if (slugs.has(slug)) { errors.push(`${at}: slug "${slug}" used twice`); continue; }
+    // Same slug as an earlier row (two blogs generated in different runs): the later row gets -2, -3 ... so both get a page.
+    // Rows are only ever added at the bottom, so the suffix stays the same on every sync.
+    if (slugs.has(slug)) {
+      let k = 2; while (slugs.has(`${slug}-${k}`)) k++;
+      warnings.push(`${at}: slug "${slug}" was already used, this blog gets "${slug}-${k}" (change it in the sheet if you like)`);
+      slug = `${slug}-${k}`;
+    }
     slugs.add(slug);
     const img = cellText(b.image);
     blogs.push({
