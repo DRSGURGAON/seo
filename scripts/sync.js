@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadWorkbook, parseWorkbook, feedHeader, blogFeed } from '../src/sheet.js';
 import { checkPosts, checkBlogs, checkAcrossProfiles } from '../src/check.js';
 import { applyMirror, MIRROR_FILE } from '../src/mirror.js';
-import { namePhotos } from '../src/photoname.js';
+import { namePhotos, fillPhotos } from '../src/photoname.js';
 
 const args = process.argv.slice(2);
 const file = args.includes('--file') ? args[args.indexOf('--file') + 1] : null;
@@ -38,6 +38,9 @@ async function main() {
   }
   // Alt text and file name of each post's / blog's photo, from that post's keyword (src/photoname.js).
   for (const { biz, posts, photos, blogs } of businesses) {
+    // Posts left without a photo in the sheet get one from the pool (kept the same on later syncs).
+    const prev = existsSync(`out/${biz.id}/posts.json`) ? JSON.parse(readFileSync(`out/${biz.id}/posts.json`, 'utf8')).posts || [] : [];
+    if (posts) { const n = fillPhotos(posts, photos, blogs || [], prev); if (n) console.log(`${biz.id}: ${n} post(s) without a photo got one from the pool`); }
     if (posts) namePhotos(biz, posts, photos);
     if (blogs) namePhotos(biz, blogs, photos);
   }
