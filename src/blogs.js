@@ -166,7 +166,7 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
 
 // generate(prompt) -> {keyword,slug,title,description,body}. Injected so tests run without an API.
 // siblings: blogs of the owner's other profiles (same website or same business type): new blogs must not copy them or reuse their slugs.
-export async function generateBlogs({ biz, existing = [], siblings = [], dates, photos = [], sitePages = [], generate, triesPerBlog = 3, log = () => {} }) {
+export async function generateBlogs({ biz, existing = [], siblings = [], usedElsewhere = [], dates, photos = [], sitePages = [], generate, triesPerBlog = 3, log = () => {} }) {
   const taken = new Set(sitePages.map(s => s.split('/').pop()));
   const topics = takenTopics(biz, sitePages);
   const accepted = [];
@@ -192,7 +192,7 @@ export async function generateBlogs({ biz, existing = [], siblings = [], dates, 
     log(`  ${date}: "${ok.title}" (${wordCount(ok.body)} words)`);
   }
   // Never-used photos first, then the ones used longest ago (same rule as posts).
-  const imgs = pickPhotos(photos, existing, accepted.length);
+  const imgs = pickPhotos(photos, existing, accepted.length, usedElsewhere);
   const rows = accepted.map((b, i) => ({
     id: `${biz.id}-blog-${b.date.replace(/-/g, '')}`, date: b.date, slug: b.slug, title: b.title, description: b.description, keyword: b.keyword,
     body: b.body, image: imgs[i], status: 'scheduled', words: wordCount(b.body), notes: 'gemini',

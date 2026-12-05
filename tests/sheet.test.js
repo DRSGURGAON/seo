@@ -19,7 +19,9 @@ test('template round-trips to the same posts.json and config', async () => {
   const { businesses, errors } = parseWorkbook(wb);
   assert.deepEqual(errors, []);
   assert.deepEqual(businesses[0].biz, biz);
-  assert.deepEqual({ ...feedHeader(businesses[0].biz), posts: businesses[0].posts }, feed);
+  // image_alt / image_file are added by sync after parsing (src/photoname.js), not stored in the sheet.
+  const plain = feed.posts.map(({ image_alt, image_file, ...p }) => p);
+  assert.deepEqual({ ...feedHeader(businesses[0].biz), posts: businesses[0].posts }, { ...feed, posts: plain });
 });
 
 test('cells typed in Google Sheets (real dates, times, DD/MM/YYYY) are understood', () => {

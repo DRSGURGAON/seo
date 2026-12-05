@@ -33,17 +33,25 @@ export function dayAfter(iso) {
 
 export const isOffer = p => p.type === 'offer';
 
-// Photos for the next `count` posts: never-used photos first (new uploads go out first), then the ones
-// used longest ago, so nothing repeats until the whole pool has been used. Offer posts don't count.
-export function pickPhotos(photos, existing, count) {
+// Photos for the next `count` posts or blogs: never-used photos first, newest upload first (new photos go out
+// first), then the ones used longest ago, so nothing repeats until the whole pool has been used.
+// usedElsewhere: the business's other items with a photo (posts for a blog, blogs for a post), so a photo
+// a post already used does not count as fresh for a blog. Offer posts don't count.
+export function pickPhotos(photos, existing, count, usedElsewhere = []) {
   if (!photos.length) return Array(count).fill('');
+  const history = [...existing, ...usedElsewhere].filter(p => !isOffer(p) && p.image)
+    .map((p, i) => ({ p, i })).sort((a, b) => String(a.p.date || '').slice(0, 10).localeCompare(String(b.p.date || '').slice(0, 10)) || a.i - b.i);
   const lastUse = new Map();
-  existing.filter(p => !isOffer(p)).forEach((p, pos) => {
+  history.forEach(({ p }, pos) => {
     const i = photos.findIndex(ph => ph.url === p.image || ph.id === p.image);
     if (i >= 0) lastUse.set(i, pos);
   });
-  const at = i => (lastUse.has(i) ? lastUse.get(i) : -1);
-  const order = photos.map((_, i) => i).sort((a, b) => at(a) - at(b) || a - b);
+  const order = photos.map((_, i) => i).sort((a, b) => {
+    const ua = lastUse.has(a), ub = lastUse.has(b);
+    if (!ua && !ub) return b - a; // both unused: newest upload first
+    if (ua !== ub) return ua ? 1 : -1;
+    return lastUse.get(a) - lastUse.get(b);
+  });
   return Array.from({ length: count }, (_, i) => photos[order[i % order.length]].id);
 }
 
@@ -123,7 +131,7 @@ export function buildPrompt(biz, { count, avoidTitles, fixes = [], month }) {
 // generate(prompt) -> array of {topic,title,text}. Injected so tests run without an API.
 // Failed posts are sent back in the next request with their problems, up to `extraTries` extra calls.
 // otherProfiles: posts of the owner's other profiles; new posts must not be similar to those either.
-export async function generateMonth({ biz, existing, otherProfiles = [], photos, dates, generate, batchSize = 10, extraTries = 6, log = () => {} }) {
+export async function generateMonth({ biz, existing, otherProfiles = [], usedElsewhere = [], photos, dates, generate, batchSize = 10, extraTries = 6, log = () => {} }) {
   const month = dates[0]?.slice(0, 7);
   const accepted = [];
   let fixes = [], stopped = '';
@@ -145,7 +153,7 @@ export async function generateMonth({ biz, existing, otherProfiles = [], photos,
     }
     log(`  request ${call + 1}: ${got}/${count} accepted${fixes.length ? `, ${fixes.length} sent back to rewrite` : ''}`);
   }
-  const imgs = pickPhotos(photos, existing, accepted.length);
+  const imgs = pickPhotos(photos, existing, accepted.length, usedElsewhere);
   const r = biz.post_rules;
   const times = pickTimes(dates.slice(0, accepted.length), {
     window: r.time_window === 'fixed' ? '' : (r.time_window || DEFAULT_TIME_WINDOW), seed: biz.id, fallback: r.time,

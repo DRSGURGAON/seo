@@ -45,7 +45,7 @@ async function main() {
       // Other profiles' posts too, so two businesses never publish look-alike posts.
       const others = state.filter(o => o !== s).flatMap(o => [...o.posts, ...o.newPosts]);
       const rows = await generateMonth({
-        biz, existing: [...s.posts, ...s.newPosts], otherProfiles: others, photos: s.photos, dates: task.dates, batchSize: 10, extraTries: 2,
+        biz, existing: [...s.posts, ...s.newPosts], usedElsewhere: [...s.blogs, ...s.newBlogs], otherProfiles: others, photos: s.photos, dates: task.dates, batchSize: 10, extraTries: 2,
         log: m => console.log(`[${biz.id} posts] ${m.trim()}`), generate: prompt => call({ prompt, schema: POST_SCHEMA }),
       });
       s.newPosts.push(...rows.map(r => ({ ...r, date: `${r.date}T${r.time}:00` })));
@@ -56,7 +56,7 @@ async function main() {
       const siblings = state.filter(o => o !== s && o.blogs && (host(o.biz.website) === host(biz.website) || (o.biz.category || '') === (biz.category || '')))
         .flatMap(o => [...o.blogs, ...o.newBlogs]);
       const rows = await generateBlogs({
-        biz, existing: [...s.blogs, ...s.newBlogs], siblings, photos: s.photos, sitePages: sitePages.get(biz.website), dates: task.dates, triesPerBlog: 3,
+        biz, existing: [...s.blogs, ...s.newBlogs], usedElsewhere: [...s.posts, ...s.newPosts], siblings, photos: s.photos, sitePages: sitePages.get(biz.website), dates: task.dates, triesPerBlog: 3,
         log: m => console.log(`[${biz.id} blog] ${m.trim()}`), generate: prompt => call({ prompt, schema: BLOG_SCHEMA, temperature: 0.7 }),
       });
       s.newBlogs.push(...rows);

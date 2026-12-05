@@ -21,11 +21,13 @@ test('dayAfter rolls over months', () => {
   assert.equal(dayAfter('2026-11-30'), '2026-12-01');
 });
 
-test('pickPhotos: never-used photos first, then the one used longest ago', () => {
+test('pickPhotos: never-used photos first (newest upload first), then the one used longest ago', () => {
   const photos = [{ id: 'p1', url: 'u1' }, { id: 'p2', url: 'u2' }, { id: 'p3', url: 'u3' }];
-  assert.deepEqual(pickPhotos(photos, [{ image: 'u2' }], 4), ['p1', 'p3', 'p2', 'p1']);
+  assert.deepEqual(pickPhotos(photos, [{ image: 'u2' }], 4), ['p3', 'p1', 'p2', 'p3']);
+  // a photo a blog already used is not fresh for a post
+  assert.deepEqual(pickPhotos(photos, [{ image: 'u1', date: '2026-12-01' }], 2, [{ image: 'u3', date: '2026-12-02' }]), ['p2', 'p1']);
   assert.deepEqual(pickPhotos(photos, [{ image: 'u1' }, { image: 'u3' }, { image: 'u2' }, { image: 'u1' }], 3), ['p3', 'p2', 'p1']);
-  assert.deepEqual(pickPhotos(photos, [], 2), ['p1', 'p2']);
+  assert.deepEqual(pickPhotos(photos, [], 2), ['p3', 'p2']);
   assert.deepEqual(pickPhotos([], [], 2), ['', '']);
 });
 
@@ -115,7 +117,7 @@ test('generateMonth uses varied times unless the window is "fixed"', async () =>
 
 test('offer posts do not move the photo rotation', () => {
   const photos = [{ id: 'p1', url: 'u1' }, { id: 'p2', url: 'u2' }, { id: 'p3', url: 'u3' }];
-  assert.deepEqual(pickPhotos(photos, [{ image: 'u1' }, { image: 'u3', type: 'offer' }], 1), ['p2']);
+  assert.deepEqual(pickPhotos(photos, [{ image: 'u1' }, { image: 'u3', type: 'offer' }], 2), ['p3', 'p2']);
 });
 
 test('generateMonth rejects a post that copies another profile, and the prompt lists its titles', async () => {

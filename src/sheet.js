@@ -328,7 +328,7 @@ export function buildTemplate(profiles) {
       // Approved AI/banner photos go back to AI_Photos (not the real-photo pool), so the post's image stays empty.
       if (p.image_ai) aiRows.push({ business_id: biz.id, post_id: p.id, status: 'approve', preview: { formula: `IMAGE("${p.image}")` }, url: p.image });
       else if (p.image && !ids.has(p.image)) ids.set(p.image, `p${pad(ids.size + 1)}`);
-      ws.addRow({ id: p.id, date: p.date.slice(0, 10), time: p.date.slice(11, 16), title: p.title, text: p.text, image: p.image_ai ? '' : ids.get(p.image) || '', cta: p.cta, status: 'scheduled',
+      ws.addRow({ id: p.id, date: p.date.slice(0, 10), time: p.date.slice(11, 16), title: p.title, text: p.text, image: p.image_ai ? '' : ids.get(p.image) || '', cta: p.cta, status: 'scheduled', notes: p.topic ? `gemini: ${p.topic}` : '',
         type: p.type || '', offer_start: p.offer_start || '', offer_end: p.offer_end || '', banner: p.banner || '' });
     });
     addBlogsTab(wb, biz, blogs || [], ids);
