@@ -41,3 +41,17 @@ test('budgeted stops at the budget and for good after a daily-quota error', asyn
   await assert.rejects(q(), /DAILY QUOTA/);
   assert.equal(q.state.used, 1);
 });
+
+test('planQueue: plans to the end of next month, at most 1 blog and 1 post batch per business per day', async () => {
+  const { endOfNextMonth, remaining } = await import('../src/daily.js');
+  assert.equal(endOfNextMonth('2026-12-07'), '2027-01-31');
+  assert.equal(endOfNextMonth('2027-01-31'), '2027-02-28');
+  const list = [{ biz: biz('a'), posts: [], blogs: [] }, { biz: biz('b'), posts: [], blogs: [] }];
+  const q = planQueue(list, { today: '2026-12-07' });
+  for (const id of ['a', 'b']) {
+    assert.equal(q.filter(t => t.id === id && t.kind === 'posts').length, 1);
+    assert.equal(q.filter(t => t.id === id && t.kind === 'blog').length, 1);
+  }
+  const all = remaining(list, { today: '2026-12-07' });
+  assert.equal(all.filter(t => t.id === 'a' && t.kind === 'posts').flatMap(t => t.dates).at(-1), '2027-01-31');
+});

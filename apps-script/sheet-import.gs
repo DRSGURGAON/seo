@@ -14,6 +14,7 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad JSON' }); }
   if (!TOKEN || TOKEN === 'PASTE_TOKEN_HERE' || req.token !== TOKEN) return out({ ok: false, error: 'wrong token' });
   if (req.action === 'drive-photos') return out(drivePhotos());
+  if (req.action === 'update-rows') return out(updateRows(req));
   if (!TAB_RE.test(req.tab || '')) return out({ ok: false, error: 'tab not allowed: ' + req.tab });
   const columns = req.columns || [], rows = req.rows || [];
   if (!columns.includes('id')) return out({ ok: false, error: 'columns must include id' });
@@ -42,6 +43,41 @@ function doPost(e) {
       range.setValues(add);
     }
     return out({ ok: true, tab: req.tab, created, added: add.length, skipped });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---- Rewritten blogs ----------------------------------------------------------------------------------
+// The daily Action rewrites blogs that are not live yet so they meet the quality rules. Only <id>_blogs tabs,
+// only the columns below, and only rows whose date is after today: a published blog is never changed.
+const UPDATE_COLS = ['title', 'description', 'body', 'words', 'notes'];
+function updateRows(req) {
+  if (!/^[a-z0-9][a-z0-9-]*_blogs$/.test(req.tab || '')) return { ok: false, error: 'tab not allowed: ' + req.tab };
+  const lock = LockService.getDocumentLock();
+  lock.waitLock(30000);
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(req.tab);
+    if (!sh) return { ok: false, error: 'no tab ' + req.tab };
+    const v = sh.getDataRange().getValues();
+    const header = v[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, '_'));
+    const idCol = header.indexOf('id'), dateCol = header.indexOf('date');
+    if (idCol < 0 || dateCol < 0) return { ok: false, error: 'tab ' + req.tab + ' needs id and date columns' };
+    const today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+    const iso = d => d instanceof Date ? Utilities.formatDate(d, 'Asia/Kolkata', 'yyyy-MM-dd') : String(d).trim().slice(0, 10);
+    const rowOf = {};
+    v.forEach((r, i) => { if (i) rowOf[String(r[idCol]).trim()] = i + 1; });
+    let updated = 0; const skipped = [];
+    (req.rows || []).forEach(r => {
+      const n = rowOf[String(r.id || '').trim()];
+      if (!n || !(iso(v[n - 1][dateCol]) > today)) { skipped.push(r.id); return; }
+      UPDATE_COLS.forEach(c => {
+        const col = header.indexOf(c);
+        if (col >= 0 && r[c] != null && r[c] !== '') { const cell = sh.getRange(n, col + 1); cell.setNumberFormat('@'); cell.setValue(String(r[c])); }
+      });
+      updated++;
+    });
+    return { ok: true, tab: req.tab, updated: updated, skipped: skipped };
   } finally {
     lock.releaseLock();
   }

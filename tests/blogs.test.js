@@ -217,3 +217,18 @@ test('storage businesses: prompt carries the facts, contradicting drafts are rej
   assert.match(buildBlogPrompt(movers, { month: '2027-02' }), /call for a free survey/);
   assert.equal(blogProblems(movers, draft).some(p => /survey/.test(p)), false);
 });
+
+test('rewriteBlog: keeps id/keyword/slug, returns only fixable fields once the rules pass; null when already fine', async () => {
+  const { rewriteBlog, polishProblems } = await import('../src/blogs.js');
+  const biz = JSON.parse(readFileSync('businesses/amex.json', 'utf8'));
+  const good = JSON.parse(readFileSync('out/amex/blogs.json', 'utf8')).blogs.find(b => !polishProblems(biz, b).length);
+  assert.ok(good, 'fixture: at least one blog passes the rules');
+  assert.equal(await rewriteBlog({ biz, blog: good, generate: async () => { throw new Error('not called'); } }), null);
+  const bad = { ...good, body: good.body.replace(/\?$/gm, '.') + '\nThis gives you peace of mind.' };
+  assert.ok(polishProblems(biz, bad).length);
+  let prompt = '';
+  const upd = await rewriteBlog({ biz, blog: bad, generate: async p => { prompt = p; return { title: good.title, description: good.description, body: good.body }; } });
+  assert.match(prompt, /It must fix these problems/);
+  assert.deepEqual(Object.keys(upd).sort(), ['body', 'description', 'id', 'notes', 'title', 'words']);
+  assert.equal(upd.id, good.id);
+});

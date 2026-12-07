@@ -42,10 +42,18 @@ export function missingDates({ taken, from, to, target, preferred = () => null }
   return out;
 }
 
+// Last day of the month after `today`'s month: the whole next month is written during the current one.
+export const endOfNextMonth = today => { const [y, m] = today.split('-').map(Number); return new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10); };
+
 // businesses: [{ biz, posts, blogs|null }] (posts/blogs as in out/<id>/*.json). Returns tasks, nearest date first:
 // { kind: 'posts', id, dates: [..up to 10] } | { kind: 'blog', id, dates: [one] }
-export function planQueue(businesses, { today = todayIST(), postDays = 21, blogDays = 35, postBatch = 10 } = {}) {
+// until: plan up to this date (default: end of next month). perBiz: at most this many tasks per business and kind
+// per day (default 1 blog + 1 batch of 10 posts), so each business gets a calm, steady share of the daily quota.
+export function planQueue(businesses, { today = todayIST(), until, postDays, blogDays, postBatch = 10, perBiz = { blog: 1, posts: 1 } } = {}) {
   const from = addDays(today, 1), tasks = [];
+  const end = until || endOfNextMonth(today);
+  postDays ??= Math.round((Date.parse(end) - Date.parse(today)) / 86400000);
+  blogDays ??= postDays;
   for (const { biz, posts = [], blogs = null } of businesses) {
     const taken = new Set(posts.filter(p => p.type !== 'offer').map(p => String(p.date).slice(0, 10)));
     const perMonth = postsPerMonth(biz);
@@ -59,8 +67,14 @@ export function planQueue(businesses, { today = todayIST(), postDays = 21, blogD
     }
   }
   // Nearest date first; at the same date posts first (10 posts per request), then by business so all advance together.
-  return tasks.sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || (a.kind === b.kind ? 0 : a.kind === 'posts' ? -1 : 1) || a.id.localeCompare(b.id));
+  tasks.sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || (a.kind === b.kind ? 0 : a.kind === 'posts' ? -1 : 1) || a.id.localeCompare(b.id));
+  if (!perBiz) return tasks;
+  const count = {};
+  return tasks.filter(t => { const k = `${t.id}|${t.kind}`; count[k] = (count[k] || 0) + 1; return count[k] <= (perBiz[t.kind] ?? Infinity); });
 }
+
+// Everything still missing up to `until` (same plan, no per-day cap): for the "how much is left" line.
+export const remaining = (businesses, opts) => planQueue(businesses, { ...opts, perBiz: null });
 
 // Gemini call counter: stops the run at the daily budget, and for good once the free daily quota is used up.
 export function budgeted(call, budget) {

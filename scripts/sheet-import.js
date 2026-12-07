@@ -12,14 +12,25 @@ const url = (process.env.SHEET_IMPORT_URL || '').trim(), token = (process.env.SH
 if (!url || !token) { console.error('SHEET_IMPORT_URL and SHEET_IMPORT_TOKEN are needed (repo secrets). See apps-script/sheet-import.gs.'); process.exit(2); }
 
 const files = [];
-const walk = p => { const s = fs.statSync(p); if (s.isDirectory()) fs.readdirSync(p).forEach(f => walk(path.join(p, f))); else if (/\.(blogs|posts)\.csv$/.test(p)) files.push(p); };
+const walk = p => { const s = fs.statSync(p); if (s.isDirectory()) fs.readdirSync(p).forEach(f => walk(path.join(p, f))); else if (/\.(blogs|posts|blog-updates)\.csv$/.test(p)) files.push(p); };
 process.argv.slice(2).forEach(p => fs.existsSync(p) ? walk(p) : console.warn(`not found: ${p}`));
-if (!files.length) { console.log('No *.blogs.csv or *.posts.csv files found, nothing to import.'); process.exit(0); }
+if (!files.length) { console.log('No *.blogs.csv, *.posts.csv or *.blog-updates.csv files found, nothing to import.'); process.exit(0); }
 
 // Group by tab; the business id comes from each row's id (<business>-blog-YYYYMMDD / <business>-YYYYMMDD),
 // not the folder name (a downloaded artifact puts the CSV in a folder named after the artifact).
 const byTab = new Map();
+const updates = new Map(); // <id>_blogs -> rows to rewrite in place (daily polish of blogs not live yet)
 for (const f of files) {
+  if (f.endsWith('.blog-updates.csv')) {
+    for (const r of parseCsv(fs.readFileSync(f, 'utf8'))) {
+      const id = (r.id || '').match(/^([a-z0-9][a-z0-9-]*)-blog-\d{8}$/)?.[1];
+      if (!id) { console.warn(`${f}: update without a blog id skipped`); continue; }
+      const tab = blogsTab(id);
+      if (!updates.has(tab)) updates.set(tab, []);
+      updates.get(tab).push(r);
+    }
+    continue;
+  }
   const kind = f.endsWith('.blogs.csv') ? 'blogs' : 'posts';
   for (const r of parseCsv(fs.readFileSync(f, 'utf8'))) {
     const re = kind === 'blogs' ? /^([a-z0-9][a-z0-9-]*)-blog-\d{8}$/ : /^([a-z0-9][a-z0-9-]*?)-(?:offer-)?\d{8}$/;
@@ -38,6 +49,16 @@ for (const [tab, { columns, rows }] of byTab) {
   let r; try { r = JSON.parse(text); } catch { r = { ok: false, error: `HTTP ${res.status}: ${text.slice(0, 200)}` }; }
   if (!r.ok) { failed++; summary.push(`${tab}: FAILED - ${r.error}`); continue; }
   summary.push(`${tab}: ${r.added} added${r.skipped.length ? `, ${r.skipped.length} already there` : ''}${r.created ? ' (new tab)' : ''}`);
+}
+// Rewritten blogs: the Apps Script changes only title, description, body, words and notes, and only for rows whose
+// date is still in the future (a live blog is never changed).
+for (const [tab, rows] of updates) {
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, action: 'update-rows', tab, columns: Object.keys(rows[0]), rows }), redirect: 'follow' });
+  const text = await res.text();
+  let r; try { r = JSON.parse(text); } catch { r = { ok: false, error: `HTTP ${res.status}: ${text.slice(0, 200)}` }; }
+  if (!r.ok) { failed++; summary.push(`${tab}: rewrite FAILED - ${r.error}${/tab not allowed|columns must include/.test(r.error || '') ? ' (paste the newest apps-script/sheet-import.gs and deploy a new version)' : ''}`); continue; }
+  if (r.updated === undefined) { failed++; summary.push(`${tab}: rewrite NOT saved - the sheet's Apps Script is an older version (paste the newest apps-script/sheet-import.gs and deploy a new version)`); continue; }
+  summary.push(`${tab}: ${r.updated} blog(s) rewritten${r.skipped.length ? `, ${r.skipped.length} skipped (live already or not found)` : ''}`);
 }
 const report = summary.map(s => `- ${s}`).join('\n');
 console.log(report);

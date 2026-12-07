@@ -273,3 +273,47 @@ export function blogSummary(rows, { id, month }) {
     ...rows.map(r => `| ${r.date} | ${cell(r.title)} | ${cell(r.keyword)} | ${r.words} | ${cell(r.description)} |`), '',
   ].join('\n');
 }
+
+// ---- Polishing blogs written before the quality rules --------------------------------------------------
+// Problems a rewrite can fix (same keyword, slug and date): length, description, structure, filler, facts.
+// Duplicate checks against other blogs are left out: the topic stays the one already planned.
+export const polishProblems = (biz, b) => blogProblems(biz, b, [], new Set(), new Map());
+
+export function buildRewritePrompt(biz, blog, problems) {
+  const r = { ...BLOG_RULES, ...(biz.blog_rules || {}) };
+  const month = blog.date.slice(0, 7);
+  const city = biz.widget?.city || 'Gurgaon';
+  const cf = categoryFacts(biz);
+  return [
+    `Rewrite this blog article for the website of "${biz.name}", a ${biz.category || 'packers and movers'} business in ${city}. Keep its topic and keyword "${blog.keyword}".`,
+    `Services: ${biz.services.join(', ')}. Areas served: ${biz.areas.join(', ')}.`,
+    `It is published in ${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}, in ${seasonFor(month)}. Any weather or seasonal angle must match that season.`,
+    cf.facts.length ? `How ${biz.name} works. Nothing in the article may contradict this:\n${cf.facts.map(f => `- ${f}`).join('\n')}` : '',
+    `It must fix these problems: ${problems.join('; ')}.`,
+    ...AEO_BRIEF,
+    'Rules:',
+    `- ${r.min_words}-${r.max_words} words of body. Markdown only: ## and ### subheadings, short paragraphs, "- " bullet lists. No links, no images, no tables, no H1.`,
+    '- Keep the useful content of the original, make it more specific and better organised. Do not add new claims.',
+    `- Title under 70 characters with the keyword; description: a meta description of 120-155 characters.`,
+    `- End with a "## Frequently asked questions" section of 3-4 questions (### for each question, ending with "?", each answered in 2-4 sentences), then one short closing paragraph that names ${biz.name} and ${city} and ends ${cf.closing}.`,
+    '- Only describe the services listed above. No invented equipment, guarantees, certifications, awards, discounts, statistics or customer stories. No prices.',
+    '- Transit insurance, if mentioned, is optional and separate, never included. No phone numbers, emojis, hashtags or ALL CAPS.',
+    `\nOriginal article:\nTitle: ${blog.title}\n\n${blog.body}`,
+    '\nReturn JSON with keys keyword, slug, title, description, body (keyword and slug unchanged).',
+  ].join('\n');
+}
+
+// One blog rewritten until it passes polishProblems, keeping id, date, keyword, slug and image. null if not fixed.
+export async function rewriteBlog({ biz, blog, generate, tries = 2, log = () => {} }) {
+  let problems = polishProblems(biz, blog);
+  if (!problems.length) return null;
+  for (let t = 0; t < tries; t++) {
+    const b = await generate(buildRewritePrompt(biz, blog, problems));
+    const next = { ...blog, title: String(b.title || blog.title).trim(), description: String(b.description || '').trim(), body: String(b.body || '').trim() };
+    const left = polishProblems(biz, next);
+    if (!left.length) return { id: blog.id, title: next.title, description: next.description, body: next.body, words: wordCount(next.body), notes: 'gemini (rewritten to quality rules)' };
+    log(`  ${blog.date}: rewrite ${t + 1} still has: ${left.join('; ')}`);
+    problems = left;
+  }
+  return null;
+}

@@ -1,14 +1,19 @@
 // Daily content run: fills the nearest missing GBP posts and website blogs of every business, within a daily
 // budget of Gemini requests, and stops cleanly at the budget or at Gemini's free daily quota. The next day's run
 // continues where this one stopped (the queue is rebuilt from the sheet each time), so nothing is lost or repeated.
-// Usage: node scripts/daily.js [--budget 40] [--post-days 35] [--blog-days 45] [--today YYYY-MM-DD] [--dry]
+// Usage: node scripts/daily.js [--budget 40] [--today YYYY-MM-DD] [--dry]
+// Plans every missing post and blog up to the end of NEXT month and writes, per business per day, at most
+// 1 blog and 1 batch of 10 posts, so next month is ready long before it starts without hitting the free limit.
 // Writes out/<id>/daily-<today>.posts.csv / .blogs.csv (gitignored); the Action adds them to the sheet and syncs.
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { geminiJson } from '../src/gemini.js';
 import { generateMonth, POST_SCHEMA, toCsv } from '../src/month.js';
-import { generateBlogs, fetchSitePages, BLOG_SCHEMA } from '../src/blogs.js';
+import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog } from '../src/blogs.js';
 import { POST_COLUMNS, BLOG_COLUMNS } from '../src/sheet.js';
-import { planQueue, budgeted, todayIST } from '../src/daily.js';
+import { planQueue, remaining, budgeted, todayIST, addDays } from '../src/daily.js';
+
+// Columns an update may change in <id>_blogs (Apps Script action update-rows; id, date, keyword and slug never change).
+const UPDATE_COLUMNS = ['id', 'title', 'description', 'body', 'words', 'notes'];
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
@@ -26,13 +31,18 @@ async function main() {
   const state = readdirSync('businesses').filter(f => f.endsWith('.json')).map(f => {
     const biz = JSON.parse(readFileSync(`businesses/${f}`, 'utf8'));
     return { biz, posts: read(`out/${biz.id}/posts.json`)?.posts || [], blogs: read(`out/${biz.id}/blogs.json`)?.blogs || null,
-      photos: read(`out/${biz.id}/photos.json`) || [], newPosts: [], newBlogs: [] };
+      photos: read(`out/${biz.id}/photos.json`) || [], newPosts: [], newBlogs: [], updates: [] };
   });
   const byId = Object.fromEntries(state.map(s => [s.biz.id, s]));
-  const queue = planQueue(state, { today, postDays: Number(opt('--post-days', 35)), blogDays: Number(opt('--blog-days', 45)) });
-  say(`Queue on ${today}: ${queue.length} task(s), ${queue.filter(t => t.kind === 'posts').reduce((n, t) => n + t.dates.length, 0)} post(s) and ${queue.filter(t => t.kind === 'blog').length} blog(s) missing. Budget ${budget} Gemini requests.`);
+  const queue = planQueue(state, { today });
+  const all = remaining(state, { today });
+  const nPosts = q => q.filter(t => t.kind === 'posts').reduce((n, t) => n + t.dates.length, 0), nBlogs = q => q.filter(t => t.kind === 'blog').length;
+  say(`On ${today}: ${nPosts(all)} post(s) and ${nBlogs(all)} blog(s) still missing up to ${all.at(-1)?.dates.at(-1) || 'end of next month'}; today: ${nPosts(queue)} post(s) and ${nBlogs(queue)} blog(s) (1 blog + 10 posts per business at most). Budget ${budget} Gemini requests.`);
+  const polishFrom = addDays(today, 2);
+  const toPolish = state.filter(s => s.blogs).map(s => [s.biz.id, s.blogs.filter(b => String(b.date) >= polishFrom && polishProblems(s.biz, b).length).length]).filter(([, n]) => n);
+  if (toPolish.length) say(`Blogs not live yet that fail the quality rules (one per business per day is rewritten): ${toPolish.map(([id, n]) => `${id} ${n}`).join(', ')}.`);
   if (args.includes('--dry')) { queue.forEach(t => console.log(`  ${t.kind} ${t.id} ${t.dates[0]}${t.dates.length > 1 ? ` .. ${t.dates.at(-1)} (${t.dates.length})` : ''}`)); return; }
-  if (!queue.length) return;
+  if (!queue.length && !toPolish.length) return;
   if (!apiKey) throw new Error('GEMINI_API_KEY missing (.env locally, repository secret in Actions).');
 
   const call = budgeted(opts => geminiJson({ apiKey, model, ...opts }), budget);
@@ -67,8 +77,23 @@ async function main() {
     }
     } catch (e) { failed++; say(`- ${biz.id} ${task.kind} ${task.dates[0]}: FAILED (${e.message}), skipped`); }
   }
+  // Then polish: blogs planned earlier (before the quality rules) that are not live yet and fail them are
+  // rewritten, at most one per business per day, with whatever budget is left. Published blogs are never touched.
+  for (const s of state) {
+    if (call.state.stopped || !s.blogs) continue;
+    const todo = s.blogs.filter(b => String(b.date) >= polishFrom && polishProblems(s.biz, b).length).sort((a, b) => a.date.localeCompare(b.date));
+    if (!todo.length) continue;
+    const blog = todo[0];
+    try {
+      const upd = await rewriteBlog({ biz: s.biz, blog, generate: prompt => call({ prompt, schema: BLOG_SCHEMA, temperature: 0.6 }), log: m => console.log(`[${s.biz.id} polish] ${m.trim()}`) });
+      if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} rewritten to the quality rules ("${upd.title}", ${upd.words} words); ${todo.length - 1} more to polish`); }
+      else say(`- ${s.biz.id}: blog of ${blog.date} could not be brought up to the rules today, tried again tomorrow`);
+    } catch (e) { if (!call.state.stopped) say(`- ${s.biz.id}: polishing ${blog.date} FAILED (${e.message})`); }
+  }
+
   for (const s of state) {
     const id = s.biz.id;
+    if (s.updates.length) { mkdirSync(`out/${id}`, { recursive: true }); writeFileSync(`out/${id}/daily-${today}.blog-updates.csv`, toCsv(s.updates, UPDATE_COLUMNS)); }
     if (s.newPosts.length || s.newBlogs.length) mkdirSync(`out/${id}`, { recursive: true });
     if (s.newPosts.length) writeFileSync(`out/${id}/daily-${today}.posts.csv`, toCsv(s.newPosts.map(p => ({ ...p, date: p.date.slice(0, 10) })), POST_COLUMNS));
     if (s.newBlogs.length) writeFileSync(`out/${id}/daily-${today}.blogs.csv`, toCsv(s.newBlogs, BLOG_COLUMNS));
