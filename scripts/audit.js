@@ -33,7 +33,7 @@ for (const biz of fs.readdirSync('businesses').filter(f => f.endsWith('.json')).
   for (const k of kws) {
     const r = await get(k.target_url);
     if (r.status !== 200) { out.push(`| ${k.keyword} | ${k.target_url} | page error ${r.status || r.error} | |`); continue; }
-    const a = auditPage(r.html, k.keyword, k.target_url);
+    const a = auditPage(r.html, k.keyword, r.final || k.target_url); // canonical compared with the URL after redirects (www vs non-www)
     out.push(`| ${k.keyword} | ${k.target_url.replace(/^https?:\/\/(www\.)?/, '')} | ${a.score} | ${a.words} |`);
     const bad = a.checks.filter(c => !c.ok);
     if (bad.length) fixes.push(`\n**${k.keyword}** (${k.target_url}, score ${a.score})`, ...bad.map(c => `- ${c.name}${c.info ? `: now ${c.info}` : ''}`));
