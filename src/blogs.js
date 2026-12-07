@@ -18,6 +18,43 @@ export const BLOG_SCHEMA = {
   required: ['keyword', 'slug', 'title', 'description', 'body'],
 };
 
+const STOP = new Set('a an the in on of for to and or vs versus with your my our you how what which when why where is are do does should can before during after while into from at by about per own best tips guide complete india near me things common simple easy ways way'.split(' '));
+const SYN = [
+  [/^(cost|costs|charge|charges|price|prices|pricing|rate|rates|fee|fees|budget|expensive|cheap)$/, 'cost'],
+  [/^(affect|affects|affecting|determine|determines|determining|decide|decides|factor|factors|influence|influences)$/, ''],
+  [/^(mistake|mistakes|error|errors|avoid)$/, 'mistake'],
+  [/^(checklist|checklists|list)$/, 'checklist'],
+  [/^(store|stores|storing|storage|stored)$/, 'storage'],
+  [/^(pack|packs|packing|packed|wrap|wrapping|prepare|preparing|prep)$/, 'pack'],
+  [/^(household|home|house|personal|belongings|goods|items|item|stuff|possessions)$/, 'goods'],
+  [/^(shift|shifting|move|moving|relocate|relocating|relocation|movers|mover|packers)$/, 'move'],
+  [/^(appliance|appliances)$/, 'appliance'],
+  [/^(question|questions|ask|asking)$/, 'question'],
+  [/^(choose|choosing|select|selecting|hire|hiring|rent|renting|pick|picking|company|companies|provider|providers|facility|unit)$/, 'choose'],
+  [/^(abroad|overseas|international)$/, 'abroad'],
+  [/^(winter|winters|cold|fog|foggy)$/, 'winter'],
+  [/^(renovation|renovating|repair|repairs)$/, 'renovation'],
+];
+// One search intent per page: "what affects house shifting cost" and "house shifting cost factors" are the same
+// topic for Google, and two pages on it compete with each other (keyword cannibalisation). topicKey reduces a keyword
+// to its intent words (synonyms merged, city and filler dropped); sameTopic compares two of them.
+export function topicKey(text, city = '') {
+  const c = String(city).toLowerCase();
+  const out = new Set();
+  for (let w of String(text).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)) {
+    if (!w || STOP.has(w) || w === c || w === 'gurgaon' || w === 'gurugram' || w === 'bengaluru' || /^\d+$/.test(w)) continue;
+    const s = SYN.find(([re]) => re.test(w));
+    if (s) { if (s[1]) out.add(s[1]); } else out.add(w.replace(/(ies)$/, 'y').replace(/s$/, ''));
+  }
+  return out;
+}
+export function sameTopic(a, b, city) {
+  const A = topicKey(a, city), B = topicKey(b, city);
+  if (!A.size || !B.size) return false;
+  const inter = [...A].filter(x => B.has(x)).length;
+  return inter / Math.min(A.size, B.size) >= 0.75 || inter / new Set([...A, ...B]).size >= 0.6;
+}
+
 export const blogsPerMonth = biz => (Number.isFinite(biz.blogs_per_month) ? biz.blogs_per_month : BLOG_RULES.per_month);
 export const wordCount = s => (String(s).match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) || []).length;
 // Where this business's blog pages live: /blogs/ for a whole site, /gurgaon/blogs/ for a city folder like storagewale.com/gurgaon/.
@@ -68,7 +105,8 @@ export function takenTopics(biz, sitePages = []) {
   return out;
 }
 
-export function blogProblems(biz, b, others = [], taken = new Set(), topics = new Map()) {
+// own: this business's other blogs (same city), checked for the same search intent; others also holds sibling profiles.
+export function blogProblems(biz, b, others = [], taken = new Set(), topics = new Map(), own = others) {
   const r = { ...BLOG_RULES, ...(biz.blog_rules || {}) }, probs = [];
   const words = wordCount(b.body);
   if (words < r.min_words || words > r.max_words) probs.push(`body is ${words} words, must be ${r.min_words}-${r.max_words}`);
@@ -81,6 +119,7 @@ export function blogProblems(biz, b, others = [], taken = new Set(), topics = ne
   else {
     if (!b.title.toLowerCase().includes(kw) && !b.body.toLowerCase().split(/\s+/).slice(0, 120).join(' ').includes(kw)) probs.push(`use the keyword "${b.keyword}" in the title or the first paragraph`);
     if (others.some(o => String(o.keyword || '').toLowerCase().trim() === kw)) probs.push(`keyword "${b.keyword}" already has a blog, choose another`);
+    else { const twin = own.find(o => o.keyword && sameTopic(o.keyword, kw, biz.widget?.city)); if (twin) probs.push(`"${b.keyword}" is the same search topic as the earlier blog "${twin.keyword}" (two pages on one topic compete in Google); pick a clearly different question, item, situation or problem`); }
     const target = norm(`${b.keyword} ${b.title}`);
     const hit = [...topics].find(([phrase]) => target.includes(` ${phrase} `));
     if (hit) probs.push(`the keyword/title targets "${hit[0]}", which already has its own ${hit[1]}; pick a question or how-to topic that names no area`);
@@ -183,7 +222,7 @@ export async function generateBlogs({ biz, existing = [], siblings = [], usedEls
         stopped = e.message; log(`  ${date}: stopped, ${e.message}`); break;
       }
       const blog = { ...b, slug: slugify(b.slug || b.title || ''), title: String(b.title || '').trim(), description: String(b.description || '').trim(), body: String(b.body || '').trim(), keyword: String(b.keyword || '').trim() };
-      const problems = blogProblems(biz, blog, others, taken, topics);
+      const problems = blogProblems(biz, blog, others, taken, topics, [...existing, ...accepted]);
       if (problems.length) { fix = { title: blog.title, problems }; log(`  ${date}: attempt ${t + 1} rejected (${problems.join('; ')})`); continue; }
       ok = blog;
     }
@@ -316,4 +355,19 @@ export async function rewriteBlog({ biz, blog, generate, tries = 2, log = () => 
     problems = left;
   }
   return null;
+}
+
+// The earlier blog of the same business with the same search topic, if any (the later one gets a new topic).
+export function topicTwin(biz, blog, blogs) {
+  const before = o => o.date < blog.date || (o.date === blog.date && o.id < blog.id);
+  return blogs.find(o => o !== blog && o.id !== blog.id && before(o) && o.keyword && blog.keyword && sameTopic(o.keyword, blog.keyword, biz.widget?.city)) || null;
+}
+
+// A blog not live yet that repeats an earlier blog's topic gets a NEW topic (keyword, slug, title, description, body),
+// keeping its id, date and photo. Returns the update row, or null if no acceptable article came back.
+export async function retopicBlog({ biz, blog, own, siblings = [], sitePages = [], generate, log = () => {} }) {
+  const rows = await generateBlogs({ biz, existing: own.filter(o => o.id !== blog.id), siblings, dates: [blog.date], sitePages, generate, triesPerBlog: 3, log });
+  const b = rows[0];
+  if (!b) return null;
+  return { id: blog.id, keyword: b.keyword, slug: b.slug, title: b.title, description: b.description, body: b.body, words: b.words, notes: 'gemini (new topic: the old one repeated an earlier blog)' };
 }

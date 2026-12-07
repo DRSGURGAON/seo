@@ -232,3 +232,39 @@ test('rewriteBlog: keeps id/keyword/slug, returns only fixable fields once the r
   assert.deepEqual(Object.keys(upd).sort(), ['body', 'description', 'id', 'notes', 'title', 'words']);
   assert.equal(upd.id, good.id);
 });
+
+test('sameTopic: one search intent per page, in other words too; different topics pass', async () => {
+  const { sameTopic, topicTwin, blogProblems } = await import('../src/blogs.js');
+  assert.ok(sameTopic('what affects house shifting cost in Gurgaon', 'house shifting charges factors gurgaon', 'Gurgaon'));
+  assert.ok(sameTopic('common mistakes when shifting in gurgaon', 'mistakes to avoid during house shifting in Gurgaon', 'Gurgaon'));
+  assert.ok(sameTopic('what affects home storage cost in Pune', 'factors determining personal storage pricing in pune', 'Pune'));
+  assert.equal(sameTopic('how to move house with a baby in gurgaon', 'what affects house shifting cost in gurgaon', 'Gurgaon'), false);
+  assert.equal(sameTopic('self packing vs professional packing', 'household storage checklist', 'Gurgaon'), false);
+  assert.equal(sameTopic('dedicated truck vs shared truck shifting in Gurgaon', 'how to shift house in winter in gurgaon', 'Gurgaon'), false);
+  const biz = { widget: { city: 'Gurgaon' } };
+  const a = { id: 'x-blog-20261207', date: '2026-12-07', keyword: 'what affects house shifting cost in gurgaon' };
+  const b = { id: 'x-blog-20270102', date: '2027-01-02', keyword: 'house shifting cost factors gurgaon' };
+  assert.equal(topicTwin(biz, b, [a, b]), a);
+  assert.equal(topicTwin(biz, a, [a, b]), null); // the earlier one stays
+  const probs = blogProblems({ ...biz, name: 'X' }, { ...b, slug: 'y', title: 't', body: '' }, [], new Set(), new Map(), [a]).join(' ');
+  assert.match(probs, /same search topic/);
+});
+
+test('retopicBlog: new keyword/slug/body for the same id and date, never the old topic', async () => {
+  const { retopicBlog, polishProblems } = await import('../src/blogs.js');
+  const biz = JSON.parse(readFileSync('businesses/amex.json', 'utf8'));
+  const blogs = JSON.parse(readFileSync('out/amex/blogs.json', 'utf8')).blogs;
+  const good = blogs.find(b => !polishProblems(biz, b).length);
+  const old = { ...good, id: 'amex-blog-20990101', date: '2099-01-01', slug: 'old-slug' };
+  const own = [{ ...good, keyword: 'what affects house shifting cost in gurgaon', slug: 'a' }, old];
+  const answers = [
+    { keyword: 'house shifting cost factors in gurgaon', slug: 'cost-again', title: 'House shifting cost factors in Gurgaon', description: good.description, body: good.body },
+    { keyword: good.keyword, slug: 'fresh-topic-gurgaon', title: good.title, description: good.description, body: good.body },
+  ];
+  const prompts = [];
+  const upd = await retopicBlog({ biz, blog: old, own: own.map(o => o === old ? o : { ...o, body: 'x' }), generate: async p => { prompts.push(p); return answers.shift(); } });
+  assert.equal(prompts.length, 2); // the first answer repeated the cost topic and was rejected
+  assert.equal(upd.id, old.id);
+  assert.equal(upd.slug, 'fresh-topic-gurgaon');
+  assert.deepEqual(Object.keys(upd).sort(), ['body', 'description', 'id', 'keyword', 'notes', 'slug', 'title', 'words']);
+});

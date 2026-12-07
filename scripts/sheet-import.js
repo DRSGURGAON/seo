@@ -50,7 +50,7 @@ for (const [tab, { columns, rows }] of byTab) {
   if (!r.ok) { failed++; summary.push(`${tab}: FAILED - ${r.error}`); continue; }
   summary.push(`${tab}: ${r.added} added${r.skipped.length ? `, ${r.skipped.length} already there` : ''}${r.created ? ' (new tab)' : ''}`);
 }
-// Rewritten blogs: the Apps Script changes only title, description, body, words and notes, and only for rows whose
+// Rewritten blogs: the Apps Script changes only keyword, slug, title, description, body, words and notes, and only for rows whose
 // date is still in the future (a live blog is never changed).
 for (const [tab, rows] of updates) {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, action: 'update-rows', tab, columns: Object.keys(rows[0]), rows }), redirect: 'follow' });

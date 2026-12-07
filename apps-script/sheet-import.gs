@@ -49,9 +49,10 @@ function doPost(e) {
 }
 
 // ---- Rewritten blogs ----------------------------------------------------------------------------------
-// The daily Action rewrites blogs that are not live yet so they meet the quality rules. Only <id>_blogs tabs,
-// only the columns below, and only rows whose date is after today: a published blog is never changed.
-const UPDATE_COLS = ['title', 'description', 'body', 'words', 'notes'];
+// The daily Action rewrites blogs that are not live yet so they meet the quality rules, or gives a new topic to a blog
+// that repeats an earlier one. Only <id>_blogs tabs, only the columns below, and only rows whose date is after today:
+// a published blog (and its URL) is never changed.
+const UPDATE_COLS = ['keyword', 'slug', 'title', 'description', 'body', 'words', 'notes'];
 function updateRows(req) {
   if (!/^[a-z0-9][a-z0-9-]*_blogs$/.test(req.tab || '')) return { ok: false, error: 'tab not allowed: ' + req.tab };
   const lock = LockService.getDocumentLock();

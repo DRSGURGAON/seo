@@ -8,12 +8,12 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { geminiJson } from '../src/gemini.js';
 import { generateMonth, POST_SCHEMA, toCsv } from '../src/month.js';
-import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog } from '../src/blogs.js';
+import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog, retopicBlog, topicTwin } from '../src/blogs.js';
 import { POST_COLUMNS, BLOG_COLUMNS } from '../src/sheet.js';
 import { planQueue, remaining, budgeted, todayIST, addDays } from '../src/daily.js';
 
-// Columns an update may change in <id>_blogs (Apps Script action update-rows; id, date, keyword and slug never change).
-const UPDATE_COLUMNS = ['id', 'title', 'description', 'body', 'words', 'notes'];
+// Columns an update may change in <id>_blogs (Apps Script action update-rows, only for blogs not live yet; id and date never change).
+const UPDATE_COLUMNS = ['id', 'keyword', 'slug', 'title', 'description', 'body', 'words', 'notes'];
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
@@ -39,8 +39,14 @@ async function main() {
   const nPosts = q => q.filter(t => t.kind === 'posts').reduce((n, t) => n + t.dates.length, 0), nBlogs = q => q.filter(t => t.kind === 'blog').length;
   say(`On ${today}: ${nPosts(all)} post(s) and ${nBlogs(all)} blog(s) still missing up to ${all.at(-1)?.dates.at(-1) || 'end of next month'}; today: ${nPosts(queue)} post(s) and ${nBlogs(queue)} blog(s) (1 blog + 10 posts per business at most). Budget ${budget} Gemini requests.`);
   const polishFrom = addDays(today, 2);
-  const toPolish = state.filter(s => s.blogs).map(s => [s.biz.id, s.blogs.filter(b => String(b.date) >= polishFrom && polishProblems(s.biz, b).length).length]).filter(([, n]) => n);
-  if (toPolish.length) say(`Blogs not live yet that fail the quality rules (one per business per day is rewritten): ${toPolish.map(([id, n]) => `${id} ${n}`).join(', ')}.`);
+  // Blogs not live yet that need work: same topic as an earlier blog first (new topic), then quality rules (rewrite).
+  const needsWork = s => (s.blogs || []).filter(b => String(b.date) >= polishFrom)
+    .map(b => ({ blog: b, twin: topicTwin(s.biz, b, s.blogs), problems: polishProblems(s.biz, b) }))
+    .filter(w => w.twin || w.problems.length)
+    .sort((a, b) => a.blog.date.localeCompare(b.blog.date)); // nearest date first, whatever the problem
+  const toPolish = state.map(s => [s.biz.id, needsWork(s)]).filter(([, w]) => w.length);
+  if (toPolish.length) say(`Blogs not live yet that need work (one per business per day): ${toPolish.map(([id, w]) => `${id} ${w.filter(x => x.twin).length} same topic as an earlier blog + ${w.filter(x => !x.twin).length} below the quality rules`).join(', ')}.`);
+  if (args.includes('--dry')) toPolish.forEach(([id, w]) => w.filter(x => x.twin).forEach(x => console.log(`  new topic ${id} ${x.blog.date} "${x.blog.keyword}" (same as ${x.twin.date} "${x.twin.keyword}")`)));
   if (args.includes('--dry')) { queue.forEach(t => console.log(`  ${t.kind} ${t.id} ${t.dates[0]}${t.dates.length > 1 ? ` .. ${t.dates.at(-1)} (${t.dates.length})` : ''}`)); return; }
   if (!queue.length && !toPolish.length) return;
   if (!apiKey) throw new Error('GEMINI_API_KEY missing (.env locally, repository secret in Actions).');
@@ -77,16 +83,27 @@ async function main() {
     }
     } catch (e) { failed++; say(`- ${biz.id} ${task.kind} ${task.dates[0]}: FAILED (${e.message}), skipped`); }
   }
-  // Then polish: blogs planned earlier (before the quality rules) that are not live yet and fail them are
-  // rewritten, at most one per business per day, with whatever budget is left. Published blogs are never touched.
+  // Then polish, at most one blog per business per day, with whatever budget is left. Published blogs are never touched.
+  // A blog repeating an earlier blog's search topic gets a new topic (two pages on one topic compete in Google);
+  // otherwise the earliest blog below the quality rules is rewritten.
   for (const s of state) {
     if (call.state.stopped || !s.blogs) continue;
-    const todo = s.blogs.filter(b => String(b.date) >= polishFrom && polishProblems(s.biz, b).length).sort((a, b) => a.date.localeCompare(b.date));
+    const todo = needsWork(s);
     if (!todo.length) continue;
-    const blog = todo[0];
+    const { blog, twin } = todo[0];
+    const generate = prompt => call({ prompt, schema: BLOG_SCHEMA, temperature: 0.6 });
+    const log = m => console.log(`[${s.biz.id} polish] ${m.trim()}`);
     try {
-      const upd = await rewriteBlog({ biz: s.biz, blog, generate: prompt => call({ prompt, schema: BLOG_SCHEMA, temperature: 0.6 }), log: m => console.log(`[${s.biz.id} polish] ${m.trim()}`) });
-      if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} rewritten to the quality rules ("${upd.title}", ${upd.words} words); ${todo.length - 1} more to polish`); }
+      if (twin) {
+        if (!sitePages.has(s.biz.website)) sitePages.set(s.biz.website, await fetchSitePages(s.biz.website));
+        const own = [...s.blogs.map(b => s.updates.find(u => u.id === b.id) ? { ...b, ...s.updates.find(u => u.id === b.id) } : b), ...s.newBlogs];
+        const upd = await retopicBlog({ biz: s.biz, blog, own, sitePages: sitePages.get(s.biz.website), generate, log });
+        if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} had the same topic as ${twin.date} ("${twin.keyword}"), new topic "${upd.keyword}"; ${todo.length - 1} more to fix`); }
+        else say(`- ${s.biz.id}: blog of ${blog.date} still repeats ${twin.date}, tried again tomorrow`);
+        continue;
+      }
+      const upd = await rewriteBlog({ biz: s.biz, blog, generate, log });
+      if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} rewritten to the quality rules ("${upd.title}", ${upd.words} words); ${todo.length - 1} more to fix`); }
       else say(`- ${s.biz.id}: blog of ${blog.date} could not be brought up to the rules today, tried again tomorrow`);
     } catch (e) { if (!call.state.stopped) say(`- ${s.biz.id}: polishing ${blog.date} FAILED (${e.message})`); }
   }
