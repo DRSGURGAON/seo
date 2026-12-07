@@ -1,0 +1,61 @@
+# Actions tab > "Check Google rankings" > Run workflow (or every Monday by itself).
+# Checks every business's keywords on Google (organic, local pack, Google Maps) through Serper and commits the history
+# (out/<id>/rankings.json), the client table (out/<id>/RESULTS.md) and an on-page audit of each target page (out/<id>/AUDIT.md). The run summary shows the same tables.
+# Needs the repo secret SERPER_API_KEY. Optional repo variable RANK_MAX_CREDITS (default 400 searches a run).
+name: Check Google rankings
+
+on:
+  schedule:
+    - cron: '41 3 * * 1' # Monday 09:11 IST
+  workflow_dispatch:
+    inputs:
+      businesses:
+        description: 'Business ids, space separated (empty = all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rank-check
+  cancel-in-progress: false
+
+jobs:
+  rank:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check rankings
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
+          RANK_MAX_CREDITS: ${{ vars.RANK_MAX_CREDITS || '400' }}
+          ONLY: ${{ github.event.inputs.businesses }}
+        run: node scripts/rank.js $ONLY
+      - name: On-page audit of each keyword's target page (out/<id>/AUDIT.md)
+        env:
+          GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
+          ONLY: ${{ github.event.inputs.businesses }}
+        run: node scripts/audit.js $ONLY || echo "::warning::Audit failed, rankings are still saved."
+      - name: Commit results
+        run: |
+          git add out/*/rankings.json out/*/RESULTS.md out/*/AUDIT.md 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No new checks." ; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Google rankings check"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+          done
+          exit 1

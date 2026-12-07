@@ -1,0 +1,110 @@
+// Rank tracking: where each business shows on Google for its keywords (organic results and Google Maps), so results can
+// be shown to the client (and to the next client) as before/after numbers. Data comes from Serper (serper.dev, key
+// SERPER_API_KEY). Pure functions here; scripts/rank.js does the calls and writes out/<id>/rankings.json + RESULTS.md.
+
+// Google's own location names for the cities we work in (Serper `location`).
+export const LOCATIONS = {
+  gurgaon: 'Gurugram, Haryana, India', gurugram: 'Gurugram, Haryana, India',
+  bangalore: 'Bengaluru, Karnataka, India', bengaluru: 'Bengaluru, Karnataka, India',
+  pune: 'Pune, Maharashtra, India', delhi: 'New Delhi, Delhi, India', noida: 'Noida, Uttar Pradesh, India',
+};
+export const locationFor = (city = '') => LOCATIONS[String(city).trim().toLowerCase()] || (city ? `${city}, India` : 'India');
+
+export const host = u => { try { return new URL(/^https?:/.test(u) ? u : `https://${u}`).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
+const norm = s => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const path = u => { try { return new URL(u).pathname.replace(/\/+$/, '') || '/'; } catch { return ''; } };
+export const samePage = (a, b) => !!a && !!b && host(a) === host(b) && path(a) === path(b);
+
+// Keywords to track for one business: the Keywords tab rows, or (no tab yet) its primary/secondary keyword and blog_focus.
+export function keywordsFor(biz, rows = []) {
+  const own = rows.filter(r => r.business_id === biz.id && !/^(no|n|0|false)$/i.test(String(r.active || '').trim()));
+  const list = own.length ? own.map(r => ({ keyword: r.keyword, target_url: r.target_url || '', check: r.check || '', location: r.location || '', volume: r.volume || '' }))
+    : [biz.primary_keyword, biz.secondary_keyword, ...(biz.blog_focus || [])].filter(Boolean).map(keyword => ({ keyword, target_url: '', check: '', location: '', volume: '' }));
+  const seen = new Set();
+  return list.filter(k => k.keyword && !seen.has(norm(k.keyword)) && seen.add(norm(k.keyword)));
+}
+
+// Which checks a keyword gets: "web" (organic), "maps" (Google Maps), or both. A business without its own Google profile
+// (plan = website, or no GBP) only gets web.
+export function checksFor(k, biz) {
+  const c = String(k.check || '').toLowerCase();
+  const hasProfile = !/^\s*(0|none|no posts|website|website only|blogs|blogs only)\s*$/i.test(String(biz.plan || '')) && !/storage/i.test(biz.category || '');
+  if (/^(web|organic|site)$/.test(c)) return { web: true, maps: false };
+  if (/^(maps?|gbp|local)$/.test(c)) return { web: false, maps: true };
+  return { web: true, maps: c === 'both' || hasProfile };
+}
+
+// Organic pages of a search (Serper /search, 10 results a page) -> first position of the business's site and which URL.
+// `pages` = [{ organic: [{ link }], places: [...] }, ...] in page order; positions run across pages.
+export function findOrganic(pages, site) {
+  const h = host(site);
+  let pos = 0;
+  for (const p of pages) for (const r of p.organic || []) {
+    pos++;
+    if (host(r.link) === h || host(r.link).endsWith(`.${h}`)) return { position: pos, url: r.link };
+  }
+  return { position: null, url: '', checked: pos };
+}
+
+// Local pack (the 3 map results inside the web results) and Google Maps list: position of the business, matched by
+// website host or by name.
+export function findPlace(places = [], biz) {
+  const site = biz.website || '', name = norm(biz.name), deep = path(site) && path(site) !== '/';
+  const i = places.findIndex(p => {
+    if (p.website) return deep ? samePage(p.website, site) : host(p.website) === host(site);
+    return !!name && (norm(p.title) === name || norm(p.title).startsWith(name)); // listing without a website: by name
+  });
+  return i < 0 ? null : (places[i].position || i + 1);
+}
+
+// The history file keeps every check; this turns it into the client report: first check vs latest, best, change.
+export function summarize(history) {
+  const by = new Map();
+  for (const c of history.checks || []) {
+    if (!by.has(c.keyword)) by.set(c.keyword, []);
+    by.get(c.keyword).push(c);
+  }
+  const rows = [];
+  for (const [keyword, list] of by) {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    const first = list[0], last = list[list.length - 1];
+    const best = f => list.map(c => c[f]).filter(n => n != null).sort((a, b) => a - b)[0] ?? null;
+    rows.push({
+      keyword, volume: last.volume || '', target_url: last.target_url || '', since: first.date, date: last.date,
+      web_start: first.web ?? null, web_now: last.web ?? null, web_best: best('web'), web_url: last.web_url || '',
+      maps_start: first.maps ?? null, maps_now: last.maps ?? null, maps_best: best('maps'), pack_now: last.pack ?? null,
+      wrong_page: !!(last.web_url && last.target_url && !samePage(last.web_url, last.target_url)),
+      checks: list.length,
+    });
+  }
+  return rows.sort((a, b) => (a.web_now ?? 999) - (b.web_now ?? 999) || (a.maps_now ?? 999) - (b.maps_now ?? 999));
+}
+
+// Movement between two positions (null = not found within the depth checked). Up = better.
+export function move(start, now) {
+  if (start == null && now == null) return '';
+  if (start == null) return 'new';
+  if (now == null) return 'lost';
+  const d = start - now;
+  return d > 0 ? `+${d}` : d < 0 ? `${d}` : '0';
+}
+
+const cell = (n, depth) => (n == null ? `${depth}+` : String(n));
+export function resultsMarkdown(biz, history, depth = 50) {
+  const rows = summarize(history);
+  const top = (f, n) => rows.filter(r => r[f] != null && r[f] <= n).length;
+  const lines = [
+    `# ${biz.name}: Google rankings`, '',
+    `Website: ${biz.website || '-'}  `, `Location searched: ${history.location || '-'}  `,
+    `Tracking since ${rows.map(r => r.since).sort()[0] || '-'}, latest check ${rows.map(r => r.date).sort().pop() || '-'}, ${rows.length} keywords.`, '',
+    `**Now:** ${top('web_now', 3)} keywords in the top 3, ${top('web_now', 10)} on page 1 of Google, ${top('web_now', 20)} in the top 20` +
+      (rows.some(r => r.maps_now != null || r.maps_start != null) ? `; ${top('maps_now', 3)} in the Google Maps top 3.` : '.'), '',
+    '| Keyword | Searches/mo | Google start | Google now | Change | Best | Maps start | Maps now | Change | Page ranking |',
+    '|---|---|---|---|---|---|---|---|---|---|',
+    ...rows.map(r => `| ${r.keyword} | ${r.volume || ''} | ${cell(r.web_start, depth)} | ${cell(r.web_now, depth)} | ${move(r.web_start, r.web_now)} | ${r.web_best ?? ''} | ` +
+      `${r.maps_start ?? ''} | ${r.maps_now ?? ''} | ${r.maps_start != null || r.maps_now != null ? move(r.maps_start, r.maps_now) : ''} | ` +
+      `${r.web_url ? r.web_url.replace(/^https?:\/\/(www\.)?/, '') : ''}${r.wrong_page ? ' (not the target page)' : ''} |`),
+    '', `"${depth}+" = not in the first ${depth} Google results. Change: + = moved up.`,
+  ];
+  return lines.join('\n') + '\n';
+}

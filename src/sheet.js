@@ -69,7 +69,7 @@ const num = (v, d) => { const s = cellText(v); return s === '' ? d : Number(s); 
 const encodeQuery = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
 // ---------- reading ----------
-function readTab(ws) {
+export function readTab(ws) {
   const headers = [];
   ws.getRow(1).eachCell({ includeEmpty: true }, (c, n) => { headers[n] = cellText(c.value).toLowerCase().replace(/\s+/g, '_'); });
   const rows = [];

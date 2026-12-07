@@ -11,7 +11,9 @@
     "sheet:export": "node scripts/sheet-export.js",
     "month": "node scripts/month.js",
     "photos": "node scripts/photos.js",
-    "blogs": "node scripts/blogs.js"
+    "blogs": "node scripts/blogs.js",
+    "rank": "node scripts/rank.js",
+    "audit": "node scripts/audit.js"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
