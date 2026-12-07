@@ -6,8 +6,12 @@ export const PLANS = {
   5000: { posts_per_month: 30 },
 };
 
+// Plan values that mean "no GBP posts, website blogs only" (someone else runs the Google profile).
+export const WEBSITE_ONLY = /^\s*(0|none|no posts|website|website only|blogs|blogs only)\s*$/i;
+
 // Posts per month for a business, or null for "every day".
 export function postsPerMonth(biz) {
+  if (WEBSITE_ONLY.test(String(biz.plan || ''))) return 0;
   const key = String(biz.plan || '').replace(/[^\d]/g, '');
   if (!key) return null;
   const plan = PLANS[key];

@@ -268,3 +268,13 @@ test('retopicBlog: new keyword/slug/body for the same id and date, never the old
   assert.equal(upd.slug, 'fresh-topic-gurgaon');
   assert.deepEqual(Object.keys(upd).sort(), ['body', 'description', 'id', 'keyword', 'notes', 'slug', 'title', 'words']);
 });
+
+test('blog_focus: money keywords steer the topic but are never the blog keyword', async () => {
+  const { takenTopics, buildBlogPrompt, blogProblems } = await import('../src/blogs.js');
+  const biz = { ...JSON.parse(readFileSync('businesses/amex.json', 'utf8')), blog_focus: ['bike transport service in Gurgaon', 'packers and movers in Palam Vihar'] };
+  const topics = takenTopics(biz, []);
+  assert.ok(topics.has('bike transport service in gurgaon'));
+  assert.match(buildBlogPrompt(biz, { month: '2027-01', topics }), /main service pages target: bike transport service in Gurgaon/);
+  const p = blogProblems(biz, { keyword: 'bike transport service in Gurgaon', title: 'Bike transport service in Gurgaon guide', slug: 'x', body: '', description: '' }, [], new Set(), topics).join(' ');
+  assert.match(p, /service page for/);
+});

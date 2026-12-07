@@ -55,3 +55,12 @@ test('planQueue: plans to the end of next month, at most 1 blog and 1 post batch
   const all = remaining(list, { today: '2026-12-07' });
   assert.equal(all.filter(t => t.id === 'a' && t.kind === 'posts').flatMap(t => t.dates).at(-1), '2027-01-31');
 });
+
+test('website-only plan: no GBP posts, blogs still planned (DRS: Google profile run by someone else)', async () => {
+  const { planQueue } = await import('../src/daily.js');
+  const { postsPerMonth } = await import('../src/plans.js');
+  for (const plan of ['website', 'Website only', 'blogs only', '0', 'none']) assert.equal(postsPerMonth({ id: 'drs', plan }), 0);
+  const q = planQueue([{ biz: { id: 'drs', plan: 'website', blogs_per_month: 8 }, posts: [], blogs: [] }], { today: '2026-12-07', perBiz: null });
+  assert.equal(q.filter(t => t.kind === 'posts').length, 0);
+  assert.ok(q.filter(t => t.kind === 'blog').length >= 8);
+});

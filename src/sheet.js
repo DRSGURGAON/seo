@@ -11,7 +11,7 @@ export const BIZ_COLUMNS = [
   'active', 'id', 'name', 'website', 'phone', 'whatsapp', 'email', 'address', 'established', 'gbp_profile_url', 'instagram',
   'primary_keyword', 'secondary_keyword', 'services', 'areas', 'post_time', 'post_time_window', 'timezone', 'cta', 'min_chars', 'max_chars',
   'length_tolerance', 'max_similarity', 'widget_heading', 'widget_city', 'widget_accent', 'widget_cols', 'widget_limit',
-  'whatsapp_text', 'directions_url', 'localo_location', 'category', 'plan', 'blogs_per_month',
+  'whatsapp_text', 'directions_url', 'localo_location', 'category', 'plan', 'blogs_per_month', 'blog_focus',
 ];
 export const POST_COLUMNS = ['id', 'date', 'time', 'title', 'text', 'image', 'cta', 'status', 'chars', 'notes', 'type', 'offer_start', 'offer_end', 'banner'];
 export const POST_TYPES = ['post', 'offer'];
@@ -97,9 +97,9 @@ export function bizFromRow(d) {
       cols: num(d.widget_cols, 4), limit: num(d.widget_limit, 8),
     },
     whatsapp_text: t('whatsapp_text'), directions_url: t('directions_url'), localo_location: t('localo_location'),
-    category: t('category'), plan: t('plan'), blogs_per_month: num(d.blogs_per_month, undefined),
+    category: t('category'), plan: t('plan'), blogs_per_month: num(d.blogs_per_month, undefined), blog_focus: list(d.blog_focus),
   };
-  for (const k of Object.keys(biz)) if (biz[k] === '' || biz[k] === undefined) delete biz[k];
+  for (const k of Object.keys(biz)) if (biz[k] === '' || biz[k] === undefined || (k === 'blog_focus' && !biz[k].length)) delete biz[k];
   return biz;
 }
 

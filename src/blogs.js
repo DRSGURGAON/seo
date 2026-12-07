@@ -102,6 +102,11 @@ export function takenTopics(biz, sitePages = []) {
     const phrase = norm(a).trim();
     if (phrase && phrase !== city) out.set(phrase, `area ${a}`);
   }
+  // The money keywords (Businesses blog_focus) belong to the service pages; a blog never targets them itself.
+  for (const k of biz.blog_focus || []) {
+    const phrase = norm(k).trim();
+    if (phrase.split(' ').length >= 2) out.set(phrase, `service page for "${k}"`);
+  }
   return out;
 }
 
@@ -184,6 +189,7 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
     '',
     `The website already has a separate page for every area and service, so this blog must NOT target an area. Pick ONE informational long-tail keyword a real customer in ${city} would type: a question, a how-to, a cost factor, a checklist or a comparison, e.g. "how to store a sofa for 6 months" or "what affects household storage cost in ${city}". The keyword may contain "${city}" but no locality, sector or neighbourhood name.`,
     `This article's angle: ${angle}.`,
+    (biz.blog_focus || []).length ? `The website's main service pages target: ${biz.blog_focus.join('; ')}. Pick a question or how-to whose reader will next need one of these services (the site links the article to that page), but do not use any of these phrases as the keyword or in the title.` : '',
     topics.size ? `Keywords and titles must not contain any of these names (they have their own pages): ${[...topics.keys()].slice(0, 80).join(', ')}. You may mention areas inside the body.` : '',
     ...AEO_BRIEF,
     'Rules:',

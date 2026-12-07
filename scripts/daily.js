@@ -30,7 +30,8 @@ const say = s => { console.log(s); summary.push(s); };
 async function main() {
   const state = readdirSync('businesses').filter(f => f.endsWith('.json')).map(f => {
     const biz = JSON.parse(readFileSync(`businesses/${f}`, 'utf8'));
-    return { biz, posts: read(`out/${biz.id}/posts.json`)?.posts || [], blogs: read(`out/${biz.id}/blogs.json`)?.blogs || null,
+    // A business with blogs_per_month set gets blogs from its first day, before its <id>_blogs tab exists.
+    return { biz, posts: read(`out/${biz.id}/posts.json`)?.posts || [], blogs: read(`out/${biz.id}/blogs.json`)?.blogs || (Number(biz.blogs_per_month) > 0 ? [] : null),
       photos: read(`out/${biz.id}/photos.json`) || [], newPosts: [], newBlogs: [], updates: [] };
   });
   const byId = Object.fromEntries(state.map(s => [s.biz.id, s]));
