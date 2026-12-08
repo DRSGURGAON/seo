@@ -8,7 +8,7 @@ Tracking since 2026-12-08, latest check 2026-12-08, 2 keywords.
 
 | Keyword | Searches/mo | Google start | Google now | Change | Best | Maps start | Maps now | Change | Page ranking |
 |---|---|---|---|---|---|---|---|---|---|
-| packers and movers in Gurugram |  | 50+ | 50+ |  |  |  |  |  |  |
-| movers and packers in Gurugram |  | 50+ | 50+ |  |  |  |  |  |  |
+| packers and movers in Gurugram |  | 50+ | 50+ |  |  | 20+ | 20+ |  |  |
+| movers and packers in Gurugram |  | 50+ | 50+ |  |  | 20+ | 20+ |  |  |
 
-"50+" = not in the first 50 Google results. Change: + = moved up.
+"50+" = not in the first 50 Google results, "20+" = not in the first 20 on Google Maps. Change: + = moved up.
