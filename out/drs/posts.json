@@ -1,0 +1,18 @@
+{
+ "business": "Defence Relocation Services",
+ "city": "Gurgaon",
+ "heading": "Live Updates",
+ "actions": [
+  {
+   "id": "call",
+   "label": "Call now",
+   "url": "tel:+91-8550800801"
+  },
+  {
+   "id": "directions",
+   "label": "Directions",
+   "url": "https://www.google.com/maps/search/?api=1&query=Defence+Relocation+Services+I+Block%2C+134%2C+Old+Choma+Road%2C+New+Palam+Vihar%2C+Sector+110%2C+Gurugram%2C+Haryana+122017"
+  }
+ ],
+ "posts": []
+}

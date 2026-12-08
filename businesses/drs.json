@@ -1,0 +1,57 @@
+{
+  "id": "drs",
+  "name": "Defence Relocation Services",
+  "website": "https://defencerelocationservices.in",
+  "phone": "+91-8550800801",
+  "address": "I Block, 134, Old Choma Road, New Palam Vihar, Sector 110, Gurugram, Haryana 122017",
+  "established": 2015,
+  "primary_keyword": "packers and movers in Gurgaon",
+  "secondary_keyword": "movers and packers Gurgaon",
+  "services": [
+    "house shifting",
+    "office shifting",
+    "commercial shifting",
+    "car transport",
+    "bike transport",
+    "storage",
+    "intercity shifting"
+  ],
+  "areas": [
+    "New Palam Vihar",
+    "Palam Vihar",
+    "DLF",
+    "Golf Course Road",
+    "Sohna Road",
+    "Dwarka Expressway",
+    "Manesar",
+    "Udyog Vihar"
+  ],
+  "post_rules": {
+    "min_chars": 700,
+    "max_chars": 1000,
+    "length_tolerance": 0,
+    "max_similarity": 0.5,
+    "time": "11:00",
+    "tz": "Asia/Kolkata",
+    "cta": "call"
+  },
+  "widget": {
+    "heading": "Live Updates",
+    "city": "Gurgaon",
+    "accent": "",
+    "cols": 4,
+    "limit": 8
+  },
+  "category": "packers and movers",
+  "plan": "website",
+  "blogs_per_month": 8,
+  "blog_focus": [
+    "packers and movers in Gurgaon",
+    "packers and movers in Palam Vihar Gurgaon",
+    "cheapest packers and movers in Gurgaon",
+    "bike transport service in Gurgaon",
+    "car transport service in Gurgaon",
+    "house shifting services in Gurgaon",
+    "office shifting services in Gurgaon"
+  ]
+}
