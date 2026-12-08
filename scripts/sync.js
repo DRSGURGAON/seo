@@ -45,6 +45,16 @@ async function main() {
     if (blogs) namePhotos(biz, blogs, photos);
   }
 
+  // A blog that is already live on a website is never held back afterwards (its page and URL stay): only blogs that have
+  // not gone live yet can be held (src/blogs.js holdReason).
+  const todayIST = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  for (const { biz, blogs } of businesses) {
+    if (!blogs) continue;
+    const prev = existsSync(`out/${biz.id}/blogs.json`) ? JSON.parse(readFileSync(`out/${biz.id}/blogs.json`, 'utf8')).blogs || [] : [];
+    const wasLive = new Set(prev.filter(b => !b.hold && b.date <= todayIST).map(b => b.id));
+    for (const b of blogs) if (b.hold && wasLive.has(b.id)) delete b.hold;
+  }
+
   const writeIfChanged = (path, data) => {
     const text = JSON.stringify(data, null, path.includes('posts.json') ? 1 : 2) + '\n';
     if (existsSync(path) && readFileSync(path, 'utf8') === text) return false;

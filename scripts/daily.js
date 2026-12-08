@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { geminiJson } from '../src/gemini.js';
 import { generateMonth, POST_SCHEMA, toCsv } from '../src/month.js';
-import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog, retopicBlog, topicTwin } from '../src/blogs.js';
+import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog, retopicBlog, topicTwin, holdReason } from '../src/blogs.js';
 import { POST_COLUMNS, BLOG_COLUMNS } from '../src/sheet.js';
 import { planQueue, remaining, budgeted, todayIST, addDays } from '../src/daily.js';
 
@@ -84,27 +84,30 @@ async function main() {
     }
     } catch (e) { failed++; say(`- ${biz.id} ${task.kind} ${task.dates[0]}: FAILED (${e.message}), skipped`); }
   }
-  // Then polish, at most one blog per business per day, with whatever budget is left. Published blogs are never touched.
-  // A blog repeating an earlier blog's search topic gets a new topic (two pages on one topic compete in Google);
-  // otherwise the earliest blog below the quality rules is rewritten.
-  for (const s of state) {
-    if (call.state.stopped || !s.blogs) continue;
-    const todo = needsWork(s);
-    if (!todo.length) continue;
-    const { blog, twin } = todo[0];
+  // Then polish with whatever budget is left, up to POLISH_PER_BIZ blogs per business per day (default 3), in rounds so every
+  // business gets its turn. Published blogs are never touched. First the blogs the websites hold back (same search topic as
+  // an earlier blog: two pages competing in Google; or a wrong fact), nearest date first, then the ones below the quality rules.
+  const perBiz = Math.max(1, Number(process.env.POLISH_PER_BIZ || 3));
+  const todos = new Map(state.filter(s => s.blogs).map(s => [s, needsWork(s).map(w => ({ ...w, held: !!holdReason(s.biz, w.blog, s.blogs) }))
+    .sort((a, b) => (b.held - a.held) || a.blog.date.localeCompare(b.blog.date))]));
+  for (let round = 0; round < perBiz; round++) for (const s of state) {
+    const todo = todos.get(s) || [];
+    if (call.state.stopped || !todo[round]) continue;
+    const { blog, twin } = todo[round];
     const generate = prompt => call({ prompt, schema: BLOG_SCHEMA, temperature: 0.6 });
     const log = m => console.log(`[${s.biz.id} polish] ${m.trim()}`);
+    const left = todo.length - round - 1;
     try {
       if (twin) {
         if (!sitePages.has(s.biz.website)) sitePages.set(s.biz.website, await fetchSitePages(s.biz.website));
         const own = [...s.blogs.map(b => s.updates.find(u => u.id === b.id) ? { ...b, ...s.updates.find(u => u.id === b.id) } : b), ...s.newBlogs];
         const upd = await retopicBlog({ biz: s.biz, blog, own, sitePages: sitePages.get(s.biz.website), generate, log });
-        if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} had the same topic as ${twin.date} ("${twin.keyword}"), new topic "${upd.keyword}"; ${todo.length - 1} more to fix`); }
+        if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} had the same topic as ${twin.date} ("${twin.keyword}"), new topic "${upd.keyword}"; ${left} more to fix`); }
         else say(`- ${s.biz.id}: blog of ${blog.date} still repeats ${twin.date}, tried again tomorrow`);
         continue;
       }
       const upd = await rewriteBlog({ biz: s.biz, blog, generate, log });
-      if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} rewritten to the quality rules ("${upd.title}", ${upd.words} words); ${todo.length - 1} more to fix`); }
+      if (upd) { s.updates.push(upd); say(`- ${s.biz.id}: blog of ${blog.date} rewritten to the quality rules ("${upd.title}", ${upd.words} words); ${left} more to fix`); }
       else say(`- ${s.biz.id}: blog of ${blog.date} could not be brought up to the rules today, tried again tomorrow`);
     } catch (e) { if (!call.state.stopped) say(`- ${s.biz.id}: polishing ${blog.date} FAILED (${e.message})`); }
   }

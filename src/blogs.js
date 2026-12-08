@@ -165,12 +165,32 @@ export const CATEGORY_FACTS = {
     closing: 'inviting the reader to ask for a free written quote (no survey or site visit)',
     // phrases that contradict the facts above
     banned: [
-      [/\bsurvey\b/i, 'do not mention a survey or site visit: quotes are given from the list of items'],
+      // "no survey needed" / "without a site visit" agree with the facts; offering one does not
+      [/\b(book|schedule|arrange|request|offer|free|on-?site|physical|virtual|home|pre-?move)\b[^.\n]{0,30}\b(survey|site visit|inspection visit)\b|\bsurvey (team|visit)\b/i, 'do not mention a survey or site visit: quotes are given from the list of items'],
       [/square f(oo|ee)t|sq\.? ?ft|per (square|cubic) (foot|feet)/i, 'do not say storage is priced or measured by square or cubic feet: it is priced per item'],
       [/\b(distance|kilomet\w*|tolls?)\b[^.]*\b(cost|charge|price|pricing|fee|transport)/i, 'do not say distance affects the price: pickup is charged by load size'],
     ],
   },
 };
+// Deterministic fix of the commonest wrong claim, so it never reaches a website even before the daily polish rewrites the
+// blog: Gemini likes to close storage articles with "book a free survey". Storage quotes come from the list of items.
+export function fixFacts(biz, text) {
+  if (!/storage/i.test(biz.category || '') || !text) return text;
+  return text
+    .replace(/\b(book|schedule|arrange|request)\s+(a\s+|your\s+)?free\s+(?:(?:on-?site|physical|virtual|home|site)\s+(?:or\s+(?:on-?site|physical|virtual|home)\s+)?)?survey\b/gi, m => (/^[A-Z]/.test(m) ? 'Get' : 'get') + ' a free written quote from your list of items')
+    .replace(/\bfree\s+(?:on-?site\s+|home\s+)?survey\b/gi, 'free written quote');
+}
+
+// A blog that must not go live as it is: same search topic as an earlier blog of the business (two pages competing for
+// one search), or a claim that contradicts the business facts. Sync marks it `hold`; websites skip held blogs until the
+// daily polish has given it a new topic or fixed it.
+export function holdReason(biz, blog, blogs) {
+  const twin = topicTwin(biz, blog, blogs);
+  if (twin) return `same topic as the ${twin.date} blog "${twin.keyword}"`;
+  const bad = categoryFacts(biz).banned.filter(([re]) => re.test(`${blog.title}\n${blog.description}\n${blog.body}`));
+  return bad.length ? bad.map(([, why]) => why).join('; ') : '';
+}
+
 export function categoryFacts(biz) {
   const base = /storage/i.test(biz.category || '') ? CATEGORY_FACTS.storage : { facts: [], closing: 'inviting the reader to call for a free survey', banned: [] };
   return { ...base, facts: biz.blog_facts ? [].concat(biz.blog_facts) : base.facts, closing: biz.blog_closing || base.closing };

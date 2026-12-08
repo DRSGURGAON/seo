@@ -2,7 +2,7 @@
 // Tabs: "Businesses" (one row per profile), "Photos" (photo pool, all profiles), "<id>_posts" (one tab per profile).
 import ExcelJS from 'exceljs';
 import { AI_TAB, AI_COLUMNS, aiStatus, applyApproved } from './photos.js';
-import { SLUG_RE, slugify, wordCount, markdownToHtml, blogPath } from './blogs.js';
+import { SLUG_RE, slugify, wordCount, markdownToHtml, blogPath, fixFacts, holdReason } from './blogs.js';
 
 export const BIZ_TAB = 'Businesses', PHOTO_TAB = 'Photos', postsTab = id => `${id}_posts`, blogsTab = id => `${id}_blogs`;
 
@@ -201,7 +201,7 @@ function parseBlogs(ws, biz, photoUrl, errors, warnings) {
   let drafts = 0;
   for (const { n, data: b } of readTab(ws)) {
     const at = `${blogsTab(biz.id)} row ${n}`;
-    const title = cellText(b.title), body = cellText(b.body), status = cellText(b.status).toLowerCase() || 'scheduled';
+    const title = fixFacts(biz, cellText(b.title)), body = fixFacts(biz, cellText(b.body)), status = cellText(b.status).toLowerCase() || 'scheduled';
     if (!title && !body && !cellText(b.date)) continue;
     if (title.toLowerCase() === 'title' && cellText(b.date).toLowerCase() === 'date') { warnings.push(`${at}: heading row from a CSV import skipped (you can delete it)`); continue; }
     if (status === 'draft' || status === 'skip') { drafts++; continue; }
@@ -220,11 +220,14 @@ function parseBlogs(ws, biz, photoUrl, errors, warnings) {
     slugs.add(slug);
     const img = cellText(b.image);
     blogs.push({
-      id: cellText(b.id) || `${biz.id}-blog-${date.replace(/-/g, '')}`, date, slug, title, description: cellText(b.description), keyword: cellText(b.keyword),
+      id: cellText(b.id) || `${biz.id}-blog-${date.replace(/-/g, '')}`, date, slug, title, description: fixFacts(biz, cellText(b.description)), keyword: cellText(b.keyword),
       image: photoUrl[img] || img, words: wordCount(body), body, html: markdownToHtml(body),
     });
   }
   blogs.sort((a, b) => a.date.localeCompare(b.date));
+  for (const b of blogs) { const why = holdReason(biz, b, blogs); if (why) b.hold = why; }
+  const held = blogs.filter(b => b.hold);
+  if (held.length) warnings.push(`${biz.id}: ${held.length} blog(s) held back from the website until the daily polish fixes them (${held.map(b => b.date).join(', ')})`);
   if (drafts) warnings.push(`${biz.id}: ${drafts} draft blog(s) left out`);
   return blogs;
 }

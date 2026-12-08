@@ -278,3 +278,17 @@ test('blog_focus: money keywords steer the topic but are never the blog keyword'
   const p = blogProblems(biz, { keyword: 'bike transport service in Gurgaon', title: 'Bike transport service in Gurgaon guide', slug: 'x', body: '', description: '' }, [], new Set(), topics).join(' ');
   assert.match(p, /service page for/);
 });
+
+test('storage: "book a free survey" becomes a written quote; repeated topics and wrong facts are held back', async () => {
+  const { fixFacts, holdReason } = await import('../src/blogs.js');
+  const sw = { id: 'sw', name: 'StorageWale', category: 'managed storage', widget: { city: 'Pune' } };
+  assert.equal(fixFacts(sw, 'Contact StorageWale today to book a free physical or virtual survey and plan.'), 'Contact StorageWale today to get a free written quote from your list of items and plan.');
+  assert.equal(fixFacts(sw, 'Schedule your free on-site survey now.'), 'Get a free written quote from your list of items now.');
+  assert.equal(fixFacts({ category: 'packers and movers' }, 'Book a free survey'), 'Book a free survey');
+  const a = { id: 'a', date: '2026-12-06', keyword: 'how to pack home appliances for storage in pune', title: 'A', description: '', body: 'No survey is needed.' };
+  const b = { id: 'b', date: '2027-01-06', keyword: 'how to prepare home appliances for storage in Pune', title: 'B', description: '', body: 'x' };
+  const c = { id: 'c', date: '2027-01-08', keyword: 'what can you store in a storage unit in pune', title: 'C', description: '', body: 'Priced per square foot.' };
+  assert.equal(holdReason(sw, a, [a, b, c]), '');
+  assert.match(holdReason(sw, b, [a, b, c]), /same topic as the 2026-12-06 blog/);
+  assert.match(holdReason(sw, c, [a, b, c]), /square or cubic feet/);
+});
