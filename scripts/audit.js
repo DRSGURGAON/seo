@@ -12,7 +12,7 @@ const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
 let rows = [];
 if (process.env.GBP_SHEET_ID) {
   try {
-    const ws = (await loadWorkbook({ sheetId: process.env.GBP_SHEET_ID })).getWorksheet('Keywords');
+    const wb = await loadWorkbook({ sheetId: process.env.GBP_SHEET_ID }), ws = wb.worksheets.find(w => w.name.trim().toLowerCase() === 'keywords');
     if (ws) rows = readTab(ws).map(({ data }) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, cellText(v)])));
   } catch (e) { console.warn(`Sheet not read: ${e.message}`); }
 }

@@ -24,9 +24,9 @@ const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); //
 let rows = [];
 if (process.env.GBP_SHEET_ID) {
   try {
-    const ws = (await loadWorkbook({ sheetId: process.env.GBP_SHEET_ID })).getWorksheet('Keywords');
+    const wb = await loadWorkbook({ sheetId: process.env.GBP_SHEET_ID }), ws = wb.worksheets.find(w => w.name.trim().toLowerCase() === 'keywords');
     if (ws) rows = readTab(ws).map(({ data }) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, cellText(v)])));
-    else console.log('No "Keywords" tab in the sheet yet: tracking each business on its own keywords.');
+    else console.log(`No "Keywords" tab in the sheet (tabs: ${wb.worksheets.map(w => w.name).join(', ')}): tracking each business on its own keywords.`);
   } catch (e) { console.warn(`Sheet not read (${e.message}): tracking each business on its own keywords.`); }
 }
 
