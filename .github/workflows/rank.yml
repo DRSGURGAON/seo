@@ -13,6 +13,10 @@ on:
         description: 'Business ids, space separated (empty = all)'
         required: false
         default: ''
+      force:
+        description: 'Check again even if already checked today'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,7 +45,7 @@ jobs:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
           RANK_MAX_CREDITS: ${{ vars.RANK_MAX_CREDITS || '400' }}
           ONLY: ${{ github.event.inputs.businesses }}
-        run: node scripts/rank.js $ONLY
+        run: node scripts/rank.js $ONLY ${{ github.event.inputs.force == 'true' && '--force' || '' }}
       - name: On-page audit of each keyword's target page (out/<id>/AUDIT.md)
         env:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}

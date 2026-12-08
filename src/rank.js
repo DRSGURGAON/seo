@@ -72,7 +72,7 @@ export function summarize(history) {
     rows.push({
       keyword, volume: last.volume || '', target_url: last.target_url || '', since: first.date, date: last.date,
       web_start: first.web ?? null, web_now: last.web ?? null, web_best: best('web'), web_url: last.web_url || '',
-      maps_start: first.maps ?? null, maps_now: last.maps ?? null, maps_best: best('maps'), pack_now: last.pack ?? null,
+      maps_start: first.maps ?? null, maps_now: last.maps ?? null, maps_checked: list.some(c => c.maps_checked != null), maps_best: best('maps'), pack_now: last.pack ?? null,
       wrong_page: !!(last.web_url && last.target_url && !samePage(last.web_url, last.target_url)),
       checks: list.length,
     });
@@ -102,9 +102,9 @@ export function resultsMarkdown(biz, history, depth = 50) {
     '| Keyword | Searches/mo | Google start | Google now | Change | Best | Maps start | Maps now | Change | Page ranking |',
     '|---|---|---|---|---|---|---|---|---|---|',
     ...rows.map(r => `| ${r.keyword} | ${r.volume || ''} | ${cell(r.web_start, depth)} | ${cell(r.web_now, depth)} | ${move(r.web_start, r.web_now)} | ${r.web_best ?? ''} | ` +
-      `${r.maps_start ?? ''} | ${r.maps_now ?? ''} | ${r.maps_start != null || r.maps_now != null ? move(r.maps_start, r.maps_now) : ''} | ` +
+      `${r.maps_checked ? cell(r.maps_start, 20) : ''} | ${r.maps_checked ? cell(r.maps_now, 20) : ''} | ${r.maps_start != null || r.maps_now != null ? move(r.maps_start, r.maps_now) : ''} | ` +
       `${r.web_url ? r.web_url.replace(/^https?:\/\/(www\.)?/, '') : ''}${r.wrong_page ? ' (not the target page)' : ''} |`),
-    '', `"${depth}+" = not in the first ${depth} Google results. Change: + = moved up.`,
+    '', `"${depth}+" = not in the first ${depth} Google results, "20+" = not in the first 20 on Google Maps. Change: + = moved up.`,
   ];
   return lines.join('\n') + '\n';
 }
