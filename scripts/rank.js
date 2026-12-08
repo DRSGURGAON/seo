@@ -7,7 +7,7 @@
 // Env: SERPER_API_KEY (serper.dev), GBP_SHEET_ID, RANK_MAX_CREDITS (default 400 a run).
 import fs from 'node:fs';
 import { loadWorkbook, readTab, cellText } from '../src/sheet.js';
-import { host, keywordsFor, checksFor, findOrganic, findPlace, locationFor, resultsMarkdown } from '../src/rank.js';
+import { host, depthFor, pickOwnPlace, keywordsFor, checksFor, findOrganic, findPlace, locationFor, resultsMarkdown } from '../src/rank.js';
 
 try { process.loadEnvFile('.env'); } catch {}
 const args = process.argv.slice(2);
@@ -16,7 +16,7 @@ const depth = Math.min(100, Math.max(10, Number(opt('--depth', 50)) || 50));
 const dry = args.includes('--dry'), force = args.includes('--force'); // --force: check again today, replacing today's result
 const only = args.filter((a, i) => !a.startsWith('--') && !['--depth'].includes(args[i - 1]));
 const key = (process.env.SERPER_API_KEY || '').trim();
-let credits = Number(process.env.RANK_MAX_CREDITS || 400);
+let credits = Number(process.env.RANK_MAX_CREDITS || 150), used = 0;
 if (!key && !dry) { console.error('SERPER_API_KEY missing (repo secret / .env). Get one at serper.dev.'); process.exit(2); }
 
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // IST date
@@ -32,7 +32,7 @@ if (process.env.GBP_SHEET_ID) {
 
 async function serper(endpoint, body) {
   if (credits <= 0) throw Object.assign(new Error('credit budget for this run used up'), { budget: true });
-  credits--;
+  credits--; used++;
   const res = await fetch(`https://google.serper.dev/${endpoint}`, { method: 'POST', headers: { 'X-API-KEY': key, 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (!res.ok) throw new Error(`Serper ${endpoint} HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return res.json();
@@ -45,6 +45,16 @@ for (const biz of list) {
   const file = `out/${biz.id}/rankings.json`;
   const history = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { business: biz.name, website: biz.website, checks: [] };
   const kws = keywordsFor(biz, rows);
+  // Own Maps listing (cid + office location), looked up once and kept in the history file.
+  if (!dry && !history.place && kws.some(k => checksFor(k, biz).maps)) {
+    try {
+      const area = (biz.address || '').split(',').slice(-3, -1).join(' ') || biz.widget?.city || '';
+      const r = await serper('maps', { q: `${biz.name} ${area}`.trim(), gl: 'in', hl: 'en', location: locationFor(biz.widget?.city) });
+      history.place = pickOwnPlace(r.places || [], biz);
+      console.log(history.place ? `  own listing: ${history.place.title}, ${history.place.address} (cid ${history.place.cid})` : `  own Maps listing not found for "${biz.name} ${area}": Maps checked from the city centre`);
+    } catch (e) { console.log(`  own listing lookup failed: ${e.message}`); }
+  }
+  const own = history.place ? { ...biz, cid: history.place.cid } : biz;
   console.log(`\n${biz.id}: ${kws.length} keywords`);
   for (const k of kws) {
     if (!force && history.checks.some(c => c.date === today && c.keyword === k.keyword)) { console.log(`  ${k.keyword}: already checked today`); continue; }
@@ -56,10 +66,13 @@ for (const biz of list) {
     try {
       if (web) {
         const pages = [];
-        for (let page = 1; page <= depth / 10; page++) {
+        const prev = history.checks.filter(c => c.keyword === k.keyword && (force || c.date < today) && c.web !== undefined).pop();
+        const deep = depthFor(prev, today, depth);
+        check.depth = deep;
+        for (let page = 1; page <= deep / 10; page++) {
           const r = await serper('search', { q: k.keyword, gl: 'in', hl: 'en', location: loc, page });
           pages.push(r);
-          if (page === 1) check.pack = findPlace(r.places || [], biz);
+          if (page === 1) check.pack = findPlace(r.places || [], own);
           if (findOrganic(pages, biz.website).position || !(r.organic || []).length) break;
         }
         const o = findOrganic(pages, biz.website);
@@ -68,8 +81,10 @@ for (const biz of list) {
         check.top = (pages[0]?.organic || []).slice(0, 5).map(x => host(x.link));
       }
       if (maps) {
-        const r = await serper('maps', { q: k.keyword, gl: 'in', hl: 'en', location: loc });
-        check.maps = findPlace(r.places || [], biz);
+        const near = history.place ? { ll: `@${history.place.lat},${history.place.lng},14z` } : { location: loc };
+        const r = await serper('maps', { q: k.keyword, gl: 'in', hl: 'en', ...near });
+        check.maps = findPlace(r.places || [], own);
+        if (history.place) check.maps_from = 'office';
         check.maps_checked = (r.places || []).length;
         check.maps_top = (r.places || []).slice(0, 5).map(x => `${x.title}${x.website ? ` (${host(x.website)})` : ''}`);
       }
@@ -81,7 +96,7 @@ for (const biz of list) {
     if (force) history.checks = history.checks.filter(c => !(c.date === today && c.keyword === k.keyword));
     history.checks.push(check);
     console.log(`  ${k.keyword}: top ${[...(check.top || []), ...(check.maps_top || [])].join(' | ')}`);
-    console.log(`  ${k.keyword}: Google ${check.web ?? (web ? `${depth}+` : '-')}${check.pack ? `, local pack ${check.pack}` : ''}${maps ? `, Maps ${check.maps ?? `${check.maps_checked}+`}` : ''}${check.web_url ? ` (${check.web_url})` : ''}`);
+    console.log(`  ${k.keyword}: Google ${check.web ?? (web ? `${check.depth}+` : '-')}${check.pack ? `, local pack ${check.pack}` : ''}${maps ? `, Maps ${check.maps ?? `${check.maps_checked}+`}` : ''}${check.web_url ? ` (${check.web_url})` : ''}`);
   }
   if (!dry && history.checks.length) {
     fs.mkdirSync(`out/${biz.id}`, { recursive: true });
@@ -91,3 +106,5 @@ for (const biz of list) {
   }
   if (stopped) { console.log(`\nCredit budget (RANK_MAX_CREDITS) used up: the rest is checked next run.`); break; }
 }
+console.log(`\nSerper credits used this run: ${used}`);
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Serper credits used this run: ${used}\n`);

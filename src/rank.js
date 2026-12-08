@@ -49,12 +49,33 @@ export function findOrganic(pages, site) {
 // Local pack (the 3 map results inside the web results) and Google Maps list: position of the business, matched by
 // website host or by name.
 export function findPlace(places = [], biz) {
+  // Two Google profiles can share one website (amex, amex81): when the profile's Maps id (cid) is known, match on it only.
+  const cid = biz.cid || cidOf(biz.gbp_profile_url);
+  if (cid) { const i = places.findIndex(p => String(p.cid || '') === cid); return i < 0 ? null : (places[i].position || i + 1); }
   const site = biz.website || '', name = norm(biz.name), deep = path(site) && path(site) !== '/';
   const i = places.findIndex(p => {
     if (p.website) return deep ? samePage(p.website, site) : host(p.website) === host(site);
     return !!name && (norm(p.title) === name || norm(p.title).startsWith(name)); // listing without a website: by name
   });
   return i < 0 ? null : (places[i].position || i + 1);
+}
+export const cidOf = u => (String(u || '').match(/[?&]cid=(\d+)/) || [])[1] || '';
+
+// The business's own Maps listing, found once by name + address: its cid (to tell profiles apart) and its location
+// (Maps ranking depends on where the searcher is, so Maps is checked from the office, like a customer nearby).
+export function pickOwnPlace(places = [], biz) {
+  const cid = cidOf(biz.gbp_profile_url), name = norm(biz.name);
+  const p = cid ? places.find(x => String(x.cid || '') === cid) : places.find(x => norm(x.title) === name || norm(x.title).startsWith(name));
+  return p && p.latitude != null ? { cid: String(p.cid || cid), title: p.title, lat: p.latitude, lng: p.longitude, address: p.address || '' } : null;
+}
+
+// How deep to look this time, to spend few Serper credits (1 credit = 1 page of 10 results). The first check of a keyword and
+// the first check of each month go to `full` (the monthly full picture); other weeks only up to 10 past the last position
+// (a keyword at 27 is checked to 40), and a keyword not found last time only on the first 2 pages (did it reach the top 20?).
+export function depthFor(prev, today, full = 50) {
+  if (!prev || prev.date.slice(0, 7) !== today.slice(0, 7)) return full;
+  if (prev.web == null) return 20;
+  return Math.min(full, Math.max(20, Math.ceil((prev.web + 10) / 10) * 10));
 }
 
 // The history file keeps every check; this turns it into the client report: first check vs latest, best, change.
@@ -71,7 +92,7 @@ export function summarize(history) {
     const best = f => list.map(c => c[f]).filter(n => n != null).sort((a, b) => a - b)[0] ?? null;
     rows.push({
       keyword, volume: last.volume || '', target_url: last.target_url || '', since: first.date, date: last.date,
-      web_start: first.web ?? null, web_now: last.web ?? null, web_best: best('web'), web_url: last.web_url || '',
+      web_start: first.web ?? null, web_now: last.web ?? null, depth_start: first.depth, depth_now: last.depth, web_best: best('web'), web_url: last.web_url || '',
       maps_start: first.maps ?? null, maps_now: last.maps ?? null, maps_checked: list.some(c => c.maps_checked != null), maps_best: best('maps'), pack_now: last.pack ?? null,
       wrong_page: !!(last.web_url && last.target_url && !samePage(last.web_url, last.target_url)),
       checks: list.length,
@@ -101,10 +122,10 @@ export function resultsMarkdown(biz, history, depth = 50) {
       (rows.some(r => r.maps_now != null || r.maps_start != null) ? `; ${top('maps_now', 3)} in the Google Maps top 3.` : '.'), '',
     '| Keyword | Searches/mo | Google start | Google now | Change | Best | Maps start | Maps now | Change | Page ranking |',
     '|---|---|---|---|---|---|---|---|---|---|',
-    ...rows.map(r => `| ${r.keyword} | ${r.volume || ''} | ${cell(r.web_start, depth)} | ${cell(r.web_now, depth)} | ${move(r.web_start, r.web_now)} | ${r.web_best ?? ''} | ` +
+    ...rows.map(r => `| ${r.keyword} | ${r.volume || ''} | ${cell(r.web_start, r.depth_start || depth)} | ${cell(r.web_now, r.depth_now || depth)} | ${move(r.web_start, r.web_now)} | ${r.web_best ?? ''} | ` +
       `${r.maps_checked ? cell(r.maps_start, 20) : ''} | ${r.maps_checked ? cell(r.maps_now, 20) : ''} | ${r.maps_start != null || r.maps_now != null ? move(r.maps_start, r.maps_now) : ''} | ` +
       `${r.web_url ? r.web_url.replace(/^https?:\/\/(www\.)?/, '') : ''}${r.wrong_page ? ' (not the target page)' : ''} |`),
-    '', `"${depth}+" = not in the first ${depth} Google results, "20+" = not in the first 20 on Google Maps. Change: + = moved up.`,
+    '', `"50+" = not in the first 50 Google results (weekly checks look 10 past the last position, "20+" there = not in the top 20), Maps "20+" = not in the first 20 on Google Maps. Change: + = moved up.`,
   ];
   return lines.join('\n') + '\n';
 }

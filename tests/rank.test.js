@@ -62,3 +62,25 @@ test('on-page audit: keyword in title, H1, first words; Gurugram = Gurgaon; noin
   assert.ok(bad.score < 50);
   assert.ok(bad.checks.find(c => c.name.startsWith('Indexable')).ok === false);
 });
+
+test('two profiles on one website: Maps matched by cid', async () => {
+  const { pickOwnPlace, cidOf } = await import('../src/rank.js');
+  const places = [{ title: 'American Express Packers And Movers', cid: '111', website: 'https://americanpackersncr.in/', latitude: 28.5, longitude: 77 },
+    { title: 'American Express Packers And Movers', cid: '8183579467764390471', website: 'https://americanpackersncr.in/', latitude: 28.4, longitude: 76.9, position: 2 }];
+  const a81 = { ...amex81, gbp_profile_url: 'https://www.google.com/maps?cid=8183579467764390471' };
+  assert.equal(cidOf(a81.gbp_profile_url), '8183579467764390471');
+  assert.equal(findPlace(places, a81), 2);
+  assert.equal(findPlace(places, { ...amex81, cid: '111' }), 1);
+  assert.equal(pickOwnPlace(places, a81).lat, 28.4);
+  assert.equal(pickOwnPlace(places, { name: 'American Express Packers and Movers' }).cid, '111');
+});
+
+test('credit saving: full depth on the first check of a month, else 10 past the last position', async () => {
+  const { depthFor } = await import('../src/rank.js');
+  assert.equal(depthFor(null, '2026-12-14'), 50);
+  assert.equal(depthFor({ date: '2026-11-30', web: 3 }, '2026-12-07'), 50);
+  assert.equal(depthFor({ date: '2026-12-07', web: 27 }, '2026-12-14'), 40);
+  assert.equal(depthFor({ date: '2026-12-07', web: 4 }, '2026-12-14'), 20);
+  assert.equal(depthFor({ date: '2026-12-07', web: null }, '2026-12-14'), 20);
+  assert.equal(depthFor({ date: '2026-12-07', web: 48 }, '2026-12-14'), 50);
+});
