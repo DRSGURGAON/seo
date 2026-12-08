@@ -1,6 +1,6 @@
 # Every day at 14:05 IST (just after Gemini's free daily quota resets at 13:30 IST): write the nearest missing
 # GBP posts and website blogs of every business, within a daily budget of Gemini requests (repository variable
-# DAILY_REQUESTS, default 40), add them to the Google Sheet and run Sync. Each day continues where the last stopped,
+# DAILY_REQUESTS, default 250; it stops cleanly when every Gemini model's free daily quota is used up), add them to the Google Sheet and run Sync. Each day continues where the last stopped,
 # so every business stays a few weeks ahead without ever running into the daily limit.
 # Actions tab > "Daily content" > Run workflow to run it by hand (dry = only show the queue).
 name: Daily content
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       budget:
-        description: Gemini requests to use (empty = DAILY_REQUESTS variable, else 40)
+        description: Gemini requests to use (empty = DAILY_REQUESTS variable, else 250)
         required: false
       dry:
         description: Only show what is missing, write nothing
@@ -52,8 +52,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
-          DAILY_REQUESTS: ${{ inputs.budget || vars.DAILY_REQUESTS || '40' }}
+          DAILY_REQUESTS: ${{ inputs.budget || vars.DAILY_REQUESTS || '250' }}
           POLISH_PER_BIZ: ${{ vars.POLISH_PER_BIZ || '3' }}
+          DAILY_BLOGS_PER_BIZ: ${{ vars.DAILY_BLOGS_PER_BIZ || '2' }}
+          DAILY_POST_BATCHES_PER_BIZ: ${{ vars.DAILY_POST_BATCHES_PER_BIZ || '2' }}
         run: node scripts/daily.js ${{ inputs.dry && '--dry' || '' }}
       - uses: actions/upload-artifact@v4
         if: always() && !inputs.dry

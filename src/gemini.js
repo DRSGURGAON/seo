@@ -35,20 +35,26 @@ export async function listTextModels(apiKey, fetchFn = fetch) {
     });
 }
 
-// When the chosen model stays busy after all retries, try other models (GEMINI_FALLBACK_MODELS, comma-separated,
-// or the ones this key can use). The first one that answers is kept for the rest of the run.
+// When the chosen model stays busy after all retries, or its free daily quota is used up, try the other models
+// (GEMINI_FALLBACK_MODELS, comma-separated, or every text model this key can use, flash first). Each model has its own
+// free daily quota, so going through all of them gets the most content out of a free key. A model whose daily quota is
+// used up is not tried again in this run; the one that answers is kept until it runs out too.
 const switched = new Map();
+const exhausted = new Set();
 export async function geminiJson(opts, { list = listTextModels, retry = {}, log = console.log } = {}) {
   const first = switched.get(opts.model) || opts.model;
   let lastErr;
-  try { return await withRetry(() => geminiJsonOnce({ ...opts, model: first }), retry); } catch (e) {
-    if (!RETRY.has(e.status)) throw e;
-    lastErr = e;
+  if (!exhausted.has(first)) {
+    try { return await withRetry(() => geminiJsonOnce({ ...opts, model: first }), retry); } catch (e) {
+      if (!RETRY.has(e.status)) throw e;
+      lastErr = e;
+      if (e.daily) exhausted.add(first);
+    }
   }
   const env = (process.env.GEMINI_FALLBACK_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);
-  const alts = (env.length ? env : await list(opts.apiKey)).filter(m => m !== first && m !== opts.model).slice(0, 3);
+  const alts = (env.length ? env : await list(opts.apiKey)).filter(m => m !== first && !exhausted.has(m)).slice(0, 12);
   for (const model of alts) {
-    log(`  ${first} ${lastErr.daily ? 'daily quota used up' : 'still busy'}, trying ${model}`);
+    log(`  ${first} ${lastErr?.daily || exhausted.has(first) ? 'daily quota used up' : 'still busy'}, trying ${model}`);
     try {
       const out = await withRetry(() => geminiJsonOnce({ ...opts, model }), { ...retry, tries: 3 });
       switched.set(opts.model, model);
@@ -56,12 +62,13 @@ export async function geminiJson(opts, { list = listTextModels, retry = {}, log 
       return out;
     } catch (e) {
       if (!RETRY.has(e.status) && e.status !== 404) throw e;
-      if (!(lastErr.daily && e.status === 404)) lastErr = e;
+      if (e.daily || e.status === 404) exhausted.add(model);
+      if (!lastErr || !(lastErr.daily && e.status === 404)) lastErr = e;
     }
   }
-  throw lastErr;
+  throw lastErr || Object.assign(new Error('Gemini 429: DAILY QUOTA used up on every model for this key'), { status: 429, daily: true });
 }
-export const resetModelSwitch = () => switched.clear();
+export const resetModelSwitch = () => { switched.clear(); exhausted.clear(); };
 
 // A request that hangs is given up after this long and retried, so one stuck call cannot hold a run for half an hour.
 const TIMEOUT_MS = 150_000;

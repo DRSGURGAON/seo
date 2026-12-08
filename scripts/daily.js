@@ -1,7 +1,7 @@
 // Daily content run: fills the nearest missing GBP posts and website blogs of every business, within a daily
 // budget of Gemini requests, and stops cleanly at the budget or at Gemini's free daily quota. The next day's run
 // continues where this one stopped (the queue is rebuilt from the sheet each time), so nothing is lost or repeated.
-// Usage: node scripts/daily.js [--budget 40] [--today YYYY-MM-DD] [--dry]
+// Usage: node scripts/daily.js [--budget 250] [--today YYYY-MM-DD] [--dry]
 // Plans every missing post and blog up to the end of NEXT month and writes, per business per day, at most
 // 1 blog and 1 batch of 10 posts, so next month is ready long before it starts without hitting the free limit.
 // Writes out/<id>/daily-<today>.posts.csv / .blogs.csv (gitignored); the Action adds them to the sheet and syncs.
@@ -20,7 +20,7 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 try { process.loadEnvFile('.env'); } catch {}
 const apiKey = process.env.GEMINI_API_KEY;
 const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-const budget = Number(opt('--budget', process.env.DAILY_REQUESTS || 40));
+const budget = Number(opt('--budget', process.env.DAILY_REQUESTS || 250));
 const today = opt('--today', todayIST());
 const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -35,10 +35,13 @@ async function main() {
       photos: read(`out/${biz.id}/photos.json`) || [], newPosts: [], newBlogs: [], updates: [] };
   });
   const byId = Object.fromEntries(state.map(s => [s.biz.id, s]));
-  const queue = planQueue(state, { today });
+  // How much new content per business per day (DAILY_BLOGS_PER_BIZ, DAILY_POST_BATCHES_PER_BIZ; defaults 2 blogs and 2 batches
+  // of 10 posts): the free quota is shared out in turns, nearest date first, and the run stops cleanly when it is used up.
+  const perBiz = { blog: Math.max(1, Number(process.env.DAILY_BLOGS_PER_BIZ || 2)), posts: Math.max(1, Number(process.env.DAILY_POST_BATCHES_PER_BIZ || 2)) };
+  const queue = planQueue(state, { today, perBiz });
   const all = remaining(state, { today });
   const nPosts = q => q.filter(t => t.kind === 'posts').reduce((n, t) => n + t.dates.length, 0), nBlogs = q => q.filter(t => t.kind === 'blog').length;
-  say(`On ${today}: ${nPosts(all)} post(s) and ${nBlogs(all)} blog(s) still missing up to ${all.at(-1)?.dates.at(-1) || 'end of next month'}; today: ${nPosts(queue)} post(s) and ${nBlogs(queue)} blog(s) (1 blog + 10 posts per business at most). Budget ${budget} Gemini requests.`);
+  say(`On ${today}: ${nPosts(all)} post(s) and ${nBlogs(all)} blog(s) still missing up to ${all.at(-1)?.dates.at(-1) || 'end of next month'}; today: ${nPosts(queue)} post(s) and ${nBlogs(queue)} blog(s) (${perBiz.blog} blog(s) + ${perBiz.posts * 10} posts per business at most). Budget ${budget} Gemini requests.`);
   const polishFrom = addDays(today, 2);
   // Blogs not live yet that need work: same topic as an earlier blog first (new topic), then quality rules (rewrite).
   const needsWork = s => (s.blogs || []).filter(b => String(b.date) >= polishFrom)
@@ -87,10 +90,10 @@ async function main() {
   // Then polish with whatever budget is left, up to POLISH_PER_BIZ blogs per business per day (default 3), in rounds so every
   // business gets its turn. Published blogs are never touched. First the blogs the websites hold back (same search topic as
   // an earlier blog: two pages competing in Google; or a wrong fact), nearest date first, then the ones below the quality rules.
-  const perBiz = Math.max(1, Number(process.env.POLISH_PER_BIZ || 3));
+  const polishPerBiz = Math.max(1, Number(process.env.POLISH_PER_BIZ || 3));
   const todos = new Map(state.filter(s => s.blogs).map(s => [s, needsWork(s).map(w => ({ ...w, held: !!holdReason(s.biz, w.blog, s.blogs) }))
     .sort((a, b) => (b.held - a.held) || a.blog.date.localeCompare(b.blog.date))]));
-  for (let round = 0; round < perBiz; round++) for (const s of state) {
+  for (let round = 0; round < polishPerBiz; round++) for (const s of state) {
     const todo = todos.get(s) || [];
     if (call.state.stopped || !todo[round]) continue;
     const { blog, twin } = todo[round];
