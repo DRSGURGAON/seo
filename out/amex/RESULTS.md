@@ -8,7 +8,7 @@ Tracking since 2026-12-08, latest check 2026-12-08, 2 keywords.
 
 | Keyword | Searches/mo | Google start | Google now | Change | Best | Maps start | Maps now | Change | Page ranking |
 |---|---|---|---|---|---|---|---|---|---|
-| best packers in Gurgaon |  | 20+ | 20+ |  |  | 20+ | 20+ |  |  |
-| best movers in Gurgaon |  | 20+ | 20+ |  |  | 20+ | 20+ |  |  |
+| best packers in Gurgaon |  | 50+ | 50+ |  |  | 20+ | 20+ |  |  |
+| best movers in Gurgaon |  | 50+ | 50+ |  |  | 20+ | 20+ |  |  |
 
 "50+" = not in the first 50 Google results (weekly checks look 10 past the last position, "20+" there = not in the top 20), Maps "20+" = not in the first 20 on Google Maps. Change: + = moved up.

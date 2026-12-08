@@ -77,6 +77,8 @@ for (const biz of list) {
         }
         const o = findOrganic(pages, biz.website);
         check.web = o.position; check.web_url = o.url;
+        // A same-day re-check (--force) looks less deep; keep the deeper "not found" that today's earlier check proved.
+        if (o.position == null && prev?.date === today && prev.web == null && (prev.depth || depth) > deep) check.depth = prev.depth || depth;
         // Who is on top (for the report and to check the matching): first 5 sites of page 1.
         check.top = (pages[0]?.organic || []).slice(0, 5).map(x => host(x.link));
       }
