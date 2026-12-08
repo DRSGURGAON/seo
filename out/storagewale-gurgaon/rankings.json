@@ -1,0 +1,25 @@
+{
+ "business": "StorageWale",
+ "website": "https://www.storagewale.com/gurgaon/",
+ "checks": [
+  {
+   "date": "2026-12-08",
+   "keyword": "household storage in Gurgaon",
+   "target_url": "",
+   "volume": "",
+   "pack": null,
+   "web": 47,
+   "web_url": "https://storagewale.com/gurgaon/"
+  },
+  {
+   "date": "2026-12-08",
+   "keyword": "storage services in Gurgaon",
+   "target_url": "",
+   "volume": "",
+   "pack": null,
+   "web": null,
+   "web_url": ""
+  }
+ ],
+ "location": "Gurugram, Haryana, India"
+}

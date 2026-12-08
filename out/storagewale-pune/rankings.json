@@ -1,0 +1,25 @@
+{
+ "business": "StorageWale",
+ "website": "https://www.storagewale.com/pune/",
+ "checks": [
+  {
+   "date": "2026-12-08",
+   "keyword": "household storage in Pune",
+   "target_url": "",
+   "volume": "",
+   "pack": null,
+   "web": 43,
+   "web_url": "https://storagewale.com/pune/"
+  },
+  {
+   "date": "2026-12-08",
+   "keyword": "storage facility in Pune",
+   "target_url": "",
+   "volume": "",
+   "pack": null,
+   "web": 38,
+   "web_url": "https://storagewale.com/pune/"
+  }
+ ],
+ "location": "Pune, Maharashtra, India"
+}

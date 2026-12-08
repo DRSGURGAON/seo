@@ -1,0 +1,25 @@
+{
+ "business": "StorageWale",
+ "website": "https://www.storagewale.com/bangalore/",
+ "checks": [
+  {
+   "date": "2026-12-08",
+   "keyword": "household storage services in Bangalore",
+   "target_url": "",
+   "volume": "",
+   "pack": null,
+   "web": null,
+   "web_url": ""
+  },
+  {
+   "date": "2026-12-08",
+   "keyword": "storage space in Bangalore",
+   "target_url": "",
+   "volume": "",
+   "pack": null,
+   "web": null,
+   "web_url": ""
+  }
+ ],
+ "location": "Bengaluru, Karnataka, India"
+}
