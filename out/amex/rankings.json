@@ -7,24 +7,26 @@
    "keyword": "best packers in Gurgaon",
    "target_url": "",
    "volume": "",
+   "depth": 20,
    "pack": null,
    "web": null,
    "web_url": "",
    "top": [
     "justdial.com",
+    "digitalfivestar.in",
     "blog.porter.in",
-    "indiamart.com",
     "justdial.com",
-    "quora.com"
+    "indiamart.com"
    ],
    "maps": null,
+   "maps_from": "office",
    "maps_checked": 20,
    "maps_top": [
-    "Porter Packers and Movers Gurgaon Sec 12 (porter.in)",
-    "Best Packers And Movers (bestpackersgurgaon.com)",
-    "BOXnMOVE Packers and Movers (boxnmove.com)",
-    "Times Exim Packers and Movers in Gurgaon (timeseximpackersmovers.com)",
-    "Sky Touch Packers and Movers in Gurgaon (skytouchpackersmovers.com)"
+    "Best Packers And Movers (bestpackersgurugram.in)",
+    "Adarsh India Packers and Movers (adarshindiapackers.com)",
+    "National Packers And Movers Gurgaon (nationalpackerandmover.com)",
+    "Packers And Mover Gurgaon (eurolpm.com)",
+    "A Trans Packers And Movers (atranspackers.in)"
    ]
   },
   {
@@ -32,26 +34,35 @@
    "keyword": "best movers in Gurgaon",
    "target_url": "",
    "volume": "",
+   "depth": 20,
    "pack": null,
    "web": null,
    "web_url": "",
    "top": [
-    "nobroker.in",
-    "porter.in",
-    "agarwalpackers.com",
-    "reddit.com",
-    "quora.com"
+    "justdial.com",
+    "logisticmart.com",
+    "quora.com",
+    "shiftingwale.com",
+    "justdial.com"
    ],
    "maps": null,
+   "maps_from": "office",
    "maps_checked": 20,
    "maps_top": [
-    "BOXnMOVE Packers and Movers (boxnmove.com)",
-    "Porter Packers and Movers Gurgaon Sec 12 (porter.in)",
-    "Packers And Mover Gurgaon (eurolpm.com)",
+    "Best Packers And Movers (bestpackersgurugram.in)",
+    "Adarsh India Packers and Movers (adarshindiapackers.com)",
     "FEEL FREE MOVERS AND PACKERS & TRANSPORT COMPANY (feelfreemovers.com)",
-    "Best Packers And Movers (bestpackersgurgaon.com)"
+    "Packers And Mover Gurgaon (eurolpm.com)",
+    "Transworld Packers And Movers (transworldpackersmovers.com)"
    ]
   }
  ],
- "location": "Gurugram, Haryana, India"
+ "location": "Gurugram, Haryana, India",
+ "place": {
+  "cid": "1791045802380956071",
+  "title": "American Express Packers and Movers",
+  "lat": 28.512113399999997,
+  "lng": 77.0294598,
+  "address": "I Block, 134, Old, Choma Road, New Palam Vihar, Sector 110, Gurugram, Haryana 122017, India"
+ }
 }
