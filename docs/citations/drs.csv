@@ -1,0 +1,23 @@
+id,business_id,priority,site,signup_url,type,login,needs,status,profile_url,link_live,date,notes
+drs-bing,drs,1,Bing Places,https://www.bingplaces.com,map listing,email,email or postcard/phone verify,todo,,,,feeds Bing Maps and ChatGPT/Copilot answers
+drs-apple,drs,1,Apple Business Connect,https://businessconnect.apple.com,map listing,Apple ID,phone call or document verify,todo,,,,feeds Apple Maps and Siri
+drs-mappls,drs,1,Mappls (MapmyIndia),https://www.mappls.com,map listing,email or phone,phone OTP,todo,,,,India's own map; used by many apps and cars
+drs-osm,drs,1,OpenStreetMap,https://www.openstreetmap.org,map listing,email,email,todo,,,,add the office as a place; data reused by many map apps
+drs-justdial,drs,1,Justdial,https://www.justdial.com/Free-Listing,directory,phone,phone OTP,todo,,,,check first if DRS already has a listing (claim it instead of a new one)
+drs-sulekha,drs,1,Sulekha,https://www.sulekha.com,directory,phone,phone OTP,todo,,,,free listing; paid leads are optional
+drs-indiamart,drs,1,IndiaMART,https://seller.indiamart.com,directory,phone,phone OTP,todo,,,,free seller page with website link
+drs-facebook,drs,2,Facebook page,https://www.facebook.com/share/1AuAGjNb5w/,social,existing,,exists,https://www.facebook.com/share/1AuAGjNb5w/,,,check website link + address + hours match exactly
+drs-instagram,drs,2,Instagram,https://www.instagram.com/drsgurgaon/,social,existing,,exists,https://www.instagram.com/drsgurgaon/,,,check bio link = website
+drs-x,drs,2,X (Twitter),https://x.com/drsgurgaon,social,existing,,exists,https://x.com/drsgurgaon,,,check bio link = website
+drs-linkedin,drs,2,LinkedIn company page,https://www.linkedin.com/company/setup/new/,social,personal LinkedIn,LinkedIn login,todo,,,,needs a personal LinkedIn account as page admin
+drs-youtube,drs,2,YouTube channel,https://www.youtube.com,social,Google account,Google login,todo,,,,packing/loading videos later; channel links to website
+drs-pinterest,drs,2,Pinterest business,https://business.pinterest.com,social,email,email,todo,,,,blog photos as pins linking to blog pages
+drs-quora,drs,3,Quora profile,https://www.quora.com,Q&A,email,email,todo,,,,profile link only; answers written by hand, never spam links
+drs-trustpilot,drs,3,Trustpilot,https://business.trustpilot.com,reviews,work email,domain email verify,todo,,,,needs info@ mailbox access
+drs-hotfrog,drs,3,Hotfrog India,https://www.hotfrog.in,directory,email,email,todo,,,,
+drs-cylex,drs,3,Cylex India,https://www.cylex-india.com,directory,email,email,todo,,,,
+drs-brownbook,drs,3,Brownbook,https://www.brownbook.net,directory,email,email,todo,,,,
+drs-grotal,drs,3,Grotal,https://www.grotal.com,directory,email,email or phone,todo,,,,
+drs-clickindia,drs,3,Clickindia,https://www.clickindia.com,classifieds,email,email or phone,todo,,,,
+drs-tradeindia,drs,3,TradeIndia,https://www.tradeindia.com,directory,phone,phone OTP,todo,,,,
+drs-foursquare,drs,3,Foursquare,https://foursquare.com,map listing,email,email,todo,,,,check that business listings are still open
