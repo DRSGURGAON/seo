@@ -181,6 +181,25 @@ export function fixFacts(biz, text) {
     .replace(/\bfree\s+(?:on-?site\s+|home\s+)?survey\b/gi, 'free written quote');
 }
 
+// The rest of the wrong claims ("priced per square foot", "distance decides the cost", "our survey team") are worded too
+// many ways to rewrite safely, so the sentences that make them are dropped (a heading that makes one goes with it).
+// Used on body and description, on every Gemini draft before it is checked, and at sync, so a blog that is fine apart
+// from one wrong sentence never waits on Gemini. Titles are left alone: a wrong title keeps the blog held.
+export function dropWrongFacts(biz, text) {
+  const banned = categoryFacts(biz).banned;
+  if (!banned.length || !text) return text;
+  const wrong = t => banned.some(([re]) => re.test(t));
+  if (!wrong(text)) return text;
+  const lines = fixFacts(biz, text).split('\n').map(line => {
+    if (!wrong(line)) return line;
+    if (/^\s*#/.test(line)) return null;
+    const [, lead, rest] = line.match(/^(\s*(?:[-*+]|\d+[.)])?\s*)([\s\S]*)$/);
+    const kept = rest.split(/(?<=[.!?])\s+(?=["'(*\[]?[A-Z0-9])/).filter(sn => !wrong(sn)).join(' ').trim();
+    return kept && /[a-z]/i.test(kept) ? lead + kept : null;
+  }).filter(l => l !== null);
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 // A blog that must not go live as it is: same search topic as an earlier blog of the business (two pages competing for
 // one search), or a claim that contradicts the business facts. Sync marks it `hold`; websites skip held blogs until the
 // daily polish has given it a new topic or fixed it.
@@ -247,7 +266,7 @@ export async function generateBlogs({ biz, existing = [], siblings = [], usedEls
         angle: BLOG_ANGLES[(others.length + t) % BLOG_ANGLES.length] })); } catch (e) {
         stopped = e.message; log(`  ${date}: stopped, ${e.message}`); break;
       }
-      const blog = { ...b, slug: slugify(b.slug || b.title || ''), title: String(b.title || '').trim(), description: String(b.description || '').trim(), body: String(b.body || '').trim(), keyword: String(b.keyword || '').trim() };
+      const blog = { ...b, slug: slugify(b.slug || b.title || ''), title: fixFacts(biz, String(b.title || '').trim()), description: dropWrongFacts(biz, String(b.description || '').trim()), body: dropWrongFacts(biz, String(b.body || '').trim()), keyword: String(b.keyword || '').trim() };
       const problems = blogProblems(biz, blog, others, taken, topics, [...existing, ...accepted]);
       if (problems.length) { fix = { title: blog.title, problems }; log(`  ${date}: attempt ${t + 1} rejected (${problems.join('; ')})`); continue; }
       ok = blog;
@@ -372,9 +391,16 @@ export function buildRewritePrompt(biz, blog, problems) {
 export async function rewriteBlog({ biz, blog, generate, tries = 2, log = () => {} }) {
   let problems = polishProblems(biz, blog);
   if (!problems.length) return null;
+  // Wrong facts alone: dropping those sentences is enough, no Gemini request.
+  const fixed = { ...blog, title: fixFacts(biz, blog.title), description: dropWrongFacts(biz, blog.description), body: dropWrongFacts(biz, blog.body) };
+  if (fixed.body !== blog.body || fixed.description !== blog.description || fixed.title !== blog.title) {
+    const left = polishProblems(biz, fixed);
+    if (!left.length) return { id: blog.id, title: fixed.title, description: fixed.description, body: fixed.body, words: wordCount(fixed.body), notes: 'wrong-fact sentences removed' };
+    blog = fixed; problems = left;
+  }
   for (let t = 0; t < tries; t++) {
     const b = await generate(buildRewritePrompt(biz, blog, problems));
-    const next = { ...blog, title: String(b.title || blog.title).trim(), description: String(b.description || '').trim(), body: String(b.body || '').trim() };
+    const next = { ...blog, title: fixFacts(biz, String(b.title || blog.title).trim()), description: dropWrongFacts(biz, String(b.description || '').trim()), body: dropWrongFacts(biz, String(b.body || '').trim()) };
     const left = polishProblems(biz, next);
     if (!left.length) return { id: blog.id, title: next.title, description: next.description, body: next.body, words: wordCount(next.body), notes: 'gemini (rewritten to quality rules)' };
     log(`  ${blog.date}: rewrite ${t + 1} still has: ${left.join('; ')}`);

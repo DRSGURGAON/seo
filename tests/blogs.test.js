@@ -292,3 +292,24 @@ test('storage: "book a free survey" becomes a written quote; repeated topics and
   assert.match(holdReason(sw, b, [a, b, c]), /same topic as the 2026-12-06 blog/);
   assert.match(holdReason(sw, c, [a, b, c]), /square or cubic feet/);
 });
+
+test('storage: sentences with wrong facts are dropped, the rest of the blog stays', async () => {
+  const { dropWrongFacts } = await import('../src/blogs.js');
+  const sw = { id: 'sw', name: 'StorageWale', category: 'managed storage', widget: { city: 'Pune' } };
+  const body = [
+    'StorageWale in Pune keeps your goods safe. Rates are per square foot of space. You pay monthly.',
+    '## Does distance change the pickup cost?',
+    'Pickup is charged by load size.',
+    '- Our survey team visits your home.',
+    '- Make a list of items.',
+    'No survey is needed: send your list. Book a free home survey today.',
+  ].join('\n');
+  const out = dropWrongFacts(sw, body);
+  assert.equal(out, [
+    'StorageWale in Pune keeps your goods safe. You pay monthly.',
+    'Pickup is charged by load size.',
+    '- Make a list of items.',
+    'No survey is needed: send your list. Get a free written quote from your list of items today.',
+  ].join('\n'));
+  assert.equal(dropWrongFacts({ category: 'packers and movers' }, 'Book a free survey.'), 'Book a free survey.');
+});

@@ -2,7 +2,7 @@
 // Tabs: "Businesses" (one row per profile), "Photos" (photo pool, all profiles), "<id>_posts" (one tab per profile).
 import ExcelJS from 'exceljs';
 import { AI_TAB, AI_COLUMNS, aiStatus, applyApproved } from './photos.js';
-import { SLUG_RE, slugify, wordCount, markdownToHtml, blogPath, fixFacts, holdReason } from './blogs.js';
+import { SLUG_RE, slugify, wordCount, markdownToHtml, blogPath, fixFacts, dropWrongFacts, holdReason } from './blogs.js';
 
 export const BIZ_TAB = 'Businesses', PHOTO_TAB = 'Photos', postsTab = id => `${id}_posts`, blogsTab = id => `${id}_blogs`;
 
@@ -201,7 +201,7 @@ function parseBlogs(ws, biz, photoUrl, errors, warnings) {
   let drafts = 0;
   for (const { n, data: b } of readTab(ws)) {
     const at = `${blogsTab(biz.id)} row ${n}`;
-    const title = fixFacts(biz, cellText(b.title)), body = fixFacts(biz, cellText(b.body)), status = cellText(b.status).toLowerCase() || 'scheduled';
+    const title = fixFacts(biz, cellText(b.title)), body = dropWrongFacts(biz, cellText(b.body)), status = cellText(b.status).toLowerCase() || 'scheduled';
     if (!title && !body && !cellText(b.date)) continue;
     if (title.toLowerCase() === 'title' && cellText(b.date).toLowerCase() === 'date') { warnings.push(`${at}: heading row from a CSV import skipped (you can delete it)`); continue; }
     if (status === 'draft' || status === 'skip') { drafts++; continue; }
@@ -220,7 +220,7 @@ function parseBlogs(ws, biz, photoUrl, errors, warnings) {
     slugs.add(slug);
     const img = cellText(b.image);
     blogs.push({
-      id: cellText(b.id) || `${biz.id}-blog-${date.replace(/-/g, '')}`, date, slug, title, description: fixFacts(biz, cellText(b.description)), keyword: cellText(b.keyword),
+      id: cellText(b.id) || `${biz.id}-blog-${date.replace(/-/g, '')}`, date, slug, title, description: dropWrongFacts(biz, cellText(b.description)), keyword: cellText(b.keyword),
       image: photoUrl[img] || img, words: wordCount(body), body, html: markdownToHtml(body),
     });
   }
