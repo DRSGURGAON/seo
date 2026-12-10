@@ -35,9 +35,9 @@ New Palam Vihar, Palam Vihar, DLF, Golf Course Road, Sohna Road, Dwarka Expressw
 Packers and movers in Gurugram since 2015: house and office shifting, car and bike transport, storage and intercity moves. Based in New Palam Vihar.
 
 **Medium (about 350 characters)**
-Defence Relocation Services is a Gurugram packing and moving company, working since 2015 from New Palam Vihar, Sector 110. We handle house and office shifting, car and bike transport, storage and intercity relocation, with careful packing, our own team and a clear written quote before the move.
+Defence Relocation Services is a Gurugram packing and moving company, working since 2015 from New Palam Vihar, Sector 110. We handle house and office shifting, car and bike transport, storage and intercity relocation, with careful packing and a clear written quote before the move.
 
 **Long (about 750 characters)**
 Defence Relocation Services has helped families and offices in Gurugram move since 2015. Our office is in New Palam Vihar, Sector 110, and we serve Palam Vihar, DLF, Golf Course Road, Sohna Road, Dwarka Expressway, Manesar, Udyog Vihar and the rest of the city.
-We pack, load, move and unpack household goods, shift offices and shops, carry cars and bikes on closed carriers, and store goods for short or long periods. Intercity moves from Gurugram to any city in India are planned the same way.
+We pack, load, move and unpack household goods, shift offices and shops, transport cars and bikes, and store goods for short or long periods. Intercity moves from Gurugram to any city in India are planned the same way.
 Every customer gets a written quote that lists what is included, so there are no surprises on moving day. Call or WhatsApp +91 85508 00801, or ask for a quote at defencerelocationservices.in.
