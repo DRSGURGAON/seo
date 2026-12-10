@@ -14,7 +14,7 @@ phone, use the Google profile's version everywhere and fix this file.
 | Email | info@defencerelocationservices.in |
 | Website | https://defencerelocationservices.in |
 | Founded | 2015 |
-| Hours | (fill in: same as Google profile) |
+| Hours | Open 24 hours, all 7 days |
 | Main category | Packers and Movers / Moving Company |
 | Other categories | Car Transport, Bike Transport, Storage, Office Relocation |
 | Logo | https://defencerelocationservices.in/images/logo-header.png |

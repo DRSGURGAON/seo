@@ -3,8 +3,8 @@ drs-bing,drs,1,Bing Places,https://www.bingplaces.com,map listing,email,email or
 drs-apple,drs,1,Apple Business Connect,https://businessconnect.apple.com,map listing,Apple ID,phone call or document verify,todo,,,,feeds Apple Maps and Siri
 drs-mappls,drs,1,Mappls (MapmyIndia),https://www.mappls.com,map listing,email or phone,phone OTP,todo,,,,India's own map; used by many apps and cars
 drs-osm,drs,1,OpenStreetMap,https://www.openstreetmap.org,map listing,email,email,todo,,,,add the office as a place; data reused by many map apps
-drs-justdial,drs,1,Justdial,https://www.justdial.com/Free-Listing,directory,phone,phone OTP,todo,,,,check first if DRS already has a listing (claim it instead of a new one)
-drs-sulekha,drs,1,Sulekha,https://www.sulekha.com,directory,phone,phone OTP,todo,,,,free listing; paid leads are optional
+drs-justdial,drs,1,Justdial,https://www.justdial.com,directory,existing,phone OTP,exists,,,,existing listing: make name/address/phone/hours/website match the kit exactly
+drs-sulekha,drs,1,Sulekha,https://www.sulekha.com,directory,existing,phone OTP,exists,,,,existing listing: make name/address/phone/hours/website match the kit exactly
 drs-indiamart,drs,1,IndiaMART,https://seller.indiamart.com,directory,phone,phone OTP,todo,,,,free seller page with website link
 drs-facebook,drs,2,Facebook page,https://www.facebook.com/share/1AuAGjNb5w/,social,existing,,exists,https://www.facebook.com/share/1AuAGjNb5w/,,,check website link + address + hours match exactly
 drs-instagram,drs,2,Instagram,https://www.instagram.com/drsgurgaon/,social,existing,,exists,https://www.instagram.com/drsgurgaon/,,,check bio link = website
