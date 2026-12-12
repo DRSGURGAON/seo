@@ -87,8 +87,12 @@ const data = { date: today, keywords: [], pages: {}, sites: {}, maps: {} };
 if (process.env.QUERIES) {
   const L = [`# Google queries (${today})`, ''];
   for (const q of process.env.QUERIES.split('|').map(s => s.trim()).filter(Boolean)) {
-    const s = await serper('search', { q, gl: 'in', hl: 'en', location: locationFor(process.env.QUERY_CITY || 'Gurgaon'), num: 100 });
-    const org = s.organic || [];
+    let s = {}, org = [];
+    for (let page = 1; page <= (q.startsWith('site:') ? 5 : 1); page++) { // site: = count indexed pages, up to 50
+      s = await serper('search', { q, gl: 'in', hl: 'en', location: locationFor(process.env.QUERY_CITY || 'Gurgaon'), page });
+      org.push(...(s.organic || []).map(o => ({ ...o, position: org.length + o.position })));
+      if ((s.organic || []).length < 10) break;
+    }
     L.push(`## ${q}`, '', `Results returned: ${org.length}${s.searchInformation?.totalResults ? `, Google estimate ${s.searchInformation.totalResults}` : ''}`, '', ...org.map(o => `${o.position}. ${o.link} | ${o.title}`), '');
     if (s.knowledgeGraph) L.push(`Knowledge panel: ${s.knowledgeGraph.title} (${s.knowledgeGraph.type || ''}) ${s.knowledgeGraph.rating ? `${s.knowledgeGraph.rating}/${s.knowledgeGraph.ratingCount}` : ''}`, '');
   }
