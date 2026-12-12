@@ -1,0 +1,29 @@
+# Test only: blind review of docs/judge/pairs.json by Gemini (each pair twice, A/B swapped). Results in the run log.
+name: Blind judge
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Gemini model for the judge (empty = best available)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/judge.js
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JUDGE_MODEL: ${{ inputs.model }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
