@@ -40,7 +40,12 @@ async function main() {
   const perBiz = { blog: Math.max(1, Number(process.env.DAILY_BLOGS_PER_BIZ || 2)), posts: Math.max(1, Number(process.env.DAILY_POST_BATCHES_PER_BIZ || 2)) };
   // BLOG_WRITER=claude (repository variable): blogs are written by the daily Claude session (scripts/claude-blogs.js);
   // Gemini only fills a blog still missing within BLOG_SAFETY_DAYS (default 5), so a missed Claude run never leaves a gap.
-  const claudeBlogs = (process.env.BLOG_WRITER || '').toLowerCase() === 'claude';
+  // If the Claude session has not delivered for BLOG_FALLBACK_DAYS (default 3: subscription ended, task off, failing),
+  // CLAUDE_LAST_OK (last successful "Add Claude blogs" run, set by daily.yml) is old or empty and Gemini takes the blogs back.
+  const lastOk = process.env.CLAUDE_LAST_OK ? process.env.CLAUDE_LAST_OK.slice(0, 10) : '';
+  const claudeAlive = !!lastOk && lastOk >= addDays(today, -Number(process.env.BLOG_FALLBACK_DAYS || 3));
+  const claudeBlogs = (process.env.BLOG_WRITER || '').toLowerCase() === 'claude' && claudeAlive;
+  if ((process.env.BLOG_WRITER || '').toLowerCase() === 'claude') say(claudeAlive ? `Blogs: Claude session (last delivered ${lastOk}); Gemini only fills gaps in the next ${process.env.BLOG_SAFETY_DAYS || 5} days.` : `Blogs: no Claude delivery since ${lastOk || 'ever'}, so Gemini writes the blogs today.`);
   const safety = addDays(today, Number(process.env.BLOG_SAFETY_DAYS || 5));
   const keep = t => !claudeBlogs || t.kind !== 'blog' || t.dates[0] <= safety;
   const queue = planQueue(state, { today, perBiz }).filter(keep);

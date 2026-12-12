@@ -8,7 +8,8 @@ them again, adds them to the Google Sheet and runs Sync. Nothing here touches th
    `git pull` on main. Run `npm ci`.
 2. `node scripts/claude-blogs.js plan` lists the blogs to write today (nearest dates first, at most 2 per business,
    8 in all) and writes one prompt file per blog: `out/claude/<today>/<id>-<date>.prompt.txt`.
-   If it says nothing is missing, stop and report that.
+   If it says nothing is missing, skip to step 5 (send still has to run: it tells the daily Gemini run that this
+   session is alive; without it, Gemini takes the blogs back after 3 days).
 3. For each prompt file, write the blog yourself, following the prompt exactly, and save the answer as
    `out/claude/<today>/<id>-<date>.json` with keys keyword, slug, title, description, body (body = Markdown).
    Quality bar, on top of the prompt:

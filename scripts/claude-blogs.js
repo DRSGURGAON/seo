@@ -52,18 +52,21 @@ if (cmd === 'plan') {
   }
   for (const m of missing) console.log(`MISSING ${m.id} ${m.date}: no answer file yet`);
   if (cmd === 'send') {
-    if (!rows.length) { console.log('Nothing to send.'); process.exit(rejected.length ? 1 : 0); }
+    const dispatch = (payload, n) => execFileSync('gh', ['api', '-X', 'POST', 'repos/DRSGURGAON/seo/actions/workflows/claude-blogs.yml/dispatches', '-f', 'ref=main', '-f', `inputs[payload]=${payload}`, '-f', `inputs[writer]=${model}`], { stdio: 'inherit' });
+    // Nothing new: still start the Action once (empty), so the daily Gemini run knows this session is alive and does not take the blogs back.
+    if (!rows.length) { dispatch(gzipSync('[]').toString('base64')); console.log('Nothing new to send; sent a heartbeat so Gemini keeps leaving the blogs to Claude.'); process.exit(rejected.length ? 1 : 0); }
     // One Action run per business (an input holds at most 65535 characters).
     for (const id of [...new Set(rows.map(r => r.id.replace(/-blog-\d{8}$/, '')))]) {
       const payload = gzipSync(JSON.stringify(rows.filter(r => r.id.startsWith(`${id}-blog-`)))).toString('base64');
       if (payload.length > 65000) throw new Error(`${id}: payload too large (${payload.length}); send fewer blogs`);
-      execFileSync('gh', ['api', '-X', 'POST', 'repos/DRSGURGAON/seo/actions/workflows/claude-blogs.yml/dispatches', '-f', 'ref=main', '-f', `inputs[payload]=${payload}`, '-f', `inputs[writer]=${model}`], { stdio: 'inherit' });
+      dispatch(payload);
       console.log(`SENT    ${id}: ${rows.filter(r => r.id.startsWith(`${id}-blog-`)).length} blog(s) -> "Add Claude blogs" Action`);
     }
     if (rejected.length || missing.length) process.exitCode = 1;
   }
 } else if (cmd === 'receive') {
   const rows = JSON.parse(gunzipSync(Buffer.from(args[0] || process.env.PAYLOAD || '', 'base64')).toString('utf8'));
+  if (!rows.length) { console.log('Heartbeat from the Claude blog session: nothing new today.'); process.exit(0); }
   // Checked again on the newest sheet, so nothing that breaks a rule reaches the sheet even if the session was wrong.
   const { rows: ok, rejected } = await checkBlogs(state, rows.map(r => ({ ...r, id: r.id.replace(/-blog-\d{8}$/, '') })), { model: rows[0]?.notes || model });
   for (const r of rejected) console.log(`::warning::${r.id} ${r.date} not added: ${r.problems.join('; ')}`);

@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # to see when the Claude blog session last delivered (fallback to Gemini)
 
 concurrency:
   group: daily-content
@@ -47,6 +48,10 @@ jobs:
         env:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
         run: npm run sync || echo "::warning::Sheet has problems; planning from the last synced files instead."
+      - name: When did the Claude blog session last deliver?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "CLAUDE_LAST_OK=$(gh api 'repos/${{ github.repository }}/actions/workflows/claude-blogs.yml/runs?status=success&per_page=1' --jq '.workflow_runs[0].created_at // empty' 2>/dev/null)" >> "$GITHUB_ENV"
       - name: Write the nearest missing posts and blogs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -58,6 +63,7 @@ jobs:
           DAILY_POST_BATCHES_PER_BIZ: ${{ vars.DAILY_POST_BATCHES_PER_BIZ || '2' }}
           BLOG_WRITER: ${{ vars.BLOG_WRITER || 'claude' }} # claude = blogs come from the daily Claude session; gemini only fills gaps within 5 days
           BLOG_SAFETY_DAYS: ${{ vars.BLOG_SAFETY_DAYS || '5' }}
+          BLOG_FALLBACK_DAYS: ${{ vars.BLOG_FALLBACK_DAYS || '3' }}
         run: node scripts/daily.js ${{ inputs.dry && '--dry' || '' }}
       - uses: actions/upload-artifact@v4
         if: always() && !inputs.dry
