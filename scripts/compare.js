@@ -20,6 +20,7 @@ const writers = {
   gemini: prompt => geminiJson({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || 'gemini-3.8-flash', prompt, schema: BLOG_SCHEMA, temperature: 0.7 }),
   claude: prompt => claudeJson({ prompt, schema: BLOG_SCHEMA }),
 };
+if (!process.env.ANTHROPIC_API_KEY) delete writers.claude; // Gemini only (Claude drafts written elsewhere)
 const rows = [];
 for (const id of ids) {
   const biz = JSON.parse(readFileSync(`businesses/${id}.json`, 'utf8'));

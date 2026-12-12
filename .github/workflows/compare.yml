@@ -37,6 +37,9 @@ jobs:
           GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MODEL: ${{ inputs.claude_model }}
+      - name: Print the drafts (readable in the run log)
+        if: always()
+        run: for f in out/compare/*/*.md out/compare/*/summary.json; do [ -f "$f" ] && { echo "===== $f"; cat "$f"; }; done; true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
