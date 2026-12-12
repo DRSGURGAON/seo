@@ -1,0 +1,56 @@
+# Adds website blogs written by Claude (the daily scheduled Claude session runs scripts/claude-blogs.js send) to the
+# Google Sheet and runs Sync. The blogs are checked again here against the newest sheet with the same rules as every
+# other blog; anything that fails is not added (warning in the run).
+name: Add Claude blogs
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: gzip+base64 JSON rows (sent by scripts/claude-blogs.js send)
+        required: true
+      writer:
+        description: Model that wrote them (for the notes column)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-blogs
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
+      SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read the newest sheet (the check sees today's edits; nothing is committed here)
+        env:
+          GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
+        run: npm run sync || echo "::warning::Sheet has problems; checking against the last synced files instead."
+      - name: Check the blogs again
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+          CLAUDE_WRITER: ${{ inputs.writer }}
+        run: node scripts/claude-blogs.js receive
+      - name: Add them to the Google Sheet
+        run: node scripts/sheet-import.js out
+
+  sync:
+    needs: add
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sync.yml
+    secrets: inherit

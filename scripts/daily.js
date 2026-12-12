@@ -38,8 +38,13 @@ async function main() {
   // How much new content per business per day (DAILY_BLOGS_PER_BIZ, DAILY_POST_BATCHES_PER_BIZ; defaults 2 blogs and 2 batches
   // of 10 posts): the free quota is shared out in turns, nearest date first, and the run stops cleanly when it is used up.
   const perBiz = { blog: Math.max(1, Number(process.env.DAILY_BLOGS_PER_BIZ || 2)), posts: Math.max(1, Number(process.env.DAILY_POST_BATCHES_PER_BIZ || 2)) };
-  const queue = planQueue(state, { today, perBiz });
-  const all = remaining(state, { today });
+  // BLOG_WRITER=claude (repository variable): blogs are written by the daily Claude session (scripts/claude-blogs.js);
+  // Gemini only fills a blog still missing within BLOG_SAFETY_DAYS (default 5), so a missed Claude run never leaves a gap.
+  const claudeBlogs = (process.env.BLOG_WRITER || '').toLowerCase() === 'claude';
+  const safety = addDays(today, Number(process.env.BLOG_SAFETY_DAYS || 5));
+  const keep = t => !claudeBlogs || t.kind !== 'blog' || t.dates[0] <= safety;
+  const queue = planQueue(state, { today, perBiz }).filter(keep);
+  const all = remaining(state, { today }).filter(keep);
   const nPosts = q => q.filter(t => t.kind === 'posts').reduce((n, t) => n + t.dates.length, 0), nBlogs = q => q.filter(t => t.kind === 'blog').length;
   say(`On ${today}: ${nPosts(all)} post(s) and ${nBlogs(all)} blog(s) still missing up to ${all.at(-1)?.dates.at(-1) || 'end of next month'}; today: ${nPosts(queue)} post(s) and ${nBlogs(queue)} blog(s) (${perBiz.blog} blog(s) + ${perBiz.posts * 10} posts per business at most). Budget ${budget} Gemini requests.`);
   const polishFrom = addDays(today, 2);

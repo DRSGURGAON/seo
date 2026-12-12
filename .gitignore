@@ -9,3 +9,4 @@ sheet/
 out/*/*.posts.csv
 out/*/batch/
 out/*/*.blogs.csv
+out/claude/

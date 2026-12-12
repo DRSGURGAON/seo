@@ -233,7 +233,7 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
     ...AEO_BRIEF,
     'Rules:',
     `- ${r.min_words}-${r.max_words} words of body. Markdown only: ## and ### subheadings, short paragraphs, "- " bullet lists. No links, no images, no tables, no H1.`,
-    '- Use the keyword in the title and in the first paragraph, naturally. Title under 70 characters.',
+    '- Use the keyword in the title, in the first paragraph, in the meta description and in one ## heading (exactly or a close natural variant), naturally. Title under 70 characters.',
     '- description: a meta description of 120-155 characters that makes people click.',
     '- slug: 3-7 lowercase words from the keyword joined by -, e.g. "2bhk-shifting-cost-gurgaon".',
     '- Genuinely useful and specific: steps, checklists, what affects cost (no actual prices or price ranges), mistakes to avoid. Name real areas from the list where it helps.',
