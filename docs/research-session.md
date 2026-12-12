@@ -12,7 +12,7 @@ More pages and more blogs on these 3 sites is the main direction.
 2. Look at the data first, it is the strongest evidence:
    - out/<id>/rankings.json and RESULTS.md (our positions, who is on top), out/<id>/AUDIT.md (our page scores),
    - docs/competitors/REPORT.md and data.json (Google India top 10 + Maps per keyword, competitor page measurements),
-   - reports/ or the competitor report if present, CLAUDE.md for what the engine already does.
+   - docs/research/competitor-report-2026-12-12.md (the full competitor research), CLAUDE.md for what the engine already does.
    Pick the factor with the biggest expected effect that is not in the LOG yet (a new idea of your own is fine if the data
    points to it, e.g. a keyword where we are 11-30 and one change could reach page 1).
 3. Research it: WebSearch for the newest (2025-2026) evidence (Google Search Central, Search Engine Land/Roundtable,
