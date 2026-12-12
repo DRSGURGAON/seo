@@ -5,7 +5,10 @@ concrete, ready-to-build proposal. Pradeep decides; we implement together. Focus
 - AmEx: americanpackersncr.in (Gurgaon packers and movers, has Google Business Profile)
 - DRS: defencerelocationservices.in (Gurgaon packers and movers, website SEO only)
 - StorageWale: storagewale.com (managed storage, city pages /gurgaon/ /pune/ /bangalore/, no GBP)
-More pages and more blogs on these 3 sites is the main direction.
+More pages and more blogs on these 3 sites is the main direction. Years in titles and content: 2027 from now on.
+Pages are built daily by a separate page session per site (DRS first: website repo branch drs-website, scripts/PAGES.md and
+scripts/pages-queue.md). When your factor means a page should be deepened or created, end your file with a section
+"Queue suggestions" (one line per page: folder | keyword | what to add); the page session reads your newest file every day.
 
 ## Steps
 1. `git checkout main && git pull`. Read docs/research/LOG.md (what is already done) and docs/research/FACTORS.md (backlog).
