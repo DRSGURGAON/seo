@@ -221,7 +221,7 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
   const city = biz.widget?.city || 'Gurgaon';
   const cf = categoryFacts(biz);
   return [
-    `Write ONE blog article for the website of "${biz.name}", a ${biz.category || 'packers and movers'} business in ${city} (established ${biz.established}).`,
+    `Write ONE blog article for the website of "${biz.name}", a ${biz.category || 'packers and movers'} business in ${city}${biz.established ? ` (established ${biz.established})` : ''}.`,
     `Services: ${biz.services.join(', ')}. Areas served: ${biz.areas.join(', ')}. Main keyword of the business: "${biz.primary_keyword}".`,
     `It is published in ${when}, in ${seasonFor(month)}. Any weather or seasonal angle must match that season.`,
     cf.facts.length ? `How ${biz.name} works. Nothing in the article may contradict this:\n${cf.facts.map(f => `- ${f}`).join('\n')}` : '',
