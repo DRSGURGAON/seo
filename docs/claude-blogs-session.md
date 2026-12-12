@@ -31,3 +31,4 @@ phone number in a blog.
 - DRS: https://raw.githubusercontent.com/DRSGURGAON/website/drs-website/scripts/FACTS.md (GST 18%, insurance 3% household / 1% car,
   local price by BHK not km within Gurgaon, Delhi +₹1,000, transit about 300 km a day, shared truck +1-2 days, Hyderabad 1,500-1,600 km).
   Read it before writing a DRS blog and never contradict it.
+- AmEx: same facts, https://raw.githubusercontent.com/DRSGURGAON/website/claude/sister-website-audit-plan-2h7488/FACTS.md
