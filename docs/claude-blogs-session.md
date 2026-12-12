@@ -26,3 +26,8 @@ them again, adds them to the Google Sheet and runs Sync. Nothing here touches th
 
 Never commit or push anything, never edit the sheet, businesses/*.json or out/*/*.json by hand, and never put a
 phone number in a blog.
+
+## Business facts confirmed by Pradeep
+- DRS: https://raw.githubusercontent.com/DRSGURGAON/website/drs-website/scripts/FACTS.md (GST 18%, insurance 3% household / 1% car,
+  local price by BHK not km within Gurgaon, Delhi +₹1,000, transit about 300 km a day, shared truck +1-2 days, Hyderabad 1,500-1,600 km).
+  Read it before writing a DRS blog and never contradict it.
