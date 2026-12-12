@@ -1,0 +1,44 @@
+# Daily Google rating + review count per profile (out/<id>/gbp.json), read by the websites at build time so the
+# "4.8★ · 213 Google reviews" badges follow Google by themselves. 3 Serper searches a day. Needs SERPER_API_KEY.
+name: Google review count
+
+on:
+  schedule:
+    - cron: '7 23 * * *' # 04:37 IST, before the morning website builds
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gbp-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read rating and review count
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: node scripts/gbp-stats.js | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git add out/*/gbp.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Google review count"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+          done
+          exit 1
