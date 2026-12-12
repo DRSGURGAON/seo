@@ -1,7 +1,7 @@
 # Actions tab > "Check Google rankings" > Run workflow (or every Monday by itself).
 # Checks every business's keywords on Google (organic, local pack, Google Maps) through Serper and commits the history
 # (out/<id>/rankings.json), the client table (out/<id>/RESULTS.md) and an on-page audit of each target page (out/<id>/AUDIT.md). The run summary shows the same tables.
-# Needs the repo secret SERPER_API_KEY. Optional repo variable RANK_MAX_CREDITS (default 150 searches a run).
+# Needs the repo secret SERPER_API_KEY. Optional repo variable RANK_MAX_CREDITS (default 300 searches a run).
 name: Check Google rankings
 
 on:
@@ -43,7 +43,7 @@ jobs:
         env:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
-          RANK_MAX_CREDITS: ${{ vars.RANK_MAX_CREDITS || '150' }}
+          RANK_MAX_CREDITS: ${{ vars.RANK_MAX_CREDITS || '300' }}
           ONLY: ${{ github.event.inputs.businesses }}
         run: node scripts/rank.js $ONLY ${{ github.event.inputs.force == 'true' && '--force' || '' }}
       - name: On-page audit of each keyword's target page (out/<id>/AUDIT.md)

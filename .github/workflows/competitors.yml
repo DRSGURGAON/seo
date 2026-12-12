@@ -10,6 +10,12 @@ on:
       max:
         description: 'Max Serper searches'
         default: '60'
+      urls:
+        description: 'Only measure these pages (space separated URLs, no Google searches)'
+        default: ''
+      keyword:
+        description: 'Keyword to score the URLs against (with urls)'
+        default: ''
 
 permissions:
   contents: write
@@ -30,6 +36,8 @@ jobs:
       - name: Study competitors
         env:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          URLS: ${{ github.event.inputs.urls }}
+          URL_KEYWORD: ${{ github.event.inputs.keyword }}
         run: node scripts/competitors.js --max ${{ github.event.inputs.max || '60' }}
       - name: Commit report
         run: |

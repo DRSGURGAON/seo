@@ -11,7 +11,9 @@ try { process.loadEnvFile('.env'); } catch {}
 const args = process.argv.slice(2);
 let credits = Number(args.includes('--max') ? args[args.indexOf('--max') + 1] : process.env.COMPETITOR_MAX_CREDITS || 60);
 const key = (process.env.SERPER_API_KEY || '').trim();
-if (!key) { console.error('SERPER_API_KEY missing'); process.exit(2); }
+// URLS (space separated) = measure only these pages and their sites, no Google searches (daily research uses this).
+const URLS = (process.env.URLS || '').split(/\s+/).filter(u => /^https?:\/\//.test(u));
+if (!key && !URLS.length) { console.error('SERPER_API_KEY missing'); process.exit(2); }
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const KW = JSON.parse(fs.readFileSync('docs/competitors/keywords.json', 'utf8'));
 const OURS = ['americanpackersncr.in', 'defencerelocationservices.in', 'storagewale.com'];
@@ -82,7 +84,7 @@ async function sitemapOf(h) {
 
 const data = { date: today, keywords: [], pages: {}, sites: {}, maps: {} };
 let stop = false;
-for (const [city, kws] of Object.entries(KW)) {
+for (const [city, kws] of URLS.length ? [] : Object.entries(KW)) {
   for (const kw of kws) {
     if (stop) break;
     const loc = locationFor(city);
@@ -105,6 +107,7 @@ for (const [city, kws] of Object.entries(KW)) {
 const toFetch = new Map();
 for (const k of data.keywords) for (const o of (k.organic || []).slice(0, 5)) if (!SKIP.test(host(o.url))) toFetch.set(o.url, k.keyword);
 for (const k of data.keywords) for (const o of (k.organic || [])) if (OURS.includes(host(o.url))) toFetch.set(o.url, k.keyword);
+for (const u of URLS) toFetch.set(u, process.env.URL_KEYWORD || '');
 for (const [url, kw] of toFetch) {
   const r = await get(url);
   if (!r.html) { data.pages[url] = { keyword: kw, status: r.status || r.error }; continue; }
@@ -112,7 +115,7 @@ for (const [url, kw] of toFetch) {
   data.pages[url] = { keyword: kw, status: r.status, score: a.score, title: a.title, words: a.words, failed: a.checks.filter(c => !c.ok).map(c => c.name), checks: Object.fromEntries(a.checks.map(c => [c.name, c.info])), ...pageFacts(r.html, url) };
   console.log(`page ${host(url)} ${a.score} ${a.words}w`);
 }
-const hosts = [...new Set([...toFetch.keys()].map(host)), ...OURS];
+const hosts = [...new Set([...toFetch.keys()].map(host)), ...(URLS.length ? [] : OURS)];
 for (const h of new Set(hosts)) { data.sites[h] = await sitemapOf(h); console.log(`sitemap ${h}: ${data.sites[h].total}`); }
 
 // Report.
@@ -131,7 +134,8 @@ for (const [u, p] of Object.entries(data.pages)) L.push(p.title === undefined ? 
 L.push('', '## Sites (sitemap)', '', '| Site | URLs | Location-like | Route (x-to-y) | Blog |', '|---|---|---|---|---|');
 for (const [h, s] of Object.entries(data.sites)) L.push(`| ${h} | ${s.total} | ${s.location} | ${s.route} | ${s.blog} |`);
 fs.mkdirSync('docs/competitors', { recursive: true });
-fs.writeFileSync('docs/competitors/data.json', JSON.stringify(data, null, 1));
-fs.writeFileSync('docs/competitors/REPORT.md', L.join('\n') + '\n');
+const base = URLS.length ? `docs/competitors/pages-${today}` : 'docs/competitors';
+if (URLS.length) { fs.writeFileSync(`${base}.json`, JSON.stringify(data, null, 1)); fs.writeFileSync(`${base}.md`, L.join('\n') + '\n'); }
+else { fs.writeFileSync('docs/competitors/data.json', JSON.stringify(data, null, 1)); fs.writeFileSync('docs/competitors/REPORT.md', L.join('\n') + '\n'); }
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, L.join('\n') + '\n');
 console.log(`Done: ${data.keywords.length} keywords, ${Object.keys(data.pages).length} pages, ${Object.keys(data.sites).length} sites.`);
