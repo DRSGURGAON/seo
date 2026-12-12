@@ -16,6 +16,9 @@ on:
       keyword:
         description: 'Keyword to score the URLs against (with urls)'
         default: ''
+      queries:
+        description: 'Only print Google top results for these queries ("|" separated, e.g. site:example.com)'
+        default: ''
 
 permissions:
   contents: write
@@ -38,6 +41,7 @@ jobs:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           URLS: ${{ github.event.inputs.urls }}
           URL_KEYWORD: ${{ github.event.inputs.keyword }}
+          QUERIES: ${{ github.event.inputs.queries }}
         run: node scripts/competitors.js --max ${{ github.event.inputs.max || '60' }}
       - name: Commit report
         run: |
