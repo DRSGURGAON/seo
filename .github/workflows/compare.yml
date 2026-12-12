@@ -1,0 +1,44 @@
+# Test only: the same blog task written by Gemini and by Claude, side by side, through the same prompt and checks as
+# the daily run. Nothing goes to the sheet or a website; the drafts are kept as an artifact of the run.
+# Needs the ANTHROPIC_API_KEY secret (Settings > Secrets and variables > Actions). Actions tab > "Compare writers" > Run.
+name: Compare writers
+
+on:
+  workflow_dispatch:
+    inputs:
+      businesses:
+        description: Business ids, comma separated
+        default: amex,drs,storagewale-gurgaon
+      per_business:
+        description: Blogs per business per writer
+        default: '1'
+      claude_model:
+        description: Claude model
+        default: claude-sonnet-5-5
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/compare.js "${{ inputs.businesses }}" "${{ inputs.per_business }}"
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ inputs.claude_model }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compare-writers
+          path: out/compare/
