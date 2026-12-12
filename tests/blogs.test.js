@@ -149,8 +149,10 @@ test('geminiJson falls back to another model when the first stays busy, and keep
     { name: 'models/gemini-3.8-flash-image', supportedGenerationMethods: ['generateContent'] },
     { name: 'models/gemini-3.9-flash-preview-11-2026', supportedGenerationMethods: ['generateContent'] },
     { name: 'models/text-embedding-004', supportedGenerationMethods: ['embedContent'] },
+    { name: 'models/gemini-4-hydrogen', supportedGenerationMethods: ['generateContent'] },
+    { name: 'models/gemini-4-hydrogen-tts', supportedGenerationMethods: ['generateContent'] },
   ] }) }));
-  assert.deepEqual(list, ['gemini-3.8-flash', 'gemini-3.8-pro', 'gemini-2.5-pro']);
+  assert.deepEqual(list, ['gemini-3.8-flash', 'gemini-3.8-pro', 'gemini-2.5-pro', 'gemini-4-hydrogen']);
 });
 
 test('parseCsv reads back what toCsv wrote (commas, quotes, newlines)', async () => {

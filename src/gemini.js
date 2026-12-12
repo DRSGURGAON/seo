@@ -17,8 +17,9 @@ export async function withRetry(call, { tries = 5, wait = ms => new Promise(r =>
   }
 }
 
-// Text models this key can use, newest first, flash before pro (cheaper). Only plain stable names like
-// gemini-3.8-flash or gemini-2.5-pro: no preview, lite, image, tts, live or embedding variants.
+// Text models this key can use, newest first, flash before pro (cheaper), then any other new text model Google adds
+// (whatever its name, e.g. a new family), so a new free model is used as soon as the key lists it. Never image, tts,
+// audio, live, embedding or other non-text variants.
 export async function listTextModels(apiKey, fetchFn = fetch) {
   const res = await fetchFn(`${API}?pageSize=200`, { headers: { 'x-goog-api-key': apiKey } });
   if (!res.ok) return [];
@@ -27,8 +28,10 @@ export async function listTextModels(apiKey, fetchFn = fetch) {
   return (body.models || [])
     .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map(m => m.name.replace(/^models\//, ''))
-    .filter(n => /^gemini-[\d.]+-(flash|pro)(-latest)?$/.test(n))
+    .filter(n => /^gemini-\d[\d.]*-[a-z0-9-]+$/.test(n) && !/image|tts|audio|live|embed|vision|aqa|robotics|computer|native|lite|exp|\d{3,}/.test(n))
     .sort((a, b) => {
+      const rank = n => (/^gemini-[\d.]+-(flash|pro)(-latest)?$/.test(n) ? 0 : /preview/.test(n) ? 2 : 1);
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
       const [x, y] = [ver(a), ver(b)];
       for (let i = 0; i < Math.max(x.length, y.length); i++) if ((y[i] || 0) !== (x[i] || 0)) return (y[i] || 0) - (x[i] || 0);
       return (a.includes('flash') ? 0 : 1) - (b.includes('flash') ? 0 : 1);
@@ -46,9 +49,9 @@ export async function geminiJson(opts, { list = listTextModels, retry = {}, log 
   let lastErr;
   if (!exhausted.has(first)) {
     try { return await withRetry(() => geminiJsonOnce({ ...opts, model: first }), retry); } catch (e) {
-      if (!RETRY.has(e.status)) throw e;
+      if (!RETRY.has(e.status) && e.status !== 404) throw e; // 404: model name gone or never existed, use another
       lastErr = e;
-      if (e.daily) exhausted.add(first);
+      if (e.daily || e.status === 404) exhausted.add(first);
     }
   }
   const env = (process.env.GEMINI_FALLBACK_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);

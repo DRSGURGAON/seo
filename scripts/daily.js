@@ -6,7 +6,7 @@
 // 1 blog and 1 batch of 10 posts, so next month is ready long before it starts without hitting the free limit.
 // Writes out/<id>/daily-<today>.posts.csv / .blogs.csv (gitignored); the Action adds them to the sheet and syncs.
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
-import { geminiJson } from '../src/gemini.js';
+import { geminiJson, listTextModels } from '../src/gemini.js';
 import { generateMonth, POST_SCHEMA, toCsv } from '../src/month.js';
 import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog, retopicBlog, topicTwin, holdReason } from '../src/blogs.js';
 import { POST_COLUMNS, BLOG_COLUMNS } from '../src/sheet.js';
@@ -55,6 +55,8 @@ async function main() {
   if (!queue.length && !toPolish.length) return;
   if (!apiKey) throw new Error('GEMINI_API_KEY missing (.env locally, repository secret in Actions).');
 
+  const models = await listTextModels(apiKey).catch(() => []);
+  say(`Gemini text models on this key: ${models.join(', ') || '(could not list)'}`);
   const call = budgeted(opts => geminiJson({ apiKey, model, ...opts }), budget);
   const sitePages = new Map();
   let done = 0;
