@@ -11,11 +11,14 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 7. StorageWale city pages: price in title, per-item price table, 1,500-2,000 words, FAQ. (Title/H1/intro/FAQ part proposed 2026-12-12; pages already ~2,900 words with a price table and FAQ.)
 8. Niche pages with weak SERPs: document storage Gurgaon, bike storage Bangalore (only if the service is real).
 9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings).
-10. Internal links: blogs -> money pages, area hub pages, breadcrumb.
+10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing.)
 11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
 12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press.
 13. Page experience: speed / Core Web Vitals on mobile for the 3 sites.
 14. Title/snippet CTR: titles and meta descriptions vs ranking competitors (year, price, numbers).
 15. Topical coverage gaps: People-also-ask and related searches from the study not yet answered by any page or blog.
-16. Template bug: doubled titles on StorageWale /household-storage/, /self-storage/, /pricing/ (in 2026-12-12 proposal).
+16. (dropped 2026-12-12: doubled titles were not real.)
 17. Rank tracker: add the keywords where we already show (AmEx Maps #2 Palam Vihar, Sector 81) so RESULTS.md shows real movement.
+18. Indexing coverage (proposed 2026-12-13): weekly site:/Search Console check; DRS still to be checked (site: capped at 50).
+19. Brand search: "Defence Relocation Services Gurgaon" shows defencerelocationservicesin.localo.site at #1 above our own site (Localo dropped; old Localo site should be removed or point to the real site).
+20. /bangalore/ StorageWale: weakest city; needs Bangalore-only facts once Search Console shows why it is not indexed.
