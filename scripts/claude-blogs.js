@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Website blogs written by Claude (scheduled Claude session), same rules as the Gemini blogs. Steps, all in the repo root:
 //   node scripts/claude-blogs.js plan [--per-biz 2] [--max 8]   -> out/claude/<today>/<id>-<date>.prompt.txt (one per blog)
+//   node scripts/claude-blogs.js plan --held                    -> same, for blogs not live yet that the websites hold back (new topic, same date)
 //   (write each answer as out/claude/<today>/<id>-<date>.json: { "keyword", "slug", "title", "description", "body" })
 //   node scripts/claude-blogs.js check                          -> OK, or the problems + <id>-<date>.fix.txt to rewrite from
 //   node scripts/claude-blogs.js send                           -> starts the "Add Claude blogs" Action (sheet + sync)
@@ -29,10 +30,15 @@ const answers = () => existsSync(dir) ? readdirSync(dir).filter(f => /^[a-z0-9-]
 
 if (cmd === 'plan') {
   mkdirSync(dir, { recursive: true });
-  const plan = planBlogs(state, { today, perBiz: Number(opt('--per-biz', 2)), max: Number(opt('--max', 8)) });
+  // --held: blogs not live yet that the websites hold back (same topic as an earlier blog, or a wrong fact): written anew
+  // for the same date and sent as replacements (the sheet changes only keyword, slug, title, description, body, words, notes).
+  const plan = args.includes('--held')
+    ? state.filter(s => s.blogs).flatMap(s => s.blogs.filter(b => b.hold && b.date > today).map(b => ({ id: s.biz.id, date: b.date, replace: true, old: `${b.title} (${b.hold})` })))
+    : planBlogs(state, { today, perBiz: Number(opt('--per-biz', 2)), max: Number(opt('--max', 8)) });
   const pages = new Map(), done = new Map();
   for (const { id, date } of plan) {
-    const s = byId(id);
+    const s = byId(id), p = plan.find(x => x.id === id && x.date === date);
+    if (p.replace) s.blogs = s.blogs.filter(b => b.date !== date); // the new topic must differ from every OTHER blog
     if (!pages.has(s.biz.website)) pages.set(s.biz.website, await fetchSitePages(s.biz.website).catch(() => []));
     writeFileSync(`${dir}/${id}-${date}.prompt.txt`, promptFor(s, date, { state, sitePages: pages.get(s.biz.website), extra: done.get(id) || [] }));
     done.set(id, [...(done.get(id) || []), { title: `(planned blog for ${date})`, keyword: '' }]);
@@ -41,14 +47,14 @@ if (cmd === 'plan') {
   console.log(plan.length ? `${plan.length} blog(s) to write. For each, read ${dir}/<id>-<date>.prompt.txt and save the answer as ${dir}/<id>-<date>.json:\n${plan.map(p => `  ${p.id} ${p.date}`).join('\n')}` : 'Nothing missing: every business has its blogs up to the end of next month.');
 } else if (cmd === 'check' || cmd === 'send') {
   const plan = existsSync(`${dir}/plan.json`) ? JSON.parse(readFileSync(`${dir}/plan.json`, 'utf8')) : [];
-  const got = answers();
+  const got = answers().map(a => ({ ...a, replace: plan.some(p => p.id === a.id && p.date === a.date && p.replace) }));
   const missing = plan.filter(p => !got.some(a => a.id === p.id && a.date === p.date));
   const { rows, rejected } = await checkBlogs(state, got, { model });
   for (const r of rows) console.log(`OK      ${r.id} "${r.title}" (${r.words} words)`);
   for (const r of rejected) {
     console.log(`REWRITE ${r.id} ${r.date}: ${r.problems.join('; ')}`);
     const s = byId(r.id), a = got.find(x => x.id === r.id && x.date === r.date);
-    if (s?.blogs) writeFileSync(`${dir}/${r.id}-${r.date}.fix.txt`, promptFor(s, r.date, { state, sitePages: await fetchSitePages(s.biz.website).catch(() => []), fix: { title: a?.title || '', problems: r.problems } }));
+    if (s?.blogs) writeFileSync(`${dir}/${r.id}-${r.date}.fix.txt`, promptFor(a?.replace ? { ...s, blogs: s.blogs.filter(b => b.date !== r.date) } : s, r.date, { state, sitePages: await fetchSitePages(s.biz.website).catch(() => []), fix: { title: a?.title || '', problems: r.problems } }));
   }
   for (const m of missing) console.log(`MISSING ${m.id} ${m.date}: no answer file yet`);
   if (cmd === 'send') {
@@ -68,11 +74,17 @@ if (cmd === 'plan') {
   const rows = JSON.parse(gunzipSync(Buffer.from(args[0] || process.env.PAYLOAD || '', 'base64')).toString('utf8'));
   if (!rows.length) { console.log('Heartbeat from the Claude blog session: nothing new today.'); process.exit(0); }
   // Checked again on the newest sheet, so nothing that breaks a rule reaches the sheet even if the session was wrong.
-  const { rows: ok, rejected } = await checkBlogs(state, rows.map(r => ({ ...r, id: r.id.replace(/-blog-\d{8}$/, '') })), { model: rows[0]?.notes || model });
+  const { rows: ok, rejected } = await checkBlogs(state, rows.map(r => ({ ...r, id: r.id.replace(/-blog-\d{8}$/, '') })), { model: (rows[0]?.notes || model).replace(/ \(.*$/, '') });
   for (const r of rejected) console.log(`::warning::${r.id} ${r.date} not added: ${r.problems.join('; ')}`);
   const groups = new Map();
   for (const r of ok) { const id = r.id.replace(/-blog-\d{8}$/, ''); groups.set(id, [...(groups.get(id) || []), r]); }
-  for (const [id, list] of groups) { mkdirSync(`out/${id}`, { recursive: true }); writeFileSync(`out/${id}/claude-${today}.blogs.csv`, toCsv(list, BLOG_COLUMNS)); console.log(`${id}: ${list.length} blog(s) ready for the sheet`); }
+  for (const [id, list] of groups) {
+    mkdirSync(`out/${id}`, { recursive: true });
+    const add = list.filter(r => !r.replace), upd = list.filter(r => r.replace);
+    if (add.length) writeFileSync(`out/${id}/claude-${today}.blogs.csv`, toCsv(add, BLOG_COLUMNS));
+    if (upd.length) writeFileSync(`out/${id}/claude-${today}.blog-updates.csv`, toCsv(upd, ['id', 'keyword', 'slug', 'title', 'description', 'body', 'words', 'notes']));
+    console.log(`${id}: ${add.length} new blog(s), ${upd.length} replacement(s) ready for the sheet`);
+  }
   if (!ok.length) process.exitCode = 1;
 } else {
   console.log('Usage: node scripts/claude-blogs.js plan | check | send | receive <payload>');

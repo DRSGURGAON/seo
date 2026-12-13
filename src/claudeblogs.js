@@ -42,21 +42,26 @@ export async function checkBlogs(state, answers, { sitePagesFor = fetchSitePages
   for (const a of [...answers].sort((x, y) => x.date.localeCompare(y.date))) {
     const s = state.find(x => x.biz.id === a.id);
     if (!s || !s.blogs) { rejected.push({ id: a.id, date: a.date, problems: ['unknown business or no blogs for it'] }); continue; }
-    if (s.blogs.some(b => b.date === a.date)) { rejected.push({ id: a.id, date: a.date, problems: ['that date already has a blog'] }); continue; }
+    // replace = a new version of a blog not live yet (held back by the websites): checked as if the old one were gone.
+    const own = a.replace ? s.blogs.filter(b => b.date !== a.date) : s.blogs;
+    if (a.replace ? !s.blogs.some(b => b.date === a.date) || a.date <= todayIST() : s.blogs.some(b => b.date === a.date)) {
+      rejected.push({ id: a.id, date: a.date, problems: [a.replace ? 'no blog on that date to replace, or it is live already' : 'that date already has a blog'] }); continue;
+    }
     if (!pages.has(s.biz.website)) pages.set(s.biz.website, await sitePagesFor(s.biz.website).catch(() => []));
     const sitePages = pages.get(s.biz.website);
     const mine = accepted.get(s) || [];
     const related = o => o === s || host(o.biz.website) === host(s.biz.website) || (o.biz.category || '') === (s.biz.category || '');
-    const others = [...siblingsOf(state, s), ...s.blogs, ...[...accepted].filter(([o]) => related(o)).flatMap(([, v]) => v)];
+    const others = [...siblingsOf(state, s), ...own, ...[...accepted].filter(([o]) => related(o)).flatMap(([, v]) => v)];
     const blog = normalize(s.biz, a);
-    const problems = blogProblems(s.biz, blog, others, new Set(sitePages.map(p => p.split('/').pop())), takenTopics(s.biz, sitePages), [...s.blogs, ...mine]);
+    const problems = blogProblems(s.biz, blog, others, new Set(sitePages.map(p => p.split('/').pop())), takenTopics(s.biz, sitePages), [...own, ...mine]);
     if (problems.length) { rejected.push({ id: a.id, date: a.date, problems }); continue; }
-    accepted.set(s, [...mine, { ...blog, date: a.date }]);
+    accepted.set(s, [...mine, { ...blog, date: a.date, replace: !!a.replace }]);
   }
   for (const [s, list] of accepted) {
-    const imgs = pickPhotos(s.photos, s.blogs, list.length, s.posts);
-    list.forEach((b, i) => rows.push({ id: `${s.biz.id}-blog-${b.date.replace(/-/g, '')}`, date: b.date, slug: b.slug, title: b.title, description: b.description,
-      keyword: b.keyword, body: b.body, image: imgs[i], status: 'scheduled', words: wordCount(b.body), notes: model }));
+    const fresh = list.filter(b => !b.replace), imgs = pickPhotos(s.photos, s.blogs, fresh.length, s.posts);
+    list.forEach(b => rows.push({ id: `${s.biz.id}-blog-${b.date.replace(/-/g, '')}`, date: b.date, slug: b.slug, title: b.title, description: b.description,
+      keyword: b.keyword, body: b.body, image: b.replace ? '' : imgs[fresh.indexOf(b)], status: 'scheduled', words: wordCount(b.body),
+      notes: b.replace ? `${model} (new topic: the old one was held back)` : model, ...(b.replace ? { replace: true } : {}) }));
   }
   return { rows, rejected };
 }
