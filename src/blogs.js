@@ -166,7 +166,7 @@ export const CATEGORY_FACTS = {
     // phrases that contradict the facts above
     banned: [
       // "no survey needed" / "without a site visit" agree with the facts; offering one does not
-      [/\b(book|schedule|arrange|request|offer|free|on-?site|physical|virtual|home|pre-?move)\b[^.\n]{0,30}\b(survey|site visit|inspection visit)\b|\bsurvey (team|visit)\b/i, 'do not mention a survey or site visit: quotes are given from the list of items'],
+      [/\b(book|schedule|arrange|request|offer|free|on-?site|physical|virtual|home|pre-?move)\b(?:(?!\b(?:no|without|not|never|needs? no)\b)[^.\n]){0,30}\b(survey|site visit|inspection visit)\b|\bsurvey (team|visit)\b/i, 'do not mention a survey or site visit: quotes are given from the list of items'],
       [/square f(oo|ee)t|sq\.? ?ft|per (square|cubic) (foot|feet)/i, 'do not say storage is priced or measured by square or cubic feet: it is priced per item'],
       [/\b(distance|kilomet\w*|tolls?)\b[^.]*\b(cost|charge|price|pricing|fee|transport)/i, 'do not say distance affects the price: pickup is charged by load size'],
     ],
