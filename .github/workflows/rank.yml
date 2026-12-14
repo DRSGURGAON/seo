@@ -6,7 +6,12 @@ name: Check Google rankings
 
 on:
   schedule:
+    # GitHub often skips or delays scheduled runs, so several slots; --weekly makes only the first one that runs check.
     - cron: '41 3 * * 1' # Monday 09:11 IST
+    - cron: '41 7 * * 1' # Monday 13:11 IST
+    - cron: '41 11 * * 1' # Monday 17:11 IST
+    - cron: '41 4 * * 2' # Tuesday 10:11 IST
+    - cron: '41 10 * * 2' # Tuesday 16:11 IST
   workflow_dispatch:
     inputs:
       businesses:
@@ -45,7 +50,7 @@ jobs:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
           RANK_MAX_CREDITS: ${{ vars.RANK_MAX_CREDITS || '300' }}
           ONLY: ${{ github.event.inputs.businesses }}
-        run: node scripts/rank.js $ONLY ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+        run: node scripts/rank.js $ONLY ${{ github.event.inputs.force == 'true' && '--force' || '' }} ${{ github.event_name == 'schedule' && '--weekly' || '' }}
       - name: On-page audit of each keyword's target page (out/<id>/AUDIT.md)
         env:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}

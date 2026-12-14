@@ -14,12 +14,16 @@ const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const depth = Math.min(100, Math.max(10, Number(opt('--depth', 50)) || 50));
 const dry = args.includes('--dry'), force = args.includes('--force'); // --force: check again today, replacing today's result
+// --weekly (scheduled runs): skip a keyword checked in the last 6 days, so the extra Monday/Tuesday schedule slots (GitHub skips
+// or delays some) give one check a week, not several.
+const weekly = args.includes('--weekly');
 const only = args.filter((a, i) => !a.startsWith('--') && !['--depth'].includes(args[i - 1]));
 const key = (process.env.SERPER_API_KEY || '').trim();
 let credits = Number(process.env.RANK_MAX_CREDITS || 150), used = 0;
 if (!key && !dry) { console.error('SERPER_API_KEY missing (repo secret / .env). Get one at serper.dev.'); process.exit(2); }
 
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // IST date
+const weekAgo = new Date(Date.now() + 5.5 * 3600e3 - 6 * 864e5).toISOString().slice(0, 10); // checks after this date count as this week's
 
 let rows = [];
 if (process.env.GBP_SHEET_ID) {
@@ -58,6 +62,7 @@ for (const biz of list) {
   console.log(`\n${biz.id}: ${kws.length} keywords`);
   for (const k of kws) {
     if (!force && history.checks.some(c => c.date === today && c.keyword === k.keyword)) { console.log(`  ${k.keyword}: already checked today`); continue; }
+    if (weekly && !force && history.checks.some(c => c.keyword === k.keyword && c.date > weekAgo)) { console.log(`  ${k.keyword}: checked this week already`); continue; }
     const loc = k.location || locationFor(biz.widget?.city);
     history.location = loc;
     const { web, maps } = checksFor(k, biz);
