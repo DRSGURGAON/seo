@@ -1,4 +1,4 @@
-# Defence Relocation Services: on-page audit (2026-12-14)
+# Defence Relocation Services: on-page audit (2026-12-15)
 
 Score = how well the target page is built for its keyword (title, H1, first lines, content, schema). Aim for 85+.
 
@@ -11,8 +11,8 @@ Score = how well the target page is built for its keyword (title, H1, first line
 | packers and movers Palam Vihar | defencerelocationservices.in/packers-and-movers-palam-vihar/ | 96 | 1443 |
 | movers and packers Palam Vihar | defencerelocationservices.in/packers-and-movers-palam-vihar/ | 96 | 1443 |
 | bike transport service in Gurgaon | defencerelocationservices.in/bike-transport-gurgaon/ | 96 | 1339 |
-| car transport service in Gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 100 | 2546 |
-| car carrier in Gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 83 | 2546 |
+| car transport service in Gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 100 | 2543 |
+| car carrier in Gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 83 | 2543 |
 | cheapest packers and movers in Gurgaon | defencerelocationservices.in/packers-and-movers-gurgaon-price/ | 70 | 3648 |
 | house shifting services in Gurgaon | defencerelocationservices.in/household-shifting-services/ | 100 | 2908 |
 | office shifting services in Gurgaon | defencerelocationservices.in/office-shifting-services/ | 91 | 1202 |
