@@ -2,7 +2,7 @@
 
 Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.md) and the competitor research report.
 
-1. Price pages: BHK x distance tables, extras (floors, GST, insurance), "Price List 2026" titles (AmEx guides/charges page, DRS price page).
+1. Price pages: BHK x distance tables, extras (floors, GST, insurance), "Price List 2026" titles. (AmEx /pricing/ proposed 2026-12-14; DRS price page already deep: 3,658 words, 7 tables.)
 2. Head-term page depth: homepage 2,500-3,000 words with prices, process, area links, FAQ (AmEx, DRS).
 3. Route price tables on car/bike transport pages (DRS, AmEx car-transportation).
 4. Review flow and review content (AmEx GBP, amex81): velocity, recency, keywords in reviews, replies.
