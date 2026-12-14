@@ -37,17 +37,40 @@ async function sitemapUrls(host) {
   return [...urls];
 }
 
-async function googleUrls(host) {
-  const out = new Set();
+async function googleResults(host) {
+  const out = [];
   for (let page = 1; page <= 10; page++) {
     const res = await fetch('https://google.serper.dev/search', { method: 'POST', headers: { 'X-API-KEY': key, 'content-type': 'application/json' },
       body: JSON.stringify({ q: `site:${host}`, gl: 'in', hl: 'en', num: 10, page }) });
     if (!res.ok) throw new Error(`Serper HTTP ${res.status}`);
     const organic = (await res.json()).organic || [];
-    organic.forEach(o => out.add(o.link));
+    organic.forEach(o => out.push({ link: o.link, title: o.title || '' }));
     if (organic.length < 10) break;
   }
-  return [...out];
+  return out;
+}
+
+// Google sometimes hides the page address behind a google.com/goto?url=... link. Those results are matched to a
+// sitemap page by title instead (Google shortens titles with "..." and may drop the " | Brand" part).
+const tnorm = t => String(t).toLowerCase().replace(/&amp;/g, '&').replace(/\s*(\.\.\.|…)\s*$/, '').replace(/[^a-z0-9₹]+/g, ' ').trim();
+async function pageTitles(urls) {
+  const titles = new Map();
+  for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(async u => {
+    const html = await fetch(u, { redirect: 'follow' }).then(r => (r.ok ? r.text() : '')).catch(() => '');
+    const t = html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1];
+    if (t) titles.set(u, tnorm(t));
+  }));
+  return titles;
+}
+function byTitle(result, titles) {
+  const t = tnorm(result.title);
+  if (t.length < 12) return null;
+  // Exact prefix first; if Google cut the last word in half, try again without it. Only a single match counts.
+  for (const q of [t, t.split(' ').slice(0, -1).join(' ')]) {
+    const hits = [...titles].filter(([, pt]) => pt.startsWith(q) || q.startsWith(pt));
+    if (hits.length) return hits.length === 1 ? hits[0][0] : null;
+  }
+  return null;
 }
 
 for (const s of SITES) {
@@ -57,10 +80,13 @@ for (const s of SITES) {
   const inMap = await sitemapUrls(s.host);
   if (!inMap.length) { console.log(`::warning::${s.host}: no sitemap URLs found, skipped`); continue; }
   if (dry) { console.log(`${s.host}: ${inMap.length} sitemap URLs (dry run, no Google check)`); continue; }
-  const google = await googleUrls(s.host);
+  const results = await googleResults(s.host);
+  const hidden = results.filter(r => !norm(r.link).endsWith(s.host) && !norm(r.link).includes(s.host));
+  const titles = hidden.length ? await pageTitles(inMap) : new Map();
+  const google = [...new Set(results.map(r => (hidden.includes(r) ? byTitle(r, titles) || `(hidden link) ${r.title}` : r.link)))];
   const g = new Set(google.map(norm));
   const missing = inMap.filter(u => !g.has(norm(u)));
-  const extra = google.filter(u => !inMap.some(m => norm(m) === norm(u)));
+  const extra = google.filter(u => !inMap.some(m => norm(m) === norm(u)));  // includes hidden links no title matched
   const check = { date: today, sitemap: inMap.length, seen: inMap.length - missing.length, google: google.length, missing: missing.map(norm) };
   history.checks.push(check);
   const prev = history.checks.at(-2);
