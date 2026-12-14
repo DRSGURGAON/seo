@@ -56,9 +56,13 @@ jobs:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
           ONLY: ${{ github.event.inputs.businesses }}
         run: node scripts/audit.js $ONLY || echo "::warning::Audit failed, rankings are still saved."
+      - name: Pages in Google (site: check vs sitemap, once a week, out/<id>/INDEX.md)
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: node scripts/index-check.js ${{ github.event.inputs.force == 'true' && '--force' || '' }} || echo "::warning::Index check failed, rankings are still saved."
       - name: Commit results
         run: |
-          git add out/*/rankings.json out/*/RESULTS.md out/*/AUDIT.md 2>/dev/null || true
+          git add out/*/rankings.json out/*/RESULTS.md out/*/AUDIT.md out/*/INDEX.md out/*/index.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No new checks." ; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
