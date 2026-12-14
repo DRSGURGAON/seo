@@ -56,7 +56,7 @@ jobs:
           GBP_SHEET_ID: ${{ vars.GBP_SHEET_ID || secrets.GBP_SHEET_ID }}
           ONLY: ${{ github.event.inputs.businesses }}
         run: node scripts/audit.js $ONLY || echo "::warning::Audit failed, rankings are still saved."
-      - name: Pages in Google (site: check vs sitemap, once a week, out/<id>/INDEX.md)
+      - name: Pages in Google (site search vs sitemap, once a week, out/<id>/INDEX.md)
         env:
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: node scripts/index-check.js ${{ github.event.inputs.force == 'true' && '--force' || '' }} || echo "::warning::Index check failed, rankings are still saved."
