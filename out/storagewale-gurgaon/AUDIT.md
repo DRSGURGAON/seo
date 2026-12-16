@@ -1,4 +1,4 @@
-# StorageWale: on-page audit (2026-12-15)
+# StorageWale: on-page audit (2026-12-16)
 
 Score = how well the target page is built for its keyword (title, H1, first lines, content, schema). Aim for 85+.
 
