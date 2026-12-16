@@ -108,10 +108,22 @@ for (const biz of list) {
   if (!dry && history.checks.length) {
     fs.mkdirSync(`out/${biz.id}`, { recursive: true });
     fs.writeFileSync(file, JSON.stringify(history, null, 1) + '\n');
-    fs.writeFileSync(`out/${biz.id}/RESULTS.md`, resultsMarkdown(biz, history, depth));
-    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resultsMarkdown(biz, history, depth) + '\n');
+    const md = resultsMarkdown(biz, history, depth) + reviewsLine(biz.id);
+    fs.writeFileSync(`out/${biz.id}/RESULTS.md`, md);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
   }
   if (stopped) { console.log(`\nCredit budget (RANK_MAX_CREDITS) used up: the rest is checked next run.`); break; }
 }
 console.log(`\nSerper credits used this run: ${used}`);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Serper credits used this run: ${used}\n`);
+
+// Google reviews now and gained in the last 30 days, from out/<id>/gbp-history.json (scripts/gbp-stats.js, daily).
+function reviewsLine(id) {
+  const f = `out/${id}/gbp-history.json`;
+  if (!fs.existsSync(f)) return '';
+  const h = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (!h.length) return '';
+  const now = h.at(-1), ago = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const base = h.filter(r => r.date <= ago).at(-1) || h[0];
+  return `\n**Google reviews:** ${now.reviews} (${now.rating}★) on ${now.date}; +${now.reviews - base.reviews} since ${base.date}.\n`;
+}

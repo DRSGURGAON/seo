@@ -33,6 +33,19 @@ for (const p of PROFILES) {
     const out = { rating: Math.round(rating * 10) / 10, reviews, checked: new Date().toISOString().slice(0, 10), title: hit.title, cid: String(hit.cid || cid || '') };
     console.log(`${p.id}: ${out.rating}★ · ${out.reviews} reviews (${out.title})`);
     if (!dry) { fs.mkdirSync(`out/${p.id}`, { recursive: true }); fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n'); }
+    // History (one row per day) so the weekly report can show reviews gained in the last 30 days.
+    if (!dry) {
+      const hf = `out/${p.id}/gbp-history.json`;
+      const hist = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, 'utf8')) : [];
+      if (!hist.length && old?.checked && old.checked !== out.checked) hist.push({ date: old.checked, rating: old.rating, reviews: old.reviews });
+      const row = { date: out.checked, rating: out.rating, reviews: out.reviews };
+      const i = hist.findIndex(r => r.date === row.date);
+      if (i >= 0) hist[i] = row; else hist.push(row);
+      fs.writeFileSync(hf, JSON.stringify(hist, null, 1) + '\n');
+      const ago = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      const base = hist.filter(r => r.date <= ago).at(-1) || hist[0];
+      console.log(`  ${p.id}: +${out.reviews - base.reviews} reviews since ${base.date}`);
+    }
   } catch (e) { failed++; console.log(`::warning::${p.id}: ${e.message}`); }
 }
 if (failed === PROFILES.length) process.exit(1);
