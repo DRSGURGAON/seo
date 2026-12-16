@@ -5,7 +5,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 1. Price pages: BHK x distance tables, extras (floors, GST, insurance), "Price List 2026" titles. (AmEx /pricing/ proposed 2026-12-14; DRS price page already deep: 3,658 words, 7 tables.)
 2. Head-term page depth: homepage 2,500-3,000 words with prices, process, area links, FAQ (AmEx, DRS).
 3. Route price tables on car/bike transport pages (DRS, AmEx car-transportation).
-4. Review flow and review content (AmEx GBP, amex81): velocity, recency, keywords in reviews, replies.
+4. Review flow and review content (AmEx GBP, amex81): velocity, recency, replies. (Proposed 2026-12-16; keywords in reviews do not help, never ask for them.)
 5. Spam fighting: reporting keyword-stuffed / fake Maps listings near our pin (Suggest an edit, redressal form).
 6. Area / sector pages with real local facts (societies, roads, lift/parking rules) and a uniqueness gate (< 0.5 similarity).
 7. StorageWale city pages: price in title, per-item price table, 1,500-2,000 words, FAQ. (Title/H1/intro/FAQ part proposed 2026-12-12; pages already ~2,900 words with a price table and FAQ.)
