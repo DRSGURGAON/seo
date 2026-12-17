@@ -30,7 +30,8 @@ for (const p of PROFILES) {
     const rating = Number(hit.rating), reviews = Number(hit.ratingCount);
     if (!(rating >= 1 && rating <= 5) || !(reviews > 0)) throw new Error(`odd numbers rating=${hit.rating} reviews=${hit.ratingCount}`);
     if (old?.reviews && reviews < old.reviews * 0.9) throw new Error(`count fell from ${old.reviews} to ${reviews}, keeping the old numbers`);
-    const out = { rating: Math.round(rating * 10) / 10, reviews, checked: new Date().toISOString().slice(0, 10), title: hit.title, cid: String(hit.cid || cid || '') };
+    const out = { rating: Math.round(rating * 10) / 10, reviews, checked: new Date().toISOString().slice(0, 10), title: hit.title, cid: String(hit.cid || cid || ''), placeId: hit.placeId || old?.placeId || '',
+      reviewLink: (hit.placeId || old?.placeId) ? `https://search.google.com/local/writereview?placeid=${hit.placeId || old?.placeId}` : '' };
     console.log(`${p.id}: ${out.rating}★ · ${out.reviews} reviews (${out.title})`);
     if (!dry) { fs.mkdirSync(`out/${p.id}`, { recursive: true }); fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n'); }
     // History (one row per day) so the weekly report can show reviews gained in the last 30 days.
