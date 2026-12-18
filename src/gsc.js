@@ -67,7 +67,9 @@ const short = u => { try { return decodeURIComponent(new URL(u).pathname); } cat
 
 // Report for one site: totals, top queries, "almost there" queries (position 8-20 with impressions = the quickest wins),
 // top pages, and Google's index verdict per sitemap URL.
-export function gscMarkdown({ label, property, from, to, totals, queries, pages, inspected = [], prev }) {
+export function gscMarkdown({ label, property, from, to, totals, queries: q0, pages: p0, inspected = [], prev }) {
+  const byWeight = (a, b) => b.clicks - a.clicks || b.impressions - a.impressions;
+  const queries = [...q0].sort(byWeight), pages = [...p0].sort(byWeight);
   const out = [`# Search Console: ${label}`, '', `Property ${property}, last 28 days (${from} to ${to}). Source: Google Search Console API (exact Google data).`, ''];
   const t = totals || { clicks: 0, impressions: 0, position: 0 };
   const diff = (a, b) => (b == null ? '' : ` (${a - b >= 0 ? '+' : ''}${a - b} vs last week)`);
