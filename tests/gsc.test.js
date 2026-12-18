@@ -32,3 +32,13 @@ test('report lists position 8-20 queries as quick wins and pages not indexed', (
   assert.match(md, /1 of 2 sitemap pages indexed/);
   assert.match(md, /Discovered - currently not indexed/);
 });
+
+test('web app client sends the token and action, and surfaces errors', async () => {
+  const { webAppClient } = await import('../src/gsc.js');
+  const sent = [];
+  const fake = async (url, opt) => { const b = JSON.parse(opt.body); sent.push(b); return { status: 200, json: async () => (b.action === 'gsc-sites' ? { ok: true, sites: [{ siteUrl: 'sc-domain:x.in' }] } : { ok: false, error: '403 no access' }) }; };
+  const c = webAppClient('https://w', 'T', fake);
+  assert.deepEqual(await c.sites(), [{ siteUrl: 'sc-domain:x.in' }]);
+  assert.equal(sent[0].token, 'T');
+  await assert.rejects(c.query('sc-domain:x.in', {}), /403 no access/);
+});

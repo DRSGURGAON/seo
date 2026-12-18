@@ -4,7 +4,7 @@
 // Env: GSC_SERVICE_ACCOUNT_JSON (the service account's JSON key), GSC_INSPECT_MAX (sitemap URLs inspected per site, default 120).
 // Run: node scripts/gsc.js [--no-inspect]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { gscClient, propertyFor, gscMarkdown } from '../src/gsc.js';
+import { gscClient, webAppClient, propertyFor, gscMarkdown } from '../src/gsc.js';
 
 const SITES = [
   { id: 'amex', host: 'americanpackersncr.in' },
@@ -12,7 +12,8 @@ const SITES = [
   { id: 'storagewale-gurgaon', host: 'storagewale.com', label: 'storagewale.com (all cities)' },
 ];
 const keyJson = (process.env.GSC_SERVICE_ACCOUNT_JSON || '').trim();
-if (!keyJson) { console.log('GSC_SERVICE_ACCOUNT_JSON not set: Search Console not connected yet (docs/search-console-setup.md).'); process.exit(0); }
+const appUrl = (process.env.SHEET_IMPORT_URL || '').trim(), appToken = (process.env.SHEET_IMPORT_TOKEN || '').trim();
+if (!keyJson && !(appUrl && appToken)) { console.log('No GSC_SERVICE_ACCOUNT_JSON and no SHEET_IMPORT_URL/TOKEN: Search Console not connected yet (docs/search-console-setup.md).'); process.exit(0); }
 const inspectMax = Number(process.env.GSC_INSPECT_MAX || 120), noInspect = process.argv.includes('--no-inspect');
 const day = d => new Date(Date.now() + 5.5 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
 const to = day(3), from = day(30); // Search Console data lags 2-3 days
@@ -31,7 +32,7 @@ async function sitemapUrls(host) {
   return [...urls];
 }
 
-const gsc = await gscClient(keyJson);
+const gsc = keyJson ? await gscClient(keyJson) : webAppClient(appUrl, appToken);
 const entries = await gsc.sites();
 console.log(`Service account ${gsc.email} sees: ${entries.map(e => `${e.siteUrl} (${e.permissionLevel})`).join(', ') || 'no properties'}`);
 let missing = 0;
@@ -44,9 +45,17 @@ for (const s of SITES) {
   const pages = await gsc.query(property, { ...base, dimensions: ['page'] });
   const inspected = [];
   if (!noInspect) {
-    for (const url of (await sitemapUrls(s.host)).slice(0, inspectMax)) {
-      try { const r = await gsc.inspect(property, url); inspected.push({ url, verdict: r.verdict, coverageState: r.coverageState, lastCrawlTime: r.lastCrawlTime }); }
-      catch (e) { inspected.push({ url, error: e.message }); if (/429|quota/i.test(e.message)) break; }
+    const urls = (await sitemapUrls(s.host)).slice(0, inspectMax);
+    if (gsc.inspectMany) {
+      for (let i = 0; i < urls.length; i += 20) { // 20 per web-app call (Apps Script time limit)
+        try { for (const x of await gsc.inspectMany(property, urls.slice(i, i + 20))) inspected.push({ url: x.url, verdict: x.r?.verdict, coverageState: x.r?.coverageState, lastCrawlTime: x.r?.lastCrawlTime, error: x.error }); }
+        catch (e) { console.log(`::warning::inspect: ${e.message}`); break; }
+      }
+    } else {
+      for (const url of urls) {
+        try { const r = await gsc.inspect(property, url); inspected.push({ url, verdict: r.verdict, coverageState: r.coverageState, lastCrawlTime: r.lastCrawlTime }); }
+        catch (e) { inspected.push({ url, error: e.message }); if (/429|quota/i.test(e.message)) break; }
+      }
     }
   }
   const dir = `out/${s.id}`; mkdirSync(dir, { recursive: true });

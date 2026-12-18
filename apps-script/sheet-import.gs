@@ -4,6 +4,8 @@
 // The URL goes into the repo secret SHEET_IMPORT_URL, the token into SHEET_IMPORT_TOKEN.
 // Safety: it only ADDS rows. It never changes or deletes a row, and it skips any row whose id is already in the tab.
 // Never commit the real token: this repo is public.
+// Search Console (read only, as Pradeep's own Google account): actions gsc-sites, gsc-query, gsc-inspect, used by the
+// weekly "Search Console report" Action. Needs Services (+) > Google Search Console API added once in this editor.
 // Also adds new photos from Drive > GBP Photos > <business id> to the Photos tab (action drive-photos, below).
 const TOKEN = 'PASTE_TOKEN_HERE';
 const TAB_RE = /^[a-z0-9][a-z0-9-]*_(blogs|posts)$/;
@@ -15,6 +17,7 @@ function doPost(e) {
   if (!TOKEN || TOKEN === 'PASTE_TOKEN_HERE' || req.token !== TOKEN) return out({ ok: false, error: 'wrong token' });
   if (req.action === 'drive-photos') return out(drivePhotos());
   if (req.action === 'update-rows') return out(updateRows(req));
+  if (/^gsc-/.test(req.action || '')) return out(gsc_(req));
   if (!TAB_RE.test(req.tab || '')) return out({ ok: false, error: 'tab not allowed: ' + req.tab });
   const columns = req.columns || [], rows = req.rows || [];
   if (!columns.includes('id')) return out({ ok: false, error: 'columns must include id' });
@@ -146,3 +149,30 @@ function alt_(name) {
 
 // Run this once by hand in the Apps Script editor (Run > drivePhotosTest) to give Drive permission and make the folders.
 function drivePhotosTest() { Logger.log(JSON.stringify(drivePhotos())); }
+
+// ---- Search Console, read only (runs as the sheet owner, who already has access to the 3 properties) ----
+function gsc_(req) {
+  const base = 'https://searchconsole.googleapis.com';
+  const call = (method, path, body) => {
+    const r = UrlFetchApp.fetch(base + path, { method: method, contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, payload: body ? JSON.stringify(body) : undefined });
+    const j = JSON.parse(r.getContentText() || '{}');
+    if (r.getResponseCode() >= 300) throw new Error(r.getResponseCode() + ' ' + ((j.error && j.error.message) || ''));
+    return j;
+  };
+  try {
+    if (req.action === 'gsc-sites') return { ok: true, sites: call('get', '/webmasters/v3/sites').siteEntry || [] };
+    if (req.action === 'gsc-query') return { ok: true, rows: call('post', '/webmasters/v3/sites/' + encodeURIComponent(req.site) + '/searchAnalytics/query', req.body || {}).rows || [] };
+    if (req.action === 'gsc-inspect') {
+      const res = [];
+      (req.urls || []).forEach(u => {
+        try { const j = call('post', '/v1/urlInspection/index:inspect', { inspectionUrl: u, siteUrl: req.site }); res.push({ url: u, r: (j.inspectionResult && j.inspectionResult.indexStatusResult) || {} }); }
+        catch (e) { res.push({ url: u, error: String(e.message || e) }); }
+      });
+      return { ok: true, results: res };
+    }
+    return { ok: false, error: 'unknown action ' + req.action };
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+}
+// Never called by the web app: it only makes Apps Script ask for the Search Console permission. Run it once from the editor.
+function gscTest() { Logger.log(JSON.stringify(gsc_({ action: 'gsc-sites' }))); if (typeof SearchConsole !== 'undefined') SearchConsole.Sites.list(); }

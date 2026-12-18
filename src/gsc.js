@@ -37,6 +37,22 @@ export async function gscClient(keyJson) {
   };
 }
 
+// Same client through the sheet's Apps Script web app (runs as Pradeep's own Google account): no service account needed.
+export function webAppClient(url, token, fetchFn = fetch) {
+  const post = async body => {
+    const r = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, ...body }), redirect: 'follow' });
+    const j = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}, not JSON (redeploy the web app as a new version?)` }));
+    if (!j.ok) throw new Error(j.error || 'web app error');
+    return j;
+  };
+  return {
+    email: 'sheet owner (Apps Script)',
+    sites: async () => (await post({ action: 'gsc-sites' })).sites,
+    query: async (site, body) => (await post({ action: 'gsc-query', site, body })).rows,
+    inspectMany: async (site, urls) => (await post({ action: 'gsc-inspect', site, urls })).results,
+  };
+}
+
 // Which Search Console property belongs to a host: a domain property (sc-domain:host) first, else a URL-prefix one.
 export function propertyFor(entries, host) {
   const h = host.replace(/^www\./, '');

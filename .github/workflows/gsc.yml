@@ -1,7 +1,8 @@
 # Actions tab > "Search Console report" > Run workflow (or every Monday by itself, after the rankings check).
 # Reads Google Search Console for the 3 websites: real queries, clicks, impressions, positions, and Google's index
 # status of every sitemap page. Writes out/<id>/GSC.md and out/<id>/gsc.json.
-# Needs the repo secret GSC_SERVICE_ACCOUNT_JSON (setup: docs/search-console-setup.md). Without it the run does nothing.
+# Reads through the sheet's Apps Script web app (secrets SHEET_IMPORT_URL/TOKEN, already set), or a service account
+# (secret GSC_SERVICE_ACCOUNT_JSON) if one is set. Setup: docs/search-console-setup.md.
 name: Search Console report
 
 on:
@@ -32,6 +33,8 @@ jobs:
       - name: Read Search Console
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
+          SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
         run: node scripts/gsc.js
       - name: Commit report
         run: |
