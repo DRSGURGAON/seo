@@ -15,6 +15,18 @@ const norm = s => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/
 const path = u => { try { return new URL(u).pathname.replace(/\/+$/, '') || '/'; } catch { return ''; } };
 export const samePage = (a, b) => !!a && !!b && host(a) === host(b) && path(a) === path(b);
 
+// Keywords kept in the repo (docs/keywords-track.tsv, same columns as the sheet's Keywords tab), so tracking does not wait for
+// the sheet; a sheet row with the same business + keyword wins.
+export function mergeKeywordRows(sheetRows = [], tsv = '') {
+  const lines = String(tsv).split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
+  if (!lines.length) return sheetRows;
+  const head = lines[0].split('\t').map(h => h.trim());
+  const file = lines.slice(1).map(l => Object.fromEntries(l.split('\t').map((v, i) => [head[i], (v || '').trim()])));
+  const key = r => `${r.business_id}|${norm(r.keyword || '')}`;
+  const seen = new Set(sheetRows.map(key));
+  return [...sheetRows, ...file.filter(r => r.business_id && r.keyword && !seen.has(key(r)))];
+}
+
 // Keywords to track for one business: the Keywords tab rows, or (no tab yet) its primary/secondary keyword and blog_focus.
 export function keywordsFor(biz, rows = []) {
   const own = rows.filter(r => r.business_id === biz.id && !/^(no|n|0|false)$/i.test(String(r.active || '').trim()));

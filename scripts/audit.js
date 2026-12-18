@@ -4,7 +4,7 @@
 // Env: GBP_SHEET_ID (for the Keywords tab).
 import fs from 'node:fs';
 import { loadWorkbook, readTab, cellText } from '../src/sheet.js';
-import { keywordsFor } from '../src/rank.js';
+import { keywordsFor, mergeKeywordRows } from '../src/rank.js';
 import { auditPage } from '../src/audit.js';
 
 try { process.loadEnvFile('.env'); } catch {}
@@ -16,6 +16,8 @@ if (process.env.GBP_SHEET_ID) {
     if (ws) rows = readTab(ws).map(({ data }) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, cellText(v)])));
   } catch (e) { console.warn(`Sheet not read: ${e.message}`); }
 }
+try { rows = mergeKeywordRows(rows, fs.readFileSync('docs/keywords-track.tsv', 'utf8')); } catch (e) { console.warn(`docs/keywords-track.tsv not read: ${e.message}`); }
+
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const cache = new Map();
 const get = async url => {

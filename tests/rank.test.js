@@ -84,3 +84,12 @@ test('credit saving: full depth on the first check of a month, else 10 past the 
   assert.equal(depthFor({ date: '2026-12-07', web: null }, '2026-12-14'), 20);
   assert.equal(depthFor({ date: '2026-12-07', web: 48 }, '2026-12-14'), 50);
 });
+
+test('repo keyword file adds rows, sheet rows win', async () => {
+  const { mergeKeywordRows } = await import('../src/rank.js');
+  const tsv = 'business_id\tkeyword\ttarget_url\tcheck\nx\tA b\thttps://f/\tweb\nx\tc d\t\tboth\n';
+  const out = mergeKeywordRows([{ business_id: 'x', keyword: 'a  B', target_url: 'https://s/' }], tsv);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].target_url, 'https://s/');
+  assert.equal(out[1].keyword, 'c d');
+});

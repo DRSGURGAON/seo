@@ -7,7 +7,7 @@
 // Env: SERPER_API_KEY (serper.dev), GBP_SHEET_ID, RANK_MAX_CREDITS (default 400 a run).
 import fs from 'node:fs';
 import { loadWorkbook, readTab, cellText } from '../src/sheet.js';
-import { host, depthFor, pickOwnPlace, keywordsFor, checksFor, findOrganic, findPlace, locationFor, resultsMarkdown } from '../src/rank.js';
+import { mergeKeywordRows, host, depthFor, pickOwnPlace, keywordsFor, checksFor, findOrganic, findPlace, locationFor, resultsMarkdown } from '../src/rank.js';
 
 try { process.loadEnvFile('.env'); } catch {}
 const args = process.argv.slice(2);
@@ -33,6 +33,8 @@ if (process.env.GBP_SHEET_ID) {
     else console.log(`No "Keywords" tab in the sheet (tabs: ${wb.worksheets.map(w => w.name).join(', ')}): tracking each business on its own keywords.`);
   } catch (e) { console.warn(`Sheet not read (${e.message}): tracking each business on its own keywords.`); }
 }
+
+try { rows = mergeKeywordRows(rows, fs.readFileSync('docs/keywords-track.tsv', 'utf8')); } catch (e) { console.warn(`docs/keywords-track.tsv not read: ${e.message}`); }
 
 async function serper(endpoint, body) {
   if (credits <= 0) throw Object.assign(new Error('credit budget for this run used up'), { budget: true });
