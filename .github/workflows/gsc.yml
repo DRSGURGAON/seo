@@ -1,0 +1,47 @@
+# Actions tab > "Search Console report" > Run workflow (or every Monday by itself, after the rankings check).
+# Reads Google Search Console for the 3 websites: real queries, clicks, impressions, positions, and Google's index
+# status of every sitemap page. Writes out/<id>/GSC.md and out/<id>/gsc.json.
+# Needs the repo secret GSC_SERVICE_ACCOUNT_JSON (setup: docs/search-console-setup.md). Without it the run does nothing.
+name: Search Console report
+
+on:
+  schedule:
+    - cron: '7 5 * * 1' # Monday 10:37 IST
+    - cron: '7 9 * * 2' # Tuesday 14:37 IST (in case Monday's run is skipped)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gsc-report
+  cancel-in-progress: false
+
+jobs:
+  gsc:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read Search Console
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/gsc.js
+      - name: Commit report
+        run: |
+          git add out/*/GSC.md out/*/gsc.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Search Console report"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+          done
+          exit 1

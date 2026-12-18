@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// Weekly Search Console pull for the 3 websites (Actions: "Search Console report", gsc.yml).
+// Writes out/<id>/GSC.md (report) and out/<id>/gsc.json (weekly history). StorageWale goes under storagewale-gurgaon.
+// Env: GSC_SERVICE_ACCOUNT_JSON (the service account's JSON key), GSC_INSPECT_MAX (sitemap URLs inspected per site, default 120).
+// Run: node scripts/gsc.js [--no-inspect]
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { gscClient, propertyFor, gscMarkdown } from '../src/gsc.js';
+
+const SITES = [
+  { id: 'amex', host: 'americanpackersncr.in' },
+  { id: 'drs', host: 'defencerelocationservices.in' },
+  { id: 'storagewale-gurgaon', host: 'storagewale.com', label: 'storagewale.com (all cities)' },
+];
+const keyJson = (process.env.GSC_SERVICE_ACCOUNT_JSON || '').trim();
+if (!keyJson) { console.log('GSC_SERVICE_ACCOUNT_JSON not set: Search Console not connected yet (docs/search-console-setup.md).'); process.exit(0); }
+const inspectMax = Number(process.env.GSC_INSPECT_MAX || 120), noInspect = process.argv.includes('--no-inspect');
+const day = d => new Date(Date.now() + 5.5 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
+const to = day(3), from = day(30); // Search Console data lags 2-3 days
+
+async function sitemapUrls(host) {
+  const seen = new Set(), urls = new Set(), queue = [`https://${host}/sitemap.xml`, `https://${host}/sitemap-index.xml`];
+  while (queue.length) {
+    const u = queue.shift();
+    if (seen.has(u)) continue;
+    seen.add(u);
+    const res = await fetch(u, { redirect: 'follow' }).catch(() => null);
+    if (!res?.ok) continue;
+    const xml = await res.text(), locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]);
+    if (/<sitemapindex/i.test(xml)) queue.push(...locs); else locs.forEach(l => urls.add(l));
+  }
+  return [...urls];
+}
+
+const gsc = await gscClient(keyJson);
+const entries = await gsc.sites();
+console.log(`Service account ${gsc.email} sees: ${entries.map(e => `${e.siteUrl} (${e.permissionLevel})`).join(', ') || 'no properties'}`);
+let missing = 0;
+for (const s of SITES) {
+  const property = propertyFor(entries, s.host);
+  if (!property) { console.log(`::warning::${s.host}: not shared with ${gsc.email} in Search Console`); missing++; continue; }
+  const base = { startDate: from, endDate: to, rowLimit: 1000 };
+  const [tot] = await gsc.query(property, { startDate: from, endDate: to });
+  const queries = await gsc.query(property, { ...base, dimensions: ['query'] });
+  const pages = await gsc.query(property, { ...base, dimensions: ['page'] });
+  const inspected = [];
+  if (!noInspect) {
+    for (const url of (await sitemapUrls(s.host)).slice(0, inspectMax)) {
+      try { const r = await gsc.inspect(property, url); inspected.push({ url, verdict: r.verdict, coverageState: r.coverageState, lastCrawlTime: r.lastCrawlTime }); }
+      catch (e) { inspected.push({ url, error: e.message }); if (/429|quota/i.test(e.message)) break; }
+    }
+  }
+  const dir = `out/${s.id}`; mkdirSync(dir, { recursive: true });
+  const histFile = `${dir}/gsc.json`, hist = existsSync(histFile) ? JSON.parse(readFileSync(histFile, 'utf8')) : { weeks: [] };
+  const totals = { clicks: tot?.clicks || 0, impressions: tot?.impressions || 0, position: tot?.position || 0 };
+  const prev = hist.weeks.filter(w => w.to !== to).pop();
+  hist.weeks = hist.weeks.filter(w => w.to !== to).concat({ from, to, ...totals, indexed: inspected.filter(i => i.verdict === 'PASS').length, inspected: inspected.length,
+    top: queries.slice(0, 50).map(q => ({ q: q.keys[0], c: q.clicks, i: q.impressions, p: Math.round(q.position * 10) / 10 })) });
+  writeFileSync(histFile, JSON.stringify(hist, null, 1) + '\n');
+  writeFileSync(`${dir}/GSC.md`, gscMarkdown({ label: s.label || s.host, property, from, to, totals, queries, pages, inspected, prev }));
+  console.log(`${s.host}: ${totals.clicks} clicks, ${totals.impressions} impressions, ${queries.length} queries, indexed ${inspected.filter(i => i.verdict === 'PASS').length}/${inspected.length}`);
+}
+if (missing === SITES.length) process.exit(1);
