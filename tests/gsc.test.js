@@ -42,3 +42,34 @@ test('web app client sends the token and action, and surfaces errors', async () 
   assert.equal(sent[0].token, 'T');
   await assert.rejects(c.query('sc-domain:x.in', {}), /403 no access/);
 });
+
+test('keyword plan: groups the same intent, keeps different places apart, picks the action', async () => {
+  const { keywordPlan, sameIntent, blogIdeas } = await import('../src/gscplan.js');
+  assert.ok(sameIntent('bilty meaning', 'bilti meaning'));
+  assert.ok(!sameIntent('packers and movers gurgaon', 'corporate relocation in faridabad'));
+  const rows = [
+    { q: 'packers and movers sector 57 gurgaon', page: 'https://x.in/packers-and-movers-sector-57-gurgaon/', c: 0, i: 7, p: 8.7 },
+    { q: 'bilty meaning', page: 'https://x.in/documents/', c: 0, i: 5, p: 46 },
+    { q: 'bilti meaning', page: 'https://x.in/documents/', c: 0, i: 4, p: 63 },
+    { q: 'factory relocation services in gurgaon', page: 'https://x.in/', c: 0, i: 28, p: 67 },
+    { q: 'corporate relocation in gurgaon', page: 'https://x.in/corporate-relocation-services-gurgaon/', c: 0, i: 6, p: 50 },
+    { q: 'courier from gurgaon to mumbai', page: 'https://x.in/', c: 0, i: 9, p: 50 },
+  ];
+  const t = keywordPlan(rows);
+  const by = Object.fromEntries(t.map(x => [x.topic, x]));
+  assert.equal(by['packers and movers sector 57 gurgaon'].action, 'quick-win');
+  assert.equal(by['bilty meaning'].impressions, 9);
+  assert.equal(by['bilty meaning'].kind, 'blog');
+  assert.equal(by['factory relocation services in gurgaon'].action, 'new-page');
+  assert.equal(by['corporate relocation in gurgaon'].action, 'deepen');
+  assert.ok(!by['courier from gurgaon to mumbai']);
+  assert.deepEqual(blogIdeas(t), ['bilty meaning']);
+});
+
+test('blog prompt offers Search Console ideas, minus area names and topics that have a blog', async () => {
+  const { searchIdeas } = await import('../src/blogs.js');
+  const out = searchIdeas(['bilty meaning', 'packers in palam vihar', 'office move over weekend'], new Map([['palam vihar', 1]]), ['Weekend office move plan (keyword: office move over weekend)']);
+  assert.equal(out.length, 1);
+  assert.match(out[0], /"bilty meaning"/);
+  assert.doesNotMatch(out[0], /palam|weekend/);
+});

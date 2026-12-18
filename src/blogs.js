@@ -215,7 +215,7 @@ export function categoryFacts(biz) {
   return { ...base, facts: biz.blog_facts ? [].concat(biz.blog_facts) : base.facts, closing: biz.blog_closing || base.closing };
 }
 
-export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = null, angle = BLOG_ANGLES[0], topics = new Map() }) {
+export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = null, angle = BLOG_ANGLES[0], topics = new Map(), ideas = [] }) {
   const r = { ...BLOG_RULES, ...(biz.blog_rules || {}) };
   const when = `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
   const city = biz.widget?.city || 'Gurgaon';
@@ -229,6 +229,7 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
     `The website already has a separate page for every area and service, so this blog must NOT target an area. Pick ONE informational long-tail keyword a real customer in ${city} would type: a question, a how-to, a cost factor, a checklist or a comparison, e.g. "how to store a sofa for 6 months" or "what affects household storage cost in ${city}". The keyword may contain "${city}" but no locality, sector or neighbourhood name.`,
     `This article's angle: ${angle}.`,
     (biz.blog_focus || []).length ? `The website's main service pages target: ${biz.blog_focus.join('; ')}. Pick a question or how-to whose reader will next need one of these services (the site links the article to that page), but do not use any of these phrases as the keyword or in the title.` : '',
+    ...searchIdeas(ideas, topics, avoid),
     topics.size ? `Keywords and titles must not contain any of these names (they have their own pages): ${[...topics.keys()].slice(0, 80).join(', ')}. You may mention areas inside the body.` : '',
     ...AEO_BRIEF,
     'Rules:',
@@ -248,9 +249,17 @@ export function buildBlogPrompt(biz, { month, avoid = [], sitePages = [], fix = 
   ].join('\n');
 }
 
+// Search Console blog ideas (out/<id>/keyword-plan.json blogIdeas): searches Google already shows the site for, with no
+// page that answers them. Ideas naming an area page, or already covered by a blog in `avoid`, are left out.
+export function searchIdeas(ideas = [], topics = new Map(), avoid = []) {
+  const names = [...topics.keys()].map(n => String(n).toLowerCase());
+  const ok = ideas.filter(q => !names.some(n => n && q.toLowerCase().includes(n)) && !avoid.some(a => sameTopic(String(a).replace(/^.*\(keyword: |\)$/g, ''), q)));
+  return ok.length ? [`Google Search Console shows people already find this site for these searches, but no page answers them well yet. If one fits all the rules below, use it (or a close natural variant) as the keyword, the first one that fits: ${ok.slice(0, 6).map(q => `"${q}"`).join(', ')}.`] : [];
+}
+
 // generate(prompt) -> {keyword,slug,title,description,body}. Injected so tests run without an API.
 // siblings: blogs of the owner's other profiles (same website or same business type): new blogs must not copy them or reuse their slugs.
-export async function generateBlogs({ biz, existing = [], siblings = [], usedElsewhere = [], dates, photos = [], sitePages = [], generate, triesPerBlog = 3, log = () => {} }) {
+export async function generateBlogs({ biz, existing = [], siblings = [], usedElsewhere = [], dates, photos = [], sitePages = [], generate, triesPerBlog = 3, log = () => {}, ideas = [] }) {
   const taken = new Set(sitePages.map(s => s.split('/').pop()));
   const topics = takenTopics(biz, sitePages);
   const accepted = [];
@@ -262,7 +271,7 @@ export async function generateBlogs({ biz, existing = [], siblings = [], usedEls
       const others = [...siblings, ...existing, ...accepted];
       let b;
       // Gemini still down after all retries/fallbacks: keep the blogs written so far instead of losing them.
-      try { b = await generate(buildBlogPrompt(biz, { month: date.slice(0, 7), avoid: others.map(o => `${o.title} (keyword: ${o.keyword})`).slice(-60), sitePages, fix, topics,
+      try { b = await generate(buildBlogPrompt(biz, { month: date.slice(0, 7), avoid: others.map(o => `${o.title} (keyword: ${o.keyword})`).slice(-60), sitePages, fix, topics, ideas,
         angle: BLOG_ANGLES[(others.length + t) % BLOG_ANGLES.length] })); } catch (e) {
         stopped = e.message; log(`  ${date}: stopped, ${e.message}`); break;
       }

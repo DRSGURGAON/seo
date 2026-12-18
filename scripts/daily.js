@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { geminiJson, listTextModels } from '../src/gemini.js';
 import { generateMonth, POST_SCHEMA, toCsv } from '../src/month.js';
+import { blogIdeasFor } from '../src/claudeblogs.js';
 import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog, retopicBlog, topicTwin, holdReason } from '../src/blogs.js';
 import { POST_COLUMNS, BLOG_COLUMNS } from '../src/sheet.js';
 import { planQueue, remaining, budgeted, todayIST, addDays } from '../src/daily.js';
@@ -91,7 +92,7 @@ async function main() {
       const siblings = state.filter(o => o !== s && o.blogs && (host(o.biz.website) === host(biz.website) || (o.biz.category || '') === (biz.category || '')))
         .flatMap(o => [...o.blogs, ...o.newBlogs]);
       const rows = await generateBlogs({
-        biz, existing: [...s.blogs, ...s.newBlogs], usedElsewhere: [...s.posts, ...s.newPosts], siblings, photos: s.photos, sitePages: sitePages.get(biz.website), dates: task.dates, triesPerBlog: 3,
+        biz, existing: [...s.blogs, ...s.newBlogs], usedElsewhere: [...s.posts, ...s.newPosts], siblings, photos: s.photos, sitePages: sitePages.get(biz.website), dates: task.dates, triesPerBlog: 3, ideas: blogIdeasFor(biz.id),
         log: m => console.log(`[${biz.id} blog] ${m.trim()}`), generate: prompt => call({ prompt, schema: BLOG_SCHEMA, temperature: 0.7 }),
       });
       s.newBlogs.push(...rows);

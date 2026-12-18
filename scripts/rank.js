@@ -35,6 +35,13 @@ if (process.env.GBP_SHEET_ID) {
 }
 
 try { rows = mergeKeywordRows(rows, fs.readFileSync('docs/keywords-track.tsv', 'utf8')); } catch (e) { console.warn(`docs/keywords-track.tsv not read: ${e.message}`); }
+// Plus the top commercial topics from the Search Console keyword plan (out/<id>/keyword-plan.json, scripts/gsc.js), if not tracked yet.
+for (const d of fs.existsSync('out') ? fs.readdirSync('out') : []) {
+  try {
+    const seen = new Set(rows.filter(r => r.business_id === d).map(r => String(r.keyword).toLowerCase().trim()));
+    for (const t of JSON.parse(fs.readFileSync(`out/${d}/keyword-plan.json`, 'utf8')).track || []) if (!seen.has(t.keyword.toLowerCase())) rows.push(t);
+  } catch {}
+}
 
 async function serper(endpoint, body) {
   if (credits <= 0) throw Object.assign(new Error('credit budget for this run used up'), { budget: true });

@@ -1,6 +1,6 @@
 # Actions tab > "Search Console report" > Run workflow (or every Monday by itself, after the rankings check).
 # Reads Google Search Console for the 3 websites: real queries, clicks, impressions, positions, and Google's index
-# status of every sitemap page. Writes out/<id>/GSC.md and out/<id>/gsc.json.
+# status of every sitemap page. Writes out/<id>/GSC.md and out/<id>/gsc.json, and the keyword plan out/<id>/KEYWORD-PLAN.md.
 # Reads through the sheet's Apps Script web app (secrets SHEET_IMPORT_URL/TOKEN, already set), or a service account
 # (secret GSC_SERVICE_ACCOUNT_JSON) if one is set. Setup: docs/search-console-setup.md.
 name: Search Console report
@@ -10,6 +10,11 @@ on:
     - cron: '7 5 * * 1' # Monday 10:37 IST
     - cron: '7 9 * * 2' # Tuesday 14:37 IST (in case Monday's run is skipped)
   workflow_dispatch:
+    inputs:
+      quick:
+        description: 'Queries + keyword plan only (skip the slow index check)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,10 +40,10 @@ jobs:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
           SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
-        run: node scripts/gsc.js
+        run: node scripts/gsc.js ${{ inputs.quick && '--no-inspect' || '' }}
       - name: Commit report
         run: |
-          git add out/*/GSC.md out/*/gsc.json 2>/dev/null || true
+          git add -A out/
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -6,6 +6,8 @@ import { buildBlogPrompt, blogProblems, takenTopics, BLOG_ANGLES, slugify, wordC
 import { pickPhotos } from './month.js';
 import { planQueue, todayIST } from './daily.js';
 
+// Blog keyword ideas from Search Console (written weekly by scripts/gsc.js). Empty when there is no plan yet.
+export const blogIdeasFor = (id, dir = '.') => read(`${dir}/out/${id}/keyword-plan.json`)?.blogIdeas || [];
 const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
@@ -26,10 +28,10 @@ export function planBlogs(state, { today = todayIST(), perBiz = 2, max = 8 } = {
 }
 
 // The prompt for one blog, exactly as the Gemini writer gets it. `extra` = blogs already written in this run.
-export function promptFor(s, date, { state, sitePages = [], extra = [], fix = null }) {
+export function promptFor(s, date, { state, sitePages = [], extra = [], fix = null, ideas = blogIdeasFor(s.biz.id) }) {
   const others = [...siblingsOf(state, s), ...s.blogs, ...extra];
   const angle = BLOG_ANGLES[others.length % BLOG_ANGLES.length];
-  return buildBlogPrompt(s.biz, { month: date.slice(0, 7), avoid: others.map(o => `${o.title} (keyword: ${o.keyword})`).slice(-60), sitePages, fix, angle, topics: takenTopics(s.biz, sitePages) });
+  return buildBlogPrompt(s.biz, { month: date.slice(0, 7), avoid: others.map(o => `${o.title} (keyword: ${o.keyword})`).slice(-60), sitePages, fix, angle, topics: takenTopics(s.biz, sitePages), ideas });
 }
 
 export const normalize = (biz, b) => ({ keyword: String(b.keyword || '').trim(), slug: slugify(b.slug || b.title || ''), title: fixFacts(biz, String(b.title || '').trim()),

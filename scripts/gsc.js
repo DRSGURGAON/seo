@@ -2,9 +2,11 @@
 // Weekly Search Console pull for the 3 websites (Actions: "Search Console report", gsc.yml).
 // Writes out/<id>/GSC.md (report) and out/<id>/gsc.json (weekly history). StorageWale goes under storagewale-gurgaon.
 // Env: GSC_SERVICE_ACCOUNT_JSON (the service account's JSON key), GSC_INSPECT_MAX (sitemap URLs inspected per site, default 120).
-// Run: node scripts/gsc.js [--no-inspect]
+// Also out/<id>/gsc-queries.json (query + page rows) and the keyword plan out/<id>/KEYWORD-PLAN.md + keyword-plan.json (src/gscplan.js).
+// Run: node scripts/gsc.js [--no-inspect]   (--no-inspect = queries + keyword plan only, keeps the week's report and index data)
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { gscClient, webAppClient, propertyFor, gscMarkdown } from '../src/gsc.js';
+import { keywordPlan, planMarkdown, blogIdeas, trackRows } from '../src/gscplan.js';
 
 const SITES = [
   { id: 'amex', host: 'americanpackersncr.in' },
@@ -43,6 +45,16 @@ for (const s of SITES) {
   const [tot] = await gsc.query(property, { startDate: from, endDate: to });
   const queries = await gsc.query(property, { ...base, dimensions: ['query'] });
   const pages = await gsc.query(property, { ...base, dimensions: ['page'] });
+  const qp = await gsc.query(property, { ...base, rowLimit: 5000, dimensions: ['query', 'page'] });
+  const dir = `out/${s.id}`; mkdirSync(dir, { recursive: true });
+  const rows = qp.map(r => ({ q: r.keys[0], page: r.keys[1], c: r.clicks, i: r.impressions, p: Math.round(r.position * 10) / 10 }));
+  writeFileSync(`${dir}/gsc-queries.json`, JSON.stringify({ from, to, rows }, null, 0).replace(/},{/g, '},\n{') + '\n');
+  const blogs = existsSync(`${dir}/blogs.json`) ? JSON.parse(readFileSync(`${dir}/blogs.json`, 'utf8')).blogs || [] : [];
+  const topics = keywordPlan(rows, { blogs });
+  writeFileSync(`${dir}/keyword-plan.json`, JSON.stringify({ from, to, host: s.host, blogIdeas: blogIdeas(topics), track: trackRows(s.id, s.host, topics), topics: topics.slice(0, 60) }, null, 1) + '\n');
+  writeFileSync(`${dir}/KEYWORD-PLAN.md`, planMarkdown({ label: s.label || s.host, from, to, topics }));
+  console.log(`${s.host}: keyword plan, ${topics.length} topics (${qp.length} query/page rows)`);
+  if (noInspect) continue;
   const inspected = [];
   if (!noInspect) {
     const urls = (await sitemapUrls(s.host)).slice(0, inspectMax);
@@ -58,7 +70,6 @@ for (const s of SITES) {
       }
     }
   }
-  const dir = `out/${s.id}`; mkdirSync(dir, { recursive: true });
   const histFile = `${dir}/gsc.json`, hist = existsSync(histFile) ? JSON.parse(readFileSync(histFile, 'utf8')) : { weeks: [] };
   const totals = { clicks: tot?.clicks || 0, impressions: tot?.impressions || 0, position: tot?.position || 0 };
   const prev = hist.weeks.filter(w => w.to !== to).pop();
