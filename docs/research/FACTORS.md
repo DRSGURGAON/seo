@@ -3,7 +3,7 @@
 Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.md) and the competitor research report.
 
 1. Price pages: BHK x distance tables, extras (floors, GST, insurance), "Price List 2026" titles. (AmEx /pricing/ proposed 2026-12-14; DRS price page already deep: 3,658 words, 7 tables.)
-2. Head-term page depth: homepage 2,500-3,000 words with prices, process, area links, FAQ (AmEx, DRS).
+2. Head-term page depth: homepage 2,500-3,000 words with prices, process, area links, FAQ (AmEx, DRS). (AmEx proposed 2026-12-18; DRS homepage already 3,466 words.)
 3. Route price tables on car/bike transport pages (DRS, AmEx car-transportation).
 4. Review flow and review content (AmEx GBP, amex81): velocity, recency, replies. (Proposed 2026-12-16; keywords in reviews do not help, never ask for them.)
 5. Spam fighting: reporting keyword-stuffed / fake Maps listings near our pin (Suggest an edit, redressal form). (Proposed 2026-12-17.)
@@ -25,3 +25,4 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 21. GBP landing page per profile (proposed 2026-12-15 for amex81). Main AmEx profile stays on the homepage.
 22. GBP primary category test for amex81 (Transportation service -> Mover), only after 21 settles.
 23. Re-check StorageWale titles on 2026-12-28 if "household storage" Pune/Gurgaon are still outside the top 50.
+24. Core Web Vitals check needs a PageSpeed API key (keyless quota is 0 from this session); measure once a key exists.
