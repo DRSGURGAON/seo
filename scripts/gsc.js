@@ -34,6 +34,18 @@ async function sitemapUrls(host) {
   return [...urls];
 }
 
+async function redirectsOf(urls) {
+  const out = new Map();
+  for (const u of urls) {
+    try {
+      const res = await fetch(u, { method: 'HEAD', redirect: 'manual' });
+      const loc = res.headers.get('location');
+      if (res.status >= 300 && res.status < 400 && loc) out.set(u, new URL(loc, u).href);
+    } catch {}
+  }
+  return out;
+}
+
 const gsc = keyJson ? await gscClient(keyJson) : webAppClient(appUrl, appToken);
 const entries = await gsc.sites();
 console.log(`Service account ${gsc.email} sees: ${entries.map(e => `${e.siteUrl} (${e.permissionLevel})`).join(', ') || 'no properties'}`);
@@ -48,6 +60,10 @@ for (const s of SITES) {
   const qp = await gsc.query(property, { ...base, rowLimit: 5000, dimensions: ['query', 'page'] });
   const dir = `out/${s.id}`; mkdirSync(dir, { recursive: true });
   const rows = qp.map(r => ({ q: r.keys[0], page: r.keys[1], c: r.clicks, i: r.impressions, p: Math.round(r.position * 10) / 10 }));
+  // A page that now redirects (e.g. DRS /packers-and-movers-in-gurgaon/ -> /) still collects impressions in Google for a few
+  // weeks: count them for the page it redirects to, so the plan never says "deepen" a URL that no longer exists.
+  const moved = await redirectsOf([...new Set(rows.map(r => r.page))].slice(0, 300));
+  for (const r of rows) if (moved.has(r.page)) { r.from = r.page; r.page = moved.get(r.page); }
   writeFileSync(`${dir}/gsc-queries.json`, JSON.stringify({ from, to, rows }, null, 0).replace(/},{/g, '},\n{') + '\n');
   const blogs = existsSync(`${dir}/blogs.json`) ? JSON.parse(readFileSync(`${dir}/blogs.json`, 'utf8')).blogs || [] : [];
   const topics = keywordPlan(rows, { blogs });
