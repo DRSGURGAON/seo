@@ -27,5 +27,5 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 23. Re-check StorageWale titles on 2026-12-28 if "household storage" Pune/Gurgaon are still outside the top 50.
 24. Core Web Vitals check needs a PageSpeed API key (keyless quota is 0 from this session); measure once a key exists.
 25. Topic owners + split-search report from Search Console (proposed 2026-12-19, DRS first; AmEx once its GSC data shows).
-26. AmEx Search Console shows 0 impressions (2026-12-19): check the property; 13 AmEx pages last crawled Jul-Oct need "Request indexing".
+26. AmEx Search Console data starts 2026-12-18 (property new); 13 AmEx pages last crawled Jul-Oct need "Request indexing".
 27. CTR: DRS /local-vs-intercity-moving-cost-gurgaon/ at position 5.9 with 113 impressions got 1 click; review title/description once there is more data.
