@@ -22,9 +22,9 @@ export const PLATFORMS = [
 
 // Offices. `match` = words that tie a result to this office when the phone is not shown.
 export const OFFICES = [
-  { id: 'amex', brand: 'American Express Packers', phone: '9008590048', match: ['sector 110', 'palam vihar', 'choma'] },
+  { id: 'amex', brand: 'American Express Packers', alias: ['packersmoversingurgaon'], phone: '9008590048', match: ['sector 110', 'palam vihar', 'choma'] },
   { id: 'amex81', brand: 'American Express Packers', phone: '9008590012', match: ['sector 81', 'sector-81', 'shop no 22'] },
-  { id: 'drs', brand: 'Defence Relocation Services', phone: '8550800801', match: ['gurgaon', 'gurugram'] },
+  { id: 'drs', brand: 'Defence Relocation Services', alias: ['drsgurgaon'], phone: '8550800801', match: ['gurgaon', 'gurugram'] },
   { id: 'storagewale-gurgaon', brand: 'StorageWale', phone: '9467402292', match: ['gurgaon', 'gurugram'] },
   { id: 'storagewale-pune', brand: 'StorageWale', phone: '7009920160', match: ['pune', 'lohegaon'] },
   { id: 'storagewale-bangalore', brand: 'StorageWale', phone: '7676767570', match: ['bangalore', 'bengaluru', 'yeshwanthpur'] },
@@ -39,13 +39,17 @@ export function phonesIn(text) {
 }
 
 // Which offices of the brand a result belongs to: phone first, then the office's place words.
+// The result must name the brand (title, URL or snippet, spaces/dashes ignored), else it is some other business.
+const flat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const namesBrand = (result, names) => names.some(n => flat(`${result.title} ${result.link} ${result.snippet}`).includes(flat(n)));
 export function officesFor(result, offices) {
+  if (!namesBrand(result, [offices[0].brand, ...offices.flatMap(o => o.alias || [])])) return [];
   const text = `${result.title} ${result.snippet} ${result.link}`.toLowerCase();
   const nums = phonesIn(text);
   const byPhone = offices.filter(o => nums.includes(o.phone));
   if (byPhone.length) return byPhone;
   const byPlace = offices.filter(o => o.match.some(w => text.includes(w)));
-  return byPlace.length ? byPlace : offices.length === 1 ? offices : [];
+  return byPlace.length ? byPlace : offices.length === 1 ? offices : [{ id: `${offices[0].id}?` }];
 }
 
 async function search(q) {
@@ -59,7 +63,7 @@ async function search(q) {
 async function main() {
   if (!key && !dry) { console.error('SERPER_API_KEY missing'); process.exit(2); }
   const ours = new Set(OFFICES.map(o => o.phone));
-  const report = Object.fromEntries(OFFICES.map(o => [o.id, { phone: o.phone, platforms: {}, otherPhones: {}, phoneHits: [] }]));
+  const report = Object.fromEntries(OFFICES.map(o => [o.id, { phone: o.phone, platforms: {}, otherPhones: {}, phoneHits: [], unclear: [] }]));
   const brands = [...new Set(OFFICES.map(o => o.brand))];
   for (const brand of brands) {
     const offices = OFFICES.filter(o => o.brand === brand);
@@ -67,6 +71,7 @@ async function main() {
       const results = (await search(`site:${host} "${brand}"`)).filter(r => r.link.includes(host));
       for (const r of results) {
         for (const o of officesFor(r, offices)) {
+          if (o.id.endsWith('?')) { report[o.id.slice(0, -1)].unclear.push(`${name}: ${r.link}`); continue; }
           const p = (report[o.id].platforms[name] ||= []);
           if (p.length < 3) p.push({ url: r.link, showsPhone: phonesIn(`${r.title} ${r.snippet}`).includes(o.phone) });
           for (const n of phonesIn(`${r.title} ${r.snippet}`)) if (!ours.has(n)) (report[o.id].otherPhones[n] ||= []).push(r.link);
@@ -78,7 +83,7 @@ async function main() {
   for (const o of OFFICES) {
     const p = o.phone;
     const results = await search(`"${p}" OR "${p.slice(0, 5)} ${p.slice(5)}"`);
-    report[o.id].phoneHits = results.map(r => r.link).filter(l => !/americanpackersncr|defencerelocation|storagewale/.test(l)).slice(0, 10);
+    report[o.id].phoneHits = results.map(r => r.link).filter(l => !/americanpackersncr|defencerelocation|storagewale|google\.com\/goto/.test(l)).slice(0, 10);
   }
   mkdirSync('out/citations', { recursive: true });
   writeFileSync('out/citations/citations.json', JSON.stringify({ date: today, report }, null, 2) + '\n');
@@ -92,6 +97,7 @@ async function main() {
     }
     const others = Object.entries(r.otherPhones);
     if (others.length) md.push('', 'Other numbers shown on these listings (fix to the office number if they are old or tracking numbers):', ...others.map(([n, ls]) => `- ${n}: ${[...new Set(ls)].slice(0, 2).join(' ')}`));
+    if (r.unclear.length) md.push('', `Listings of the brand where the office is not clear (open and check which office; ${o.brand} has more than one):`, ...r.unclear.slice(0, 15).map(l => `- ${l}`));
     if (r.phoneHits.length) md.push('', 'Other pages that show this number:', ...r.phoneHits.map(l => `- ${l}`));
     md.push('');
   }
