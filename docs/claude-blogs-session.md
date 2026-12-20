@@ -32,3 +32,6 @@ phone number in a blog.
   local price by BHK not km within Gurgaon, Delhi +₹1,000, transit about 300 km a day, shared truck +1-2 days, Hyderabad 1,500-1,600 km).
   Read it before writing a DRS blog and never contradict it.
 - AmEx: same facts, https://raw.githubusercontent.com/DRSGURGAON/website/claude/sister-website-audit-plan-2h7488/FACTS.md
+
+## Report (Pradeep 2026-12-20: save tokens)
+Message the main session in at most 2 lines: what was done + commit. Write more only for a problem or a question for Pradeep. Read only the files this task needs (map: seo docs/SYSTEM.md).

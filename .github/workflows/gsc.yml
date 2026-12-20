@@ -41,6 +41,8 @@ jobs:
           SHEET_IMPORT_URL: ${{ secrets.SHEET_IMPORT_URL }}
           SHEET_IMPORT_TOKEN: ${{ secrets.SHEET_IMPORT_TOKEN }}
         run: node scripts/gsc.js ${{ inputs.quick && '--no-inspect' || '' }}
+      - name: Weekly short report
+        run: node scripts/weekly.js || true
       - name: Commit report
         run: |
           git add -A out/

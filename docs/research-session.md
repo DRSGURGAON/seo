@@ -15,7 +15,7 @@ scripts/pages-queue.md). When your factor means a page should be deepened or cre
 2. Look at the data first, it is the strongest evidence:
    - out/<id>/rankings.json and RESULTS.md (our positions, who is on top), out/<id>/AUDIT.md (our page scores),
    - docs/competitors/REPORT.md and data.json (Google India top 10 + Maps per keyword, competitor page measurements),
-   - docs/research/competitor-report-2026-12-12.md (the full competitor research), CLAUDE.md for what the engine already does.
+   - docs/research/competitor-report-2026-12-12.md (the full competitor research), docs/SYSTEM.md for what the engine already does (docs/HISTORY.md only by grep).
    Pick the factor with the biggest expected effect that is not in the LOG yet (a new idea of your own is fine if the data
    points to it, e.g. a keyword where we are 11-30 and one change could reach page 1).
 3. Research it: WebSearch for the newest (2025-2026) evidence (Google Search Central, Search Engine Land/Roundtable,
@@ -41,3 +41,6 @@ scripts/pages-queue.md). When your factor means a page should be deepened or cre
 
 Rules: do not change websites, the sheet, businesses/*.json or out/ files; do not start other Actions than "Competitor study".
 Never put API keys, tokens or phone numbers anywhere.
+
+## Report (Pradeep 2026-12-20: save tokens)
+Message the main session in at most 2 lines: what was done + commit. Write more only for a problem or a question for Pradeep. Read only the files this task needs (map: seo docs/SYSTEM.md).
