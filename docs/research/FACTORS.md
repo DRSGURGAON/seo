@@ -9,7 +9,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 5. Spam fighting: reporting keyword-stuffed / fake Maps listings near our pin (Suggest an edit, redressal form). (Proposed 2026-12-17.)
 6. Area / sector pages with real local facts (societies, roads, lift/parking rules) and a uniqueness gate (< 0.5 similarity).
 7. StorageWale city pages: price in title, per-item price table, 1,500-2,000 words, FAQ. (Title/H1/intro/FAQ part proposed 2026-12-12; pages already ~2,900 words with a price table and FAQ.)
-8. Niche pages with weak SERPs: document storage Gurgaon, bike storage Bangalore (only if the service is real).
+8. Niche pages with weak SERPs: document storage Gurgaon, bike storage Bangalore (only if the service is real). (Proposed 2026-12-20; both services real.)
 9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings).
 10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing.)
 11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
