@@ -1,0 +1,198 @@
+{
+ "date": "2026-12-20",
+ "keywords": [],
+ "pages": {
+  "https://storemygoods.com/bike-storage/bangalore": {
+   "keyword": "bike storage bangalore",
+   "status": 200,
+   "score": 65,
+   "title": "Bike Storage in Bangalore | Safe & Affordable Storage",
+   "words": 1,
+   "failed": [
+    "Keyword in meta description",
+    "One H1 with the keyword",
+    "Keyword in the first 120 words",
+    "Enough content (600+ words)"
+   ],
+   "checks": {
+    "Keyword in title": "\"Bike Storage in Bangalore | Safe & Affordable Storage\"",
+    "Title length 30-65 characters": "53 characters",
+    "Keyword in meta description": "197 characters",
+    "One H1 with the keyword": "\"Going away for months? Your bike has a safe place to wait in Bangalore.\"",
+    "Keyword in the first 120 words": "",
+    "Keyword in a sub-heading (H2/H3)": "33 sub-headings",
+    "Enough content (600+ words)": "1 words",
+    "Question headings (for AI answers, People also ask)": "4 question headings",
+    "FAQ schema": "",
+    "Business schema (LocalBusiness / MovingCompany / Organization)": "Organization, PostalAddress, ContactPoint, WebSite, SelfStorage, GeoCoordinates, OfferCatalog, OpeningHoursSpecification, Service, City, Country, BreadcrumbList, ListItem, FAQPage, Question, Answer",
+    "Breadcrumb schema": "",
+    "Canonical points to itself": "https://storemygoods.com/bike-storage/bangalore",
+    "Indexable (no noindex)": "index, follow"
+   },
+   "internal_links": 79,
+   "external_links": 18,
+   "tables": 0,
+   "price_mentions": 0,
+   "has_faq_text": true,
+   "testimonials": false,
+   "phones_in_text": 3,
+   "whatsapp": true,
+   "trust": [
+    "CCTV"
+   ],
+   "year_claim": "",
+   "schema_rating": "",
+   "images": 33,
+   "iframe_map": false,
+   "generator": ""
+  },
+  "https://mrstorage.in/bike-storage-service-in-bangalore/": {
+   "keyword": "bike storage bangalore",
+   "status": 200,
+   "score": 74,
+   "title": "Bike Storage Service In Bangalore | Mr. Storage",
+   "words": 2136,
+   "failed": [
+    "One H1 with the keyword",
+    "Keyword in the first 120 words",
+    "FAQ schema"
+   ],
+   "checks": {
+    "Keyword in title": "\"Bike Storage Service In Bangalore | Mr. Storage\"",
+    "Title length 30-65 characters": "47 characters",
+    "Keyword in meta description": "155 characters",
+    "One H1 with the keyword": "\"Bike Storage Service In Bangalore\", \"Frequently Asked Questions\"",
+    "Keyword in the first 120 words": "",
+    "Keyword in a sub-heading (H2/H3)": "20 sub-headings",
+    "Enough content (600+ words)": "2136 words",
+    "Question headings (for AI answers, People also ask)": "9 question headings",
+    "FAQ schema": "",
+    "Business schema (LocalBusiness / MovingCompany / Organization)": "SelfStorage, Organization, ImageObject, WebSite, WebPage, Person, Article, organization, BreadcrumbList, ListItem",
+    "Breadcrumb schema": "",
+    "Canonical points to itself": "https://mrstorage.in/bike-storage-service-in-bangalore/",
+    "Indexable (no noindex)": "index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+   },
+   "internal_links": 70,
+   "external_links": 19,
+   "tables": 0,
+   "price_mentions": 1,
+   "has_faq_text": true,
+   "testimonials": false,
+   "phones_in_text": 6,
+   "whatsapp": true,
+   "trust": [
+    "insurance",
+    "CCTV"
+   ],
+   "year_claim": "",
+   "schema_rating": "",
+   "images": 4,
+   "iframe_map": true,
+   "generator": "WordPress 6.8.13"
+  },
+  "https://superstorage.in/blog/bike-storage-in-bangalore/": {
+   "keyword": "bike storage bangalore",
+   "status": 200,
+   "score": 96,
+   "title": "Bike Storage in Bangalore - Safe & Smart Two-Wheeler Storage",
+   "words": 871,
+   "failed": [
+    "FAQ schema"
+   ],
+   "checks": {
+    "Keyword in title": "\"Bike Storage in Bangalore - Safe & Smart Two-Wheeler Storage\"",
+    "Title length 30-65 characters": "60 characters",
+    "Keyword in meta description": "161 characters",
+    "One H1 with the keyword": "\"Bike Storage in Bangalore: The Smart Way to Protect Your Two-Wheeler When You Don&#8217;t Have Space\"",
+    "Keyword in the first 120 words": "",
+    "Keyword in a sub-heading (H2/H3)": "29 sub-headings",
+    "Enough content (600+ words)": "871 words",
+    "Question headings (for AI answers, People also ask)": "8 question headings",
+    "FAQ schema": "",
+    "Business schema (LocalBusiness / MovingCompany / Organization)": "Article, CommentAction, WebPage, ReadAction, ImageObject, BreadcrumbList, ListItem, WebSite, SearchAction, EntryPoint, PropertyValueSpecification, Organization, Person",
+    "Breadcrumb schema": "",
+    "Canonical points to itself": "https://superstorage.in/blog/bike-storage-in-bangalore/",
+    "Indexable (no noindex)": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+   },
+   "internal_links": 23,
+   "external_links": 2,
+   "tables": 0,
+   "price_mentions": 0,
+   "has_faq_text": false,
+   "testimonials": false,
+   "phones_in_text": 0,
+   "whatsapp": true,
+   "trust": [
+    "CCTV"
+   ],
+   "year_claim": "",
+   "schema_rating": "",
+   "images": 6,
+   "iframe_map": false,
+   "generator": "WordPress 7.2"
+  }
+ },
+ "sites": {
+  "storemygoods.com": {
+   "total": 223,
+   "route": 4,
+   "blog": 100,
+   "location": 75,
+   "sample": [
+    "/",
+    "/privacy-policy",
+    "/location/mumbai",
+    "/box-storage/delhi",
+    "/document-storage/gurgaon",
+    "/household-storage/coimbatore",
+    "/self-storage/chennai",
+    "/blogs/global-trends-self-storage-why-store-my-goods-ahead",
+    "/blogs/storage-solutions-seasonal-clothing-and-decor",
+    "/blogs/ultimate-packing-supplies-checklist-stress-free-move",
+    "/blogs/moving-offices-made-easy-india",
+    "/blogs/personal-storage-facilities-in-india-with-no-lock-periods"
+   ]
+  },
+  "mrstorage.in": {
+   "total": 72,
+   "route": 0,
+   "blog": 0,
+   "location": 50,
+   "sample": [
+    "/ethiopia-is-growing-out-of-its-classic-peugeot-taxis-in-the-next-five-year/",
+    "/packers-and-movers-in-delhi/",
+    "/bike-storage-service-in-delhi/",
+    "/document-storage-services-in-mumbai/",
+    "/luggage-storage-services-in-bangalore/",
+    "/school-storage-services-in-delhi/",
+    "/car-bike-storage/",
+    "/office-storage-services-in-mumbai/",
+    "/furniture-storage-services-in-bangalore/",
+    "/self-storage-services-in-delhi/",
+    "/moving-and-packing-service/",
+    "/household-storage/"
+   ]
+  },
+  "superstorage.in": {
+   "total": 132,
+   "route": 0,
+   "blog": 0,
+   "location": 25,
+   "sample": [
+    "/",
+    "/student-storage",
+    "/furniture-storage/personal-storage",
+    "/furniture-storage/luggage-storage",
+    "/business-storage/office-furniture-storage",
+    "/commercial-storage/exhibition-material-storage",
+    "/student-storage/college-luggage-storage",
+    "/moving-storage/apartment-moving-storage",
+    "/moving-storage/nri-storage",
+    "/add-on-services/pickup-and-delivery",
+    "/selfstorage-bangalore",
+    "/storage-in-yelahanka"
+   ]
+  }
+ },
+ "maps": {}
+}
