@@ -24,6 +24,7 @@ GBP profiles: amex (main), amex81 (Sector 81, open 24h). DRS GBP = outside agenc
 | 16:23 daily | AmEx pages session (queue website scripts/amex-pages-queue.md) | commits AmEx |
 | Mon 09:11 | Rankings (rank.yml, Serper, 61+ keywords) + audit + index check | out/<id>/RESULTS.md, AUDIT.md, INDEX.md |
 | Mon 10:37 | Search Console report (gsc.yml) | out/<id>/GSC.md, KEYWORD-PLAN.md |
+| 2nd of month 06:13 | Citations check (citations.yml, ~55 Serper credits) | out/citations/CITATIONS.md; kits docs/citations/KITS.md |
 
 Persistent sessions: AmEx pages session_01UvLJLwtb9ASZuu9u3rmCce, DRS pages session_01UvLJLwWx8w9ozeVYXm8H9Q, research session_01UvLJLuNGCg5NGKhK7mhEZN, blogs runner session_01UvLJLte2DAVBuM8b3abWBe.
 

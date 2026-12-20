@@ -1,0 +1,44 @@
+# Monthly citation check (scripts/citations.js): which directories list each office and which phone they show.
+# About 55 Serper credits a run. Writes out/citations/. Needs SERPER_API_KEY.
+name: Citations check
+
+on:
+  schedule:
+    - cron: '43 0 2 * *' # 2nd of the month, 06:13 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: citations
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check listings
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: node scripts/citations.js | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git add -A out/citations
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Citations check"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+          done
+          exit 1
