@@ -1,0 +1,48 @@
+# SEO system: one-page map (read this first, not the whole repo)
+
+Updated 2026-12-20. Owner: Pradeep (Gurgaon), Hinglish, short answers. Full history: CLAUDE.md "Status" and docs/research/LOG.md (read only if needed).
+
+## Sites
+| Site | Repo / branch | Deploy | Facts file |
+|---|---|---|---|
+| AmEx americanpackersncr.in (Astro) | DRSGURGAON/website, default branch (session branch claude/sister-website-audit-plan-2h7488) | push = build + deploy | website FACTS.md |
+| DRS defencerelocationservices.in (static HTML) | DRSGURGAON/website, branch drs-website | "DRS website deploy" Action (id 444537744) -> drs-deploy, 5x a day | drs-website scripts/FACTS.md |
+| StorageWale storagewale.com | DRSGURGAON/website, branch storagewale-src -> storagewale | Action | storagewale FACTS |
+| Engine (posts, blogs, reports) | DRSGURGAON/seo, main (PUBLIC: no secrets) | Actions | src/blogs.js CATEGORY_FACTS |
+
+GBP profiles: amex (main), amex81 (Sector 81, open 24h). DRS GBP = outside agency. StorageWale = no GBP.
+
+## What runs by itself (IST)
+| When | What | Output |
+|---|---|---|
+| 04:37 daily | Google review count (gbp-stats.yml) | out/<id>/gbp.json, gbp-history.json |
+| 05:17 daily | Sync from Google Sheet (sync.yml) | out/<id>/posts.json, blogs.json |
+| 10:37 daily | Claude blogs runner session | blogs via "Add Claude blogs" Action |
+| 13:19 daily | Research session | docs/research/<date>.md |
+| 14:05 daily | Daily content (daily.yml): Gemini GBP posts + blog polish | sheet + sync |
+| 03:47 + 15:47 | DRS pages session (queue drs-website scripts/pages-queue.md) | commits drs-website |
+| 16:23 daily | AmEx pages session (queue website scripts/amex-pages-queue.md) | commits AmEx |
+| Mon 09:11 | Rankings (rank.yml, Serper, 61+ keywords) + audit + index check | out/<id>/RESULTS.md, AUDIT.md, INDEX.md |
+| Mon 10:37 | Search Console report (gsc.yml) | out/<id>/GSC.md, KEYWORD-PLAN.md |
+
+Persistent sessions: AmEx pages session_01UvLJLwtb9ASZuu9u3rmCce, DRS pages session_01UvLJLwWx8w9ozeVYXm8H9Q, research session_01UvLJLuNGCg5NGKhK7mhEZN, blogs runner session_01UvLJLte2DAVBuM8b3abWBe.
+
+## Hard rules
+- Never invent facts, prices, clients, awards. New fact = Pradeep confirms -> add to the site's FACTS file with date.
+- Never change URL or H1 of a page that ranks. Old DRS /packers-and-movers-in-gurgaon/ 301s to / (homepage owns "packers and movers gurgaon").
+- Blur number plates in photos/videos; keep KUNJEYANS sticker; never show other movers' branded cartons (Interem, Crown...).
+- No GBP API, no Localo (not renewed). GBP posts scheduled on Google from Claude Desktop: docs/gbp-schedule-prompt.md, monthly ~15th.
+- Don't hand-edit sheet-built JSON (out/*/posts.json, blogs.json, businesses/*.json).
+- Reviews: ask every customer, no reward, no filtering, no "mention X" (Google policy Apr 2026).
+
+## Common jobs (how)
+- Re-run an Action: `gh api -X POST repos/DRSGURGAON/seo/actions/workflows/<file>.yml/dispatches -f ref=main` (gsc quick plan: add `-F 'inputs[quick]=true'`).
+- DRS deploy now: `gh api -X POST repos/DRSGURGAON/website/actions/workflows/444537744/dispatches -f ref=drs-website`.
+- Add a page job: append a `[ ]` line to the site's queue file; the page session does it.
+- New fact: append to FACTS file, commit, send_message to that site's page session.
+- Video: ffmpeg + OpenCV CSRT plate blur + mido/fluidsynth music (FluidR3_GM). Scripts pattern in an earlier session; outputs to /home/user/drs-video/.
+- Search Console data: out/<id>/gsc-queries.json (query+page rows), plan in KEYWORD-PLAN.md.
+
+## Open items (update when done)
+- Pradeep: AmEx Search Console sitemap + Request indexing (12 area pages); StorageWale GSC access for the sheet Gmail; AmEx homepage facts (year, trucks, Sunday, claims, photos); Sector 56/57 society names; YouTube/Insta links for the DRS packing video.
+- Decisions pending: DRS price page as owner of "charges" searches (blog links to it); review WhatsApp system; amex81 category -> Mover; slow DRS new location pages (research 2026-12-18, reports/Local Maps ranking factors 2026.md).
