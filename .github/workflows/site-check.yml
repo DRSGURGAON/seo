@@ -1,0 +1,74 @@
+# Are the live sites up? Every 3 hours, fetch the key pages of americanpackersncr.in, storagewale.com and
+# defencerelocationservices.in. If one is down, this run fails and GitHub emails the owner.
+# Lives in the public seo repo (Actions minutes are free there); moved from the private website repo 2026-12-21.
+name: Site check
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the pages
+        run: |
+          B=https://americanpackersncr.in
+          bad=0
+          check() { # path, expected status, text that must be in the page
+            for try in 1 2 3; do
+              code=$(curl -s -o page.html -m 30 -w '%{http_code}' "$B$1?check=$RANDOM") || code=000
+              if [ "$code" = "$2" ] && grep -q "$3" page.html; then echo "OK   $1 $code"; return; fi
+              sleep 20
+            done
+            echo "::error::DOWN $1: got $code (want $2 with \"$3\")"; bad=1
+          }
+          check / 200 'American Express'
+          check /blogs/ 200 'American Express'
+          check /packers-movers-dlf/ 200 'DLF'
+          check /contact-us/ 200 'Contact'
+          check /no-such-page-check/ 404 'Page not found'
+          code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$B/packingandmoving") || code=000
+          if [ "$code" = 301 ]; then echo "OK   old-URL redirect 301"; else echo "::error::Old-URL redirect gives $code, want 301 (.htaccess missing?)"; bad=1; fi
+          if [ "$bad" = 1 ]; then
+            echo "Site problem. If public_html was emptied or has src/ in it: hPanel > Advanced > GIT, branch must be 'deploy' (HOSTINGER-GIT.md)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "AmEx site is up." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check storagewale.com
+        if: always()
+        run: |
+          B=https://storagewale.com
+          bad=0
+          check() { # path, expected status, text that must be in the page
+            for try in 1 2 3; do
+              code=$(curl -s -o page.html -m 30 -w '%{http_code}' "$B$1?check=$RANDOM") || code=000
+              if [ "$code" = "$2" ] && grep -q "$3" page.html; then echo "OK   $1 $code"; return; fi
+              sleep 20
+            done
+            echo "::error::DOWN storagewale.com$1: got $code (want $2 with \"$3\")"; bad=1
+          }
+          check / 200 'StorageWale'
+          check /pune/ 200 'Pune'
+          check /pricing/ 200 'StorageWale'
+          check /get-a-quote/ 200 'StorageWale'
+          check /no-such-page-check/ 404 'StorageWale'
+          code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$B/api/lead") || code=000
+          if [ "$code" = 405 ]; then echo "OK   /api/lead 405 (form handler runs)"; else echo "::error::storagewale.com/api/lead gives $code, want 405 (PHP form handler missing?)"; bad=1; fi
+          code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$B/storage-in-pune") || code=000
+          if [ "$code" = 301 ]; then echo "OK   old-URL redirect 301"; else echo "::error::storagewale.com old-URL redirect gives $code, want 301 (.htaccess missing?)"; bad=1; fi
+          if [ "$bad" = 1 ]; then
+            echo "StorageWale problem. hPanel > storagewale.com > Advanced > GIT: branch must be 'storagewale' (built site), not storagewale-src." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "StorageWale site is up." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check defencerelocationservices.in
+        if: always()
+        run: |
+          code=$(curl -s -o page.html -m 30 -w '%{http_code}' "https://defencerelocationservices.in/?check=$RANDOM") || code=000
+          if [ "$code" = 200 ] && grep -q 'Defence Relocation' page.html; then echo "DRS site is up." | tee -a "$GITHUB_STEP_SUMMARY"; else echo "::error::DRS homepage gives $code"; exit 1; fi
