@@ -13,7 +13,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings).
 10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing.)
 11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
-12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press.
+12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press. (Proposed 2026-12-21.)
 13. Page experience: speed / Core Web Vitals on mobile for the 3 sites.
 14. Title/snippet CTR: titles and meta descriptions vs ranking competitors (year, price, numbers).
 15. Topical coverage gaps: People-also-ask and related searches from the study not yet answered by any page or blog.
