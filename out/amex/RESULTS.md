@@ -2,7 +2,7 @@
 
 Website: https://americanpackersncr.in/  
 Location searched: Gurugram, Haryana, India  
-Tracking since 2026-12-08, latest check 2026-12-21, 21 keywords.
+Tracking since 2026-12-08, latest check 2026-12-21, 22 keywords.
 
 **Now:** 0 keywords in the top 3, 0 on page 1 of Google, 0 in the top 20; 1 in the Google Maps top 3.
 
@@ -29,6 +29,7 @@ Tracking since 2026-12-08, latest check 2026-12-21, 21 keywords.
 | packers and movers sector 21 gurgaon |  | 50+ | 50+ |  |  |  |  |  |  |
 | packers and movers bhiwadi |  | 50+ | 50+ |  |  |  |  |  |  |
 | packers and movers rohtak |  | 50+ | 50+ |  |  |  |  |  |  |
+| packers and movers gurgaon |  | 50+ | 50+ |  |  |  |  |  |  |
 
 "50+" = not in the first 50 Google results (weekly checks look 10 past the last position, "20+" there = not in the top 20), Maps "20+" = not in the first 20 on Google Maps. Change: + = moved up.
 
