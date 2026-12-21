@@ -1,8 +1,66 @@
 {
- "from": "2026-11-19",
- "to": "2026-12-16",
+ "from": "2026-11-21",
+ "to": "2026-12-18",
  "host": "americanpackersncr.in",
  "blogIdeas": [],
- "track": [],
- "topics": []
+ "track": [
+  {
+   "business_id": "amex",
+   "keyword": "packers and movers gurgaon",
+   "target_url": "",
+   "check": "web",
+   "location": "",
+   "volume": "",
+   "active": "yes",
+   "note": "from Search Console plan"
+  },
+  {
+   "business_id": "amex",
+   "keyword": "packers and movers palam vihar",
+   "target_url": "",
+   "check": "web",
+   "location": "",
+   "volume": "",
+   "active": "yes",
+   "note": "from Search Console plan"
+  }
+ ],
+ "topics": [
+  {
+   "topic": "packers and movers gurgaon",
+   "variants": [
+    "packers and movers",
+    "movers and packers gurgaon",
+    "movers and packers gurgaon near me",
+    "packers and movers in gurgaon",
+    "packers and movers near me",
+    "movers and packers",
+    "near me packers and movers"
+   ],
+   "impressions": 23,
+   "clicks": 0,
+   "position": 22.8,
+   "page": "/",
+   "fits": false,
+   "kind": "page",
+   "action": "new-page",
+   "hasBlog": true,
+   "score": 34.5
+  },
+  {
+   "topic": "packers and movers palam vihar",
+   "variants": [
+    "palam vihar packers movers gurgaon"
+   ],
+   "impressions": 3,
+   "clicks": 0,
+   "position": 37.7,
+   "page": "/",
+   "fits": false,
+   "kind": "page",
+   "action": "new-page",
+   "hasBlog": false,
+   "score": 4.5
+  }
+ ]
 }
