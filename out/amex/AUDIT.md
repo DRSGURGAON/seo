@@ -1,4 +1,4 @@
-# American Express Packers and Movers: on-page audit (2026-12-21)
+# American Express Packers and Movers: on-page audit (2026-12-22)
 
 Score = how well the target page is built for its keyword (title, H1, first lines, content, schema). Aim for 85+.
 
