@@ -135,7 +135,7 @@ export function blogProblems(biz, b, others = [], taken = new Set(), topics = ne
   }
   if (!/^##\s/m.test(b.body)) probs.push('use ## subheadings');
   if (PHONE_RE.test(`${b.title} ${b.body}`)) probs.push('must not contain any phone number');
-  for (const [re, why] of categoryFacts(biz).banned) if (re.test(`${b.title}\n${b.description}\n${b.body}`)) probs.push(why);
+  probs.push(...wrongFacts(biz, `${b.title}\n${b.description}\n${b.body}`));
   probs.push(...aeoProblems(biz, b));
   const worst = Math.max(0, ...others.map(o => similarity(b.body, o.body || '')));
   if (worst > r.max_similarity) probs.push(`too similar to an earlier blog (${worst.toFixed(2)}), use a different topic and wording`);
@@ -161,17 +161,33 @@ export const CATEGORY_FACTS = {
       'Pickup is a one-time charge by the size of the load; it does not depend on distance, tolls or kilometres. Getting goods back is a flat charge per trip within city limits.',
       'No site visit or survey is needed for most homes and small businesses: the customer sends a list of items (or uses the storage calculator on the website) and gets a written quote within a working day.',
       'Minimum booking is one month, there is no lock-in, and longer prepaid plans cost less per month.',
+      'One month\'s storage charge is taken as a refundable deposit at pickup and adjusted against the final invoice.',
     ],
     closing: 'inviting the reader to ask for a free written quote (no survey or site visit)',
-    // phrases that contradict the facts above
+    // sentences that contradict the facts above; `price: true` = a sentence that denies the claim, asks about it or
+    // describes other companies is fine (see wrongFacts)
     banned: [
       // "no survey needed" / "without a site visit" agree with the facts; offering one does not
       [/\b(book|schedule|arrange|request|offer|free|on-?site|physical|virtual|home|pre-?move)\b(?:(?!\b(?:no|without|not|never|needs? no)\b)[^.\n]){0,30}\b(survey|site visit|inspection visit)\b|\bsurvey (team|visit)\b/i, 'do not mention a survey or site visit: quotes are given from the list of items'],
-      [/square f(oo|ee)t|sq\.? ?ft|per (square|cubic) (foot|feet)/i, 'do not say storage is priced or measured by square or cubic feet: it is priced per item'],
-      [/\b(distance|kilomet\w*|tolls?)\b[^.]*\b(cost|charge|price|pricing|fee|transport)/i, 'do not say distance affects the price: pickup is charged by load size'],
+      [/square f(oo|ee)t|sq\.? ?ft|per (square|cubic) (foot|feet)/i, 'do not say storage is priced or measured by square or cubic feet: it is priced per item', { price: true }],
+      [/(?=.*\b(distance|kilomet\w*|tolls?)\b).*(cost|charg|pric|fee|transport|expend|logistic)/i, 'do not say distance affects the price: pickup is charged by load size', { price: true }],
+      [/\b(no|zero|without( a| any)?) (security )?deposit\b/i, 'do not say there is no deposit: one month\'s storage charge is taken as a refundable deposit'],
     ],
   },
 };
+// "Pickup is one charge, regardless of distance" agrees with the facts, "fees vary with distance" does not. So price claims
+// are judged sentence by sentence. The StorageWale website has the same rule (storagewale/src/lib/gbp-blogs.ts): keep both alike.
+const DENIES = /\b(no|not(?! (only|just))|never|nor|without|zero|regardless|irrespective|independent|unaffected|unlike|instead of|rather than)\b|n['\u2019]t\b/i;
+const ASKS = /\?["'*)]*\s*$|\b(ask|asking|verify|check|confirm)\b.*\b(if|whether|how)\b/i;
+const OTHERS = /\b(some|other|many|traditional) (movers|companies|providers|operators|warehouses|facilities)\b|\boperators who\b|\bself[- ]storage\b|\bdistance-based billing\b/i;
+const isWrong = ([re, , opt], sentence) => re.test(sentence) && !(opt?.price && (DENIES.test(sentence) || ASKS.test(sentence) || OTHERS.test(sentence)));
+const sentencesOf = text => String(text || '').split(/\n|(?<=[.!?])\s+/);
+/** What a text says that contradicts the business facts: list of reasons, empty when it is fine. */
+export function wrongFacts(biz, text) {
+  const all = sentencesOf(text);
+  return categoryFacts(biz).banned.filter(rule => all.some(sn => isWrong(rule, sn))).map(([, why]) => why);
+}
+
 // Deterministic fix of the commonest wrong claim, so it never reaches a website even before the daily polish rewrites the
 // blog: Gemini likes to close storage articles with "book a free survey". Storage quotes come from the list of items.
 export function fixFacts(biz, text) {
@@ -188,7 +204,7 @@ export function fixFacts(biz, text) {
 export function dropWrongFacts(biz, text) {
   const banned = categoryFacts(biz).banned;
   if (!banned.length || !text) return text;
-  const wrong = t => banned.some(([re]) => re.test(t));
+  const wrong = t => sentencesOf(t).some(sn => banned.some(rule => isWrong(rule, sn)));
   if (!wrong(text)) return text;
   const lines = fixFacts(biz, text).split('\n').map(line => {
     if (!wrong(line)) return line;
@@ -197,6 +213,13 @@ export function dropWrongFacts(biz, text) {
     const kept = rest.split(/(?<=[.!?])\s+(?=["'(*\[]?[A-Z0-9])/).filter(sn => !wrong(sn)).join(' ').trim();
     return kept && /[a-z]/i.test(kept) ? lead + kept : null;
   }).filter(l => l !== null);
+  // a heading whose whole text was dropped goes too (a question without an answer)
+  const level = l => (l?.match(/^\s*(#+)\s/) || [, ''])[1].length;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!level(lines[i])) continue;
+    const next = lines.slice(i + 1).find(l => l.trim());
+    if (!next || (level(next) && level(next) <= level(lines[i]))) lines.splice(i, 1);
+  }
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -206,8 +229,7 @@ export function dropWrongFacts(biz, text) {
 export function holdReason(biz, blog, blogs) {
   const twin = topicTwin(biz, blog, blogs);
   if (twin) return `same topic as the ${twin.date} blog "${twin.keyword}"`;
-  const bad = categoryFacts(biz).banned.filter(([re]) => re.test(`${blog.title}\n${blog.description}\n${blog.body}`));
-  return bad.length ? bad.map(([, why]) => why).join('; ') : '';
+  return wrongFacts(biz, `${blog.title}\n${blog.description}\n${blog.body}`).join('; ');
 }
 
 export function categoryFacts(biz) {

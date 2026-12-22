@@ -93,3 +93,14 @@ test('repo keyword file adds rows, sheet rows win', async () => {
   assert.equal(out[0].target_url, 'https://s/');
   assert.equal(out[1].keyword, 'c d');
 });
+
+test('weekly line: new keywords are not counted as a gain, real moves are named', async () => {
+  const { rankLine } = await import('../src/rank.js');
+  const line = rankLine([
+    { date: '2026-12-14', keyword: 'a', web: 38 }, { date: '2026-12-14', keyword: 'b', web: null },
+    { date: '2026-12-21', keyword: 'a', web: 20 }, { date: '2026-12-21', keyword: 'b', web: null }, { date: '2026-12-21', keyword: 'c', web: 5 },
+  ]);
+  assert.match(line, /3 keywords\): top 3: 0 \(\+0\), top 10: 1 \(\+0\), top 50: 2 \(\+0\)/);
+  assert.match(line, /2 keyword\(s\) also checked on 2026-12-14, 1 checked for the first time/);
+  assert.match(line, /"a" 38 -> 20/);
+});

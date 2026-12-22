@@ -10,7 +10,9 @@ try {
     const text = await res.text();
     try { r = JSON.parse(text); break; } catch {
       // Apps Script error pages are HTML; keep the readable message ("TypeError: ... (line 70)").
-      const msg = text.replace(/<[^>]+>/g, ' ').replace(/&#39;|&quot;/g, "'").replace(/\s+/g, ' ').match(/(?:Error|Exception)[^.]{0,200}/)?.[0] || text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
+      // The page's own CSS and scripts go first: they also contain the word "Error".
+      const page = text.replace(/<(style|script|title)[\s\S]*?<\/\1>/gi, ' ');
+      const msg = page.replace(/<[^>]+>/g, ' ').replace(/&#39;|&quot;/g, "'").replace(/\s+/g, ' ').match(/(?:Error|Exception)[^.]{0,200}/)?.[0] || page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
       r = { ok: false, error: `HTTP ${res.status}: ${msg}` };
       if (i === 1) { console.log(`Drive photos: ${r.error}; trying once more`); await new Promise(z => setTimeout(z, 10000)); }
     }
