@@ -4,18 +4,18 @@ Score = how well the target page is built for its keyword (title, H1, first line
 
 | Keyword | Page | Score | Words |
 |---|---|---|---|
-| best packers in Gurgaon | americanpackersncr.in/ | 96 | 2393 |
-| best movers in Gurgaon | americanpackersncr.in/ | 96 | 2393 |
-| packers and movers in Gurgaon | americanpackersncr.in/ | 96 | 2393 |
-| packers and movers in Gurugram | americanpackersncr.in/ | 96 | 2393 |
-| best packers and movers gurgaon | americanpackersncr.in/ | 96 | 2393 |
-| packers and movers gurgaon price | americanpackersncr.in/pricing/ | 48 | 550 |
-| household shifting gurgaon | americanpackersncr.in/home-relocation-services/ | 57 | 1504 |
-| car transport gurgaon | americanpackersncr.in/car-transportation/ | 61 | 1277 |
+| best packers in Gurgaon | americanpackersncr.in/ | 96 | 2409 |
+| best movers in Gurgaon | americanpackersncr.in/ | 96 | 2409 |
+| packers and movers in Gurgaon | americanpackersncr.in/ | 96 | 2409 |
+| packers and movers in Gurugram | americanpackersncr.in/ | 96 | 2409 |
+| best packers and movers gurgaon | americanpackersncr.in/ | 96 | 2409 |
+| packers and movers gurgaon price | americanpackersncr.in/pricing/ | 48 | 566 |
+| household shifting gurgaon | americanpackersncr.in/home-relocation-services/ | 57 | 1520 |
+| car transport gurgaon | americanpackersncr.in/car-transportation/ | 61 | 1293 |
 | packers and movers palam vihar | americanpackersncr.in/packers-and-movers-palam-vihar/ | 100 | 1083 |
 | packers and movers sector 81 gurgaon | americanpackersncr.in/packers-and-movers-sector-81-gurgaon/ | 96 | 1159 |
-| packers and movers sohna road | americanpackersncr.in/ | 52 | 2393 |
-| office shifting gurgaon | americanpackersncr.in/office-relocation-services/ | 70 | 1263 |
+| packers and movers sohna road | americanpackersncr.in/ | 52 | 2409 |
+| office shifting gurgaon | americanpackersncr.in/office-relocation-services/ | 70 | 1279 |
 | packers and movers sector 56 gurgaon | americanpackersncr.in/sec-56-packers-movers/ | 96 | 1001 |
 | packers and movers sector 49 gurgaon | americanpackersncr.in/packers-and-movers-gurgaon-sector-49/ | 96 | 1039 |
 | packers and movers sector 37 gurgaon | americanpackersncr.in/packers-movers-sector-37/ | 96 | 1021 |
@@ -48,7 +48,7 @@ Score = how well the target page is built for its keyword (title, H1, first line
 - One H1 with the keyword: now "How much does moving cost?"
 - Keyword in the first 120 words
 - Keyword in a sub-heading (H2/H3): now 4 sub-headings
-- Enough content (600+ words): now 550 words
+- Enough content (600+ words): now 566 words
 - Question headings (for AI answers, People also ask): now 1 question headings
 
 **household shifting gurgaon** (https://americanpackersncr.in/home-relocation-services/, score 57)

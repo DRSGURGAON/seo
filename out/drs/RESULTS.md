@@ -38,4 +38,4 @@ Tracking since 2026-12-08, latest check 2026-12-21, 27 keywords.
 
 "50+" = not in the first 50 Google results (weekly checks look 10 past the last position, "20+" there = not in the top 20), Maps "20+" = not in the first 20 on Google Maps. Change: + = moved up.
 
-**Google reviews:** 216 (4.8★) on 2026-12-21; +2 since 2026-12-15.
+**Google reviews:** 216 (4.8★) on 2026-12-22; +2 since 2026-12-15.

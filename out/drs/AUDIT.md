@@ -13,11 +13,11 @@ Score = how well the target page is built for its keyword (title, H1, first line
 | bike transport service in Gurgaon | defencerelocationservices.in/bike-transport-gurgaon/ | 100 | 2336 |
 | car transport service in Gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 100 | 2636 |
 | car carrier in Gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 87 | 2636 |
-| cheapest packers and movers in Gurgaon | defencerelocationservices.in/packers-and-movers-gurgaon-price/ | 70 | 3684 |
-| house shifting services in Gurgaon | defencerelocationservices.in/household-shifting-services/ | 100 | 2975 |
+| cheapest packers and movers in Gurgaon | defencerelocationservices.in/packers-and-movers-gurgaon-price/ | 70 | 3699 |
+| house shifting services in Gurgaon | defencerelocationservices.in/household-shifting-services/ | 100 | 2979 |
 | office shifting services in Gurgaon | defencerelocationservices.in/office-shifting-services/ | 100 | 2611 |
-| packers and movers gurgaon price | defencerelocationservices.in/packers-and-movers-gurgaon-price/ | 96 | 3684 |
-| household shifting gurgaon | defencerelocationservices.in/household-shifting-services/ | 91 | 2975 |
+| packers and movers gurgaon price | defencerelocationservices.in/packers-and-movers-gurgaon-price/ | 96 | 3699 |
+| household shifting gurgaon | defencerelocationservices.in/household-shifting-services/ | 91 | 2979 |
 | car transport gurgaon | defencerelocationservices.in/car-transport-gurgaon/ | 100 | 2636 |
 | bike transport gurgaon | defencerelocationservices.in/bike-transport-gurgaon/ | 100 | 2336 |
 | best packers and movers gurgaon | defencerelocationservices.in/ | 96 | 3233 |
