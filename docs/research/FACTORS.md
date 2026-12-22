@@ -11,7 +11,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 7. StorageWale city pages: price in title, per-item price table, 1,500-2,000 words, FAQ. (Title/H1/intro/FAQ part proposed 2026-12-12; pages already ~2,900 words with a price table and FAQ.)
 8. Niche pages with weak SERPs: document storage Gurgaon, bike storage Bangalore (only if the service is real). (Proposed 2026-12-20; both services real.)
 9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings).
-10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing.)
+10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing; anchor text for pages at 11-30 proposed 2026-12-22.)
 11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
 12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press. (Proposed 2026-12-21.)
 13. Page experience: speed / Core Web Vitals on mobile for the 3 sites.
@@ -24,8 +24,9 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 20. /bangalore/ StorageWale: weakest city; needs Bangalore-only facts once Search Console shows why it is not indexed.
 21. GBP landing page per profile (proposed 2026-12-15 for amex81). Main AmEx profile stays on the homepage.
 22. GBP primary category test for amex81 (Transportation service -> Mover), only after 21 settles.
-23. Re-check StorageWale titles on 2026-12-28 if "household storage" Pune/Gurgaon are still outside the top 50.
+23. (closed 2026-12-22: Pune moved up after the 12-12 titles: storage facility 42 -> 20, household storage pune 19.)
 24. Core Web Vitals check needs a PageSpeed API key (keyless quota is 0 from this session); measure once a key exists.
 25. Topic owners + split-search report from Search Console (proposed 2026-12-19, DRS first; AmEx once its GSC data shows).
 26. AmEx Search Console data starts 2026-12-18 (property new); 13 AmEx pages last crawled Jul-Oct need "Request indexing".
 27. CTR: DRS /local-vs-intercity-moving-cost-gurgaon/ at position 5.9 with 113 impressions got 1 click; review title/description once there is more data.
+28. AmEx brand confusion: Search Console shows "american express gurgaon" searches (the card company). Keep "Packers and Movers" in every AmEx title/brand line.
