@@ -2,12 +2,13 @@
 
 Website: https://americanpackersncr.in/  
 Location searched: Gurugram, Haryana, India  
-Tracking since 2026-12-08, latest check 2026-12-21, 22 keywords.
+Tracking since 2026-12-08, latest check 2026-12-22, 23 keywords.
 
-**Now:** 0 keywords in the top 3, 0 on page 1 of Google, 0 in the top 20; 1 in the Google Maps top 3.
+**Now:** 1 keywords in the top 3, 1 on page 1 of Google, 1 in the top 20; 1 in the Google Maps top 3.
 
 | Keyword | Searches/mo | Google start | Google now | Change | Best | Maps start | Maps now | Change | Page ranking |
 |---|---|---|---|---|---|---|---|---|---|
+| american express packers and movers |  | 1 | 1 | 0 | 1 |  |  |  | americanpackersncr.in/ |
 | packers and movers sector 37 gurgaon |  | 26 | 26 | 0 | 26 |  |  |  | americanpackersncr.in/packers-movers-sector-37/ |
 | packers and movers palam vihar |  | 50+ | 50+ |  |  | 2 | 2 | 0 |  |
 | best packers in Gurgaon |  | 50+ | 20+ |  |  | 20+ | 20+ |  |  |
