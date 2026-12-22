@@ -300,7 +300,7 @@ test('storage: sentences with wrong facts are dropped, the rest of the blog stay
   const sw = { id: 'sw', name: 'StorageWale', category: 'managed storage', widget: { city: 'Pune' } };
   const body = [
     'StorageWale in Pune keeps your goods safe. Rates are per square foot of space. You pay monthly.',
-    '## Does distance change the pickup cost?',
+    '## Distance and logistics cost',
     'Pickup is charged by load size.',
     '- Our survey team visits your home.',
     '- Make a list of items.',
@@ -314,4 +314,29 @@ test('storage: sentences with wrong facts are dropped, the rest of the blog stay
     'No survey is needed: send your list. Get a free written quote from your list of items today.',
   ].join('\n'));
   assert.equal(dropWrongFacts({ category: 'packers and movers' }, 'Book a free survey.'), 'Book a free survey.');
+  // a question whose whole answer was wrong goes with the answer
+  assert.equal(dropWrongFacts(sw, '## FAQ\n\n### Is pickup dear?\nPickup fees vary with distance.\n\n### Can I add items?\nYes.'), '## FAQ\n\n### Can I add items?\nYes.');
+});
+
+test('storage: saying that distance does NOT change the price is right, saying that it does is wrong', async () => {
+  const { wrongFacts, dropWrongFacts } = await import('../src/blogs.js');
+  const sw = { id: 'sw', name: 'StorageWale', category: 'managed storage', widget: { city: 'Pune' } };
+  const right = [
+    'Pickup is charged as a single fee based on load size regardless of distance or tolls within the region.',
+    'No, pickup pricing does not depend on distance, tolls, or kilometres.',
+    'The pickup fee is a single charge determined by vehicle capacity rather than distance or road tolls.',
+    'Does pickup billing depend on distance, tolls, or just the load size?',
+    'Confirm if pickup fees vary by travel distance.',
+    'Some movers add extra fees for tolls.',
+    'You pay per item, never per square foot.',
+  ];
+  for (const s of right) { assert.deepEqual(wrongFacts(sw, s), [], s); assert.equal(dropWrongFacts(sw, s), s); }
+  const wrong = [
+    'Logistics charges vary based on distance and toll points.',
+    'Distance from Baner to the storage facility influences transit expenditure.',
+    'Pickup fees depend not only on load size but also on distance.',
+    'Rates are per square foot of space.',
+    'Managed storage: zero security deposit.',
+  ];
+  for (const s of wrong) assert.equal(wrongFacts(sw, s).length, 1, s);
 });

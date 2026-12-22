@@ -3,23 +3,19 @@
 // Reads out/<id>/rankings.json, gsc.json, keyword-plan.json, gbp-history.json. Writes out/WEEKLY.md.
 // Runs in gsc.yml after the Search Console report (Monday). Run: node scripts/weekly.js
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { rankLine } from '../src/rank.js';
 
 const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
-const SITES = [['amex', 'AmEx'], ['amex81', 'AmEx Sector 81'], ['drs', 'DRS'], ['storagewale-gurgaon', 'StorageWale']];
+const SITES = [['amex', 'AmEx'], ['amex81', 'AmEx Sector 81'], ['drs', 'DRS'], ['storagewale-gurgaon', 'StorageWale Gurgaon'], ['storagewale-pune', 'StorageWale Pune'], ['storagewale-bangalore', 'StorageWale Bangalore']];
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const out = [`# Weekly report (${today})`, '', 'Short version. Details: out/<id>/RESULTS.md, GSC.md, KEYWORD-PLAN.md.', ''];
 
 for (const [id, name] of SITES) {
   const lines = [];
-  // Rankings: latest check date vs the one before, keywords in top 3 / top 10 / found.
+  // Rankings: latest check date vs the one before. The change counts only keywords checked on both dates, so a keyword
+  // added to the list this week never looks like a gain or a loss.
   const checks = read(`out/${id}/rankings.json`)?.checks || [];
-  const dates = [...new Set(checks.map(c => c.date))].sort();
-  const sum = d => { const cs = checks.filter(c => c.date === d); return { n: cs.length, t3: cs.filter(c => c.web && c.web <= 3).length, t10: cs.filter(c => c.web && c.web <= 10).length, found: cs.filter(c => c.web).length, pack: cs.filter(c => (c.pack && c.pack <= 3) || (c.maps && c.maps <= 3)).length }; };
-  if (dates.length) {
-    const now = sum(dates.at(-1)), was = dates.length > 1 ? sum(dates.at(-2)) : null;
-    const d = (a, b) => (b == null ? '' : ` (${a - b >= 0 ? '+' : ''}${a - b})`);
-    lines.push(`- Google rankings (${dates.at(-1)}, ${now.n} keywords): top 3: ${now.t3}${d(now.t3, was?.t3)}, top 10: ${now.t10}${d(now.t10, was?.t10)}, top 50: ${now.found}${d(now.found, was?.found)}${now.pack ? `, Maps top 3: ${now.pack}${d(now.pack, was?.pack)}` : ''}`);
-  }
+  if (checks.length) lines.push(rankLine(checks));
   // Search Console: last week vs the week before.
   const weeks = read(`out/${id}/gsc.json`)?.weeks || [];
   if (weeks.length) {

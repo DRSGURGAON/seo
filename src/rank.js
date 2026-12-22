@@ -141,3 +141,26 @@ export function resultsMarkdown(biz, history, depth = 50) {
   ];
   return lines.join('\n') + '\n';
 }
+
+// One line for the weekly report: the latest check, with the change since the check before it. Changes count only keywords
+// checked on both dates; keywords checked for the first time are named as new instead.
+export function rankLine(checks) {
+  const dates = [...new Set(checks.map(c => c.date))].sort();
+  const on = d => new Map(checks.filter(c => c.date === d).map(c => [c.keyword, c]));
+  const now = on(dates.at(-1)), was = dates.length > 1 ? on(dates.at(-2)) : new Map();
+  const both = [...now.keys()].filter(k => was.has(k));
+  const COUNTS = {
+    'top 3': c => c.web && c.web <= 3, 'top 10': c => c.web && c.web <= 10, 'top 50': c => c.web,
+    'Maps top 3': c => (c.pack && c.pack <= 3) || (c.maps && c.maps <= 3),
+  };
+  const parts = Object.entries(COUNTS).map(([name, hit]) => {
+    const n = [...now.values()].filter(hit).length;
+    if (name === 'Maps top 3' && !n) return '';
+    const diff = both.filter(k => hit(now.get(k))).length - both.filter(k => hit(was.get(k))).length;
+    return `${name}: ${n}${both.length ? ` (${diff >= 0 ? '+' : ''}${diff})` : ''}`;
+  }).filter(Boolean);
+  const moved = both.map(k => [k, was.get(k).web, now.get(k).web]).filter(([, a, b]) => (a || 0) !== (b || 0)).map(([k, a, b]) => `"${k}" ${a || '50+'} -> ${b || '50+'}`);
+  const fresh = now.size - both.length;
+  const note = was.size ? `; change is for the ${both.length} keyword(s) also checked on ${dates.at(-2)}${fresh ? `, ${fresh} checked for the first time` : ''}` : '';
+  return `- Google rankings (${dates.at(-1)}, ${now.size} keywords): ${parts.join(', ')}${note}${moved.length ? `. Moved: ${moved.slice(0, 5).join('; ')}` : ''}`;
+}
