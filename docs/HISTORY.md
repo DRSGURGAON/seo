@@ -40,3 +40,4 @@ DRS packing video live (2026-12-21): YouTube long R4pSuWav9DU, Short 7-yy6DIAvCo
 DRS video 2 '5 things to check before you book' live (2026-12-21): YouTube j3JfB-QTRBo, Short Ovdk5DztEwQ, Reel DhNnpMeI-mL; embedded on DRS blog how-to-choose-packers-and-movers-gurgaon (drs 7972832). That blog lacks FAQ (page-check: 0 FAQ, 0 question headings).
 2026-12-22: StorageWale got 2 single-service city pages, /bangalore/bike-storage/ and /gurgaon/document-storage/; facts in website repo storagewale/FACTS.md. No clones for other cities (doorway risk).
 2026-12-22: Pradeep decided every new video, for every business, goes on the Google Business Profile too, along with YouTube and Instagram (docs/SYSTEM.md, Common jobs).
+2026-12-22: DRS agency GBP report (12-20 Dec) checked, what we take / skip / ask in docs/drs-agency-report-2026-12-20.md. Open: starting prices differ between the Google profile and the website, Pradeep decides.
