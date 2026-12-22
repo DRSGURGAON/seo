@@ -1,6 +1,6 @@
 {
- "from": "2026-11-21",
- "to": "2026-12-18",
+ "from": "2026-11-22",
+ "to": "2026-12-19",
  "host": "americanpackersncr.in",
  "blogIdeas": [],
  "track": [
@@ -16,8 +16,18 @@
   },
   {
    "business_id": "amex",
-   "keyword": "packers and movers palam vihar",
+   "keyword": "american express packers and movers",
    "target_url": "",
+   "check": "web",
+   "location": "",
+   "volume": "",
+   "active": "yes",
+   "note": "from Search Console plan"
+  },
+  {
+   "business_id": "amex",
+   "keyword": "packers and movers sector 81 gurgaon",
+   "target_url": "https://americanpackersncr.in/packers-and-movers-sector-81-gurgaon/",
    "check": "web",
    "location": "",
    "volume": "",
@@ -29,23 +39,53 @@
   {
    "topic": "packers and movers gurgaon",
    "variants": [
-    "packers and movers",
     "movers and packers gurgaon",
     "movers and packers gurgaon near me",
+    "packers and movers",
     "packers and movers in gurgaon",
     "packers and movers near me",
     "movers and packers",
+    "movers packers in gurgaon",
     "near me packers and movers"
    ],
-   "impressions": 23,
+   "impressions": 31,
    "clicks": 0,
-   "position": 22.8,
+   "position": 24.2,
    "page": "/",
    "fits": false,
    "kind": "page",
    "action": "new-page",
    "hasBlog": true,
-   "score": 34.5
+   "score": 46.5
+  },
+  {
+   "topic": "american express packers and movers",
+   "variants": [],
+   "impressions": 25,
+   "clicks": 0,
+   "position": 56.8,
+   "page": "/",
+   "fits": false,
+   "kind": "page",
+   "action": "new-page",
+   "hasBlog": false,
+   "score": 25
+  },
+  {
+   "topic": "packers and movers sector 81 gurgaon",
+   "variants": [
+    "packers and movers sector 23 gurgaon",
+    "packers and movers sector 57 gurgaon"
+   ],
+   "impressions": 4,
+   "clicks": 0,
+   "position": 27.3,
+   "page": "/packers-and-movers-sector-81-gurgaon/",
+   "fits": true,
+   "kind": "page",
+   "action": "deepen",
+   "hasBlog": false,
+   "score": 6
   },
   {
    "topic": "packers and movers palam vihar",
