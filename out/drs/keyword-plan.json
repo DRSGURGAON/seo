@@ -27,7 +27,7 @@
   {
    "business_id": "drs",
    "keyword": "packers and movers gurgaon",
-   "target_url": "https://defencerelocationservices.in/packers-and-movers-in-gurgaon/",
+   "target_url": "",
    "check": "web",
    "location": "",
    "volume": "",
@@ -90,10 +90,10 @@
    "impressions": 78,
    "clicks": 2,
    "position": 60.3,
-   "page": "/packers-and-movers-in-gurgaon/",
-   "fits": true,
+   "page": "/",
+   "fits": false,
    "kind": "page",
-   "action": "deepen",
+   "action": "new-page",
    "hasBlog": true,
    "score": 78
   },

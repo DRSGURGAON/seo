@@ -9,7 +9,7 @@ How to use: daily page sessions take the top `quick-win` and `deepen` rows for t
 |---|---|---|---|---|---|---|
 | 1 | interstate moving pricing | 77 | 24.3 | /local-vs-intercity-moving-cost-gurgaon/ | **deepen** (page) | interstate relocation; packers and movers gurgaon charges; movers and packers gurgaon rates; cheap interstate moving |
 | 2 | 1 bhk shifting charges in gurgaon | 64 | 47.7 | /packers-and-movers-gurgaon-3-bhk-charges/ | **deepen** (page) | 3 bhk shifting charges in gurgaon; 4 bhk villa shifting cost; 3 bhk shifting charges in delhi; 3 bhk relocation charges |
-| 3 | packers and movers gurgaon | 78 | 60.3 | /packers-and-movers-in-gurgaon/ | **deepen** (page) | movers and packers gurgaon; movers and packers near me; packers and movers near me; gurgaon packers and movers |
+| 3 | packers and movers gurgaon | 78 | 60.3 | / | **new-page** (page) | movers and packers gurgaon; movers and packers near me; packers and movers near me; gurgaon packers and movers |
 | 4 | packers and movers in defence colony | 42 | 66.5 | / | **new-page** (page) | defence packers and movers; defence movers and packers; packers and movers defence colony |
 | 5 | corporate relocation in faridabad | 40 | 62.1 | /packers-and-movers-in-faridabad/ | **deepen** (page) | corporate relocation in gurgaon |
 | 6 | factory relocation services in gurgaon | 37 | 61.6 | / | **new-page** (page) | relocation service near me; best relocation services; packers and movers services in gurgaon |
@@ -42,7 +42,7 @@ How to use: daily page sessions take the top `quick-win` and `deepen` rows for t
 
 1. **interstate moving pricing** (77 impressions, position 24.3): /local-vs-intercity-moving-cost-gurgaon/ is the right page but too weak. Add a section (H2 = the query) with real facts, 2 FAQs, a table if prices/times fit; link to it from related pages.
 2. **1 bhk shifting charges in gurgaon** (64 impressions, position 47.7): /packers-and-movers-gurgaon-3-bhk-charges/ is the right page but too weak. Add a section (H2 = the query) with real facts, 2 FAQs, a table if prices/times fit; link to it from related pages.
-3. **packers and movers gurgaon** (78 impressions, position 60.3): /packers-and-movers-in-gurgaon/ is the right page but too weak. Add a section (H2 = the query) with real facts, 2 FAQs, a table if prices/times fit; link to it from related pages.
+3. **packers and movers gurgaon** (78 impressions, position 60.3): No page made for this (now / shows). Make a dedicated page for "packers and movers gurgaon" with real local facts, or deepen the closest service page.
 4. **packers and movers in defence colony** (42 impressions, position 66.5): No page made for this (now / shows). Make a dedicated page for "packers and movers in defence colony" with real local facts, or deepen the closest service page.
 5. **corporate relocation in faridabad** (40 impressions, position 62.1): /packers-and-movers-in-faridabad/ is the right page but too weak. Add a section (H2 = the query) with real facts, 2 FAQs, a table if prices/times fit; link to it from related pages.
 6. **factory relocation services in gurgaon** (37 impressions, position 61.6): No page made for this (now / shows). Make a dedicated page for "factory relocation services in gurgaon" with real local facts, or deepen the closest service page.
