@@ -1,0 +1,38 @@
+# Actions tab > "Voice-over". Makes a Hindi AI voice from docs/voice/<name>.txt with Gemini speech. The audio is printed
+# in the run log as base64 (ogg), nothing is committed.
+name: Voice-over
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Script name in docs/voice (without .txt)
+        default: rate-badha
+      narrator:
+        description: Gemini voice for the narrator
+        default: Puck
+      mover:
+        description: Gemini voice for the second speaker
+        default: Algenib
+
+permissions:
+  contents: read
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the voice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NAME: ${{ inputs.name }}
+          V1: ${{ inputs.narrator }}
+          V2: ${{ inputs.mover }}
+        run: node scripts/voice.js "docs/voice/$NAME.txt" "$V1" "$V2"
+      - name: Print the audio
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -v error -i voice.wav -c:a libopus -b:a 64k voice.ogg
+          base64 -w 2000 voice.ogg | sed 's/^/AUDIO:/'
