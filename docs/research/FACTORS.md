@@ -21,7 +21,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 17. Rank tracker: add the keywords where we already show (AmEx Maps #2 Palam Vihar, Sector 81). (Sector 81 now tracked for amex81, 2026-12-14; Palam Vihar for amex still to add.)
 18. Indexing coverage (proposed 2026-12-13): weekly site:/Search Console check; DRS still to be checked (site: capped at 50).
 19. Brand search: "Defence Relocation Services Gurgaon" shows defencerelocationservicesin.localo.site at #1 above our own site (Localo dropped; old Localo site should be removed or point to the real site).
-20. /bangalore/ StorageWale: weakest city; needs Bangalore-only facts once Search Console shows why it is not indexed.
+20. /bangalore/ StorageWale: weakest city; needs Bangalore-only facts once Search Console shows why it is not indexed. (Proposed 2026-12-23: 57% phrase overlap with /pune/, calculator 100% shared.)
 21. GBP landing page per profile (proposed 2026-12-15 for amex81). Main AmEx profile stays on the homepage.
 22. GBP primary category test for amex81 (Transportation service -> Mover), only after 21 settles.
 23. (closed 2026-12-22: Pune moved up after the 12-12 titles: storage facility 42 -> 20, household storage pune 19.)
