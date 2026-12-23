@@ -41,6 +41,7 @@ Persistent sessions: AmEx pages session_01UvLJLwtb9ASZuu9u3rmCce, DRS pages sess
 - DRS deploy now: `gh api -X POST repos/DRSGURGAON/website/actions/workflows/444537744/dispatches -f ref=drs-website`.
 - Add a page job: append a `[ ]` line to the site's queue file; the page session does it.
 - New fact: append to FACTS file, commit, send_message to that site's page session.
+- Before any video: read docs/video-rules.md (hook first, viewer problem as topic, no logo at the start).
 - Video: ffmpeg + OpenCV CSRT plate blur + mido/fluidsynth music (FluidR3_GM). Scripts pattern in an earlier session; outputs to /home/user/drs-video/.
 - Video publishing (every business): each new video goes on YouTube, Instagram and the Google Business Profile. Google takes max 30 s, 75 MB, 720p or higher, so also export a cut under 30 s. Google post = that cut + text + Call now, posted only after Pradeep's yes. StorageWale has no GBP: YouTube and Instagram only.
 - Search Console data: out/<id>/gsc-queries.json (query+page rows), plan in KEYWORD-PLAN.md.

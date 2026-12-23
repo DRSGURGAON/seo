@@ -1,0 +1,21 @@
+# Video rules: make people click and stay (Pradeep 2026-12-23)
+
+Read before making any video (all businesses). Why: DRS channel on 2026-12-23: long videos 7-27 views each, Shorts 6-310.
+Every title starts with "Packers and Movers in Gurgaon..." or "Best Packers...", so it reads as an advert.
+What gets views in the same search results (YouTube, 2026-12-23): "I got scammed by packers and movers..." 34 lakh,
+"kapde pack karne ka hack" 3.7 lakh, "Packers and movers charges in Bangalore" 4.6 lakh, "Must Know Tips" 2.2 lakh,
+"Red Flags vs Green Flags" 32K (long). Mover adverts with a company name mostly get 10-300.
+Limits: these are the visible hits, many small videos on the same topics got few views too. No view count is promised.
+
+1. Topic = the viewer's problem (scam, charges, damage, hack, mistake), not our service. One idea per video.
+2. First 2 seconds: the problem or a surprise, in big Hinglish text, on a moving close-up. No logo, no "Welcome", no company name.
+3. The hook opens a question that is answered only near the end; something new on screen every 1-2 seconds.
+4. Shorts/Reels 15-25 s; last frame runs into the first (loop). Contact details only in the last 2-3 s. Under 30 s also fits Google Business Profile.
+5. Real voice or a person's face beats music only. Ask Pradeep for a voice note or a 10 s talking clip; real sounds (tape, wrap) stay in.
+6. Title: hook first, under 50 characters, Hinglish; "Gurgaon" at the end or in the description. No "Best", no company name. Max 3 hashtags.
+7. Cover/thumbnail: one close-up photo, at most 4 big words, strong contrast, readable on a phone.
+8. Before rendering, write 3 hooks and 3 covers and pick the one a stranger would stop for.
+9. True only: no fake scam story, no invented price, customer or claim, no clickbait the video does not answer.
+10. After 48 hours compare with the last video: YouTube Studio > Shorts "Viewed vs swiped away" and average view duration. Low viewed = change the hook; drop in the middle = cut faster.
+
+Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show other movers' cartons.
