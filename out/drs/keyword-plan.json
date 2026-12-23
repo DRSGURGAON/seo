@@ -1,6 +1,6 @@
 {
- "from": "2026-11-22",
- "to": "2026-12-19",
+ "from": "2026-11-23",
+ "to": "2026-12-20",
  "host": "defencerelocationservices.in",
  "blogIdeas": [],
  "track": [
@@ -16,8 +16,8 @@
   },
   {
    "business_id": "drs",
-   "keyword": "packers and movers gurgaon",
-   "target_url": "",
+   "keyword": "1 bhk shifting charges in gurgaon",
+   "target_url": "https://defencerelocationservices.in/packers-and-movers-gurgaon-3-bhk-charges/",
    "check": "web",
    "location": "",
    "volume": "",
@@ -26,8 +26,8 @@
   },
   {
    "business_id": "drs",
-   "keyword": "1 bhk shifting charges in gurgaon",
-   "target_url": "https://defencerelocationservices.in/packers-and-movers-gurgaon-3-bhk-charges/",
+   "keyword": "packers and movers gurgaon",
+   "target_url": "https://defencerelocationservices.in/packers-and-movers-in-gurgaon/",
    "check": "web",
    "location": "",
    "volume": "",
@@ -45,15 +45,33 @@
     "cheap interstate moving",
     "packers and movers gurgaon price"
    ],
-   "impressions": 80,
+   "impressions": 77,
    "clicks": 0,
-   "position": 23.8,
+   "position": 24.3,
    "page": "/local-vs-intercity-moving-cost-gurgaon/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": false,
-   "score": 120
+   "score": 115.5
+  },
+  {
+   "topic": "1 bhk shifting charges in gurgaon",
+   "variants": [
+    "3 bhk shifting charges in gurgaon",
+    "4 bhk villa shifting cost",
+    "3 bhk shifting charges in delhi",
+    "3 bhk relocation charges"
+   ],
+   "impressions": 64,
+   "clicks": 0,
+   "position": 47.7,
+   "page": "/packers-and-movers-gurgaon-3-bhk-charges/",
+   "fits": true,
+   "kind": "page",
+   "action": "deepen",
+   "hasBlog": false,
+   "score": 96
   },
   {
    "topic": "packers and movers gurgaon",
@@ -72,45 +90,44 @@
    "impressions": 78,
    "clicks": 2,
    "position": 60.3,
-   "page": "/",
-   "fits": false,
+   "page": "/packers-and-movers-in-gurgaon/",
+   "fits": true,
    "kind": "page",
-   "action": "new-page",
+   "action": "deepen",
    "hasBlog": true,
    "score": 78
   },
   {
-   "topic": "1 bhk shifting charges in gurgaon",
+   "topic": "packers and movers in defence colony",
    "variants": [
-    "3 bhk shifting charges in gurgaon",
-    "4 bhk villa shifting cost",
-    "3 bhk shifting charges in delhi",
-    "3 bhk relocation charges"
+    "defence packers and movers",
+    "defence movers and packers",
+    "packers and movers defence colony"
    ],
-   "impressions": 59,
+   "impressions": 42,
    "clicks": 0,
-   "position": 50.7,
-   "page": "/packers-and-movers-gurgaon-3-bhk-charges/",
-   "fits": true,
+   "position": 66.5,
+   "page": "/",
+   "fits": false,
    "kind": "page",
-   "action": "deepen",
+   "action": "new-page",
    "hasBlog": false,
-   "score": 59
+   "score": 42
   },
   {
    "topic": "corporate relocation in faridabad",
    "variants": [
     "corporate relocation in gurgaon"
    ],
-   "impressions": 38,
+   "impressions": 40,
    "clicks": 0,
-   "position": 63.2,
+   "position": 62.1,
    "page": "/packers-and-movers-in-faridabad/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": false,
-   "score": 38
+   "score": 40
   },
   {
    "topic": "factory relocation services in gurgaon",
@@ -130,40 +147,23 @@
    "score": 37
   },
   {
-   "topic": "packers and movers in defence colony",
-   "variants": [
-    "defence packers and movers",
-    "defence movers and packers",
-    "packers and movers defence colony"
-   ],
-   "impressions": 36,
-   "clicks": 0,
-   "position": 65.9,
-   "page": "/",
-   "fits": false,
-   "kind": "page",
-   "action": "new-page",
-   "hasBlog": false,
-   "score": 36
-  },
-  {
    "topic": "packers and movers in gurgaon sector 56",
    "variants": [
-    "packers and movers gurgaon sector 56",
     "packers and movers sector 57 gurgaon",
+    "packers and movers gurgaon sector 56",
     "packers and movers sector 56 gurgaon",
     "packers and movers in sector 56 gurgaon",
     "packers and movers sector 55 gurgaon"
    ],
-   "impressions": 31,
+   "impressions": 30,
    "clicks": 0,
-   "position": 68.6,
+   "position": 68,
    "page": "/packers-and-movers-sector-56-57-gurgaon/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": false,
-   "score": 31
+   "score": 30
   },
   {
    "topic": "pre move survey",
@@ -200,15 +200,15 @@
     "goods in transit insurance online",
     "in transit insurance"
    ],
-   "impressions": 16,
+   "impressions": 14,
    "clicks": 0,
-   "position": 38.9,
+   "position": 34.9,
    "page": "/documents/transit-insurance/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": false,
-   "score": 24
+   "score": 21
   },
   {
    "topic": "transit insurance for goods by road",
@@ -240,15 +240,28 @@
     "packers and movers in gurgaon dlf",
     "dlf packers and movers"
    ],
-   "impressions": 18,
+   "impressions": 19,
    "clicks": 0,
-   "position": 67.3,
+   "position": 68.3,
    "page": "/packers-and-movers-dlf-gurgaon/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": false,
-   "score": 18
+   "score": 19
+  },
+  {
+   "topic": "what is bilty",
+   "variants": [],
+   "impressions": 11,
+   "clicks": 0,
+   "position": 49.3,
+   "page": "/blogs/what-is-bilty-lorry-receipt/",
+   "fits": true,
+   "kind": "blog",
+   "action": "deepen",
+   "hasBlog": false,
+   "score": 16.5
   },
   {
    "topic": "corporate relocation in delhi",
@@ -279,36 +292,38 @@
    "score": 16
   },
   {
+   "topic": "local shifting charges in gurgaon",
+   "variants": [
+    "local packers and movers in gurgaon"
+   ],
+   "impressions": 10,
+   "clicks": 0,
+   "position": 49.6,
+   "page": "/packers-and-movers-gurgaon-price/",
+   "fits": true,
+   "kind": "page",
+   "action": "deepen",
+   "hasBlog": false,
+   "score": 15
+  },
+  {
    "topic": "office shifting in gurgaon",
    "variants": [
     "office relocation services in gurgaon",
-    "office shifting",
-    "office relocation in gurgaon",
     "office shifting gurgaon",
+    "office relocation in gurgaon",
+    "office shifting",
     "office shifting in delhi"
    ],
    "impressions": 14,
    "clicks": 0,
-   "position": 65.1,
+   "position": 63.9,
    "page": "/office-shifting-services/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": true,
    "score": 14
-  },
-  {
-   "topic": "what is bilty",
-   "variants": [],
-   "impressions": 9,
-   "clicks": 0,
-   "position": 47.9,
-   "page": "/blogs/what-is-bilty-lorry-receipt/",
-   "fits": true,
-   "kind": "blog",
-   "action": "deepen",
-   "hasBlog": false,
-   "score": 13.5
   },
   {
    "topic": "2 bhk home shifting in gurgaon",
@@ -318,12 +333,28 @@
     "home shifting in gurgaon",
     "house shifting gurgaon"
    ],
-   "impressions": 13,
+   "impressions": 14,
    "clicks": 0,
-   "position": 64.6,
-   "page": "/packers-and-movers-gurgaon-2-bhk-charges/",
+   "position": 60.9,
+   "page": "/packers-and-movers-gurgaon-4-bhk-villa-charges/",
    "fits": true,
    "kind": "page",
+   "action": "deepen",
+   "hasBlog": false,
+   "score": 14
+  },
+  {
+   "topic": "bilty meaning",
+   "variants": [
+    "builty meaning",
+    "bilti meaning"
+   ],
+   "impressions": 13,
+   "clicks": 0,
+   "position": 59.6,
+   "page": "/blogs/what-is-bilty-lorry-receipt/",
+   "fits": true,
+   "kind": "blog",
    "action": "deepen",
    "hasBlog": false,
    "score": 13
@@ -381,35 +412,6 @@
    "score": 10.5
   },
   {
-   "topic": "bilty meaning",
-   "variants": [
-    "bilti meaning",
-    "builty meaning"
-   ],
-   "impressions": 9,
-   "clicks": 0,
-   "position": 54.8,
-   "page": "/blogs/what-is-bilty-lorry-receipt/",
-   "fits": true,
-   "kind": "blog",
-   "action": "deepen",
-   "hasBlog": false,
-   "score": 9
-  },
-  {
-   "topic": "packers and movers charges in najafgarh",
-   "variants": [],
-   "impressions": 8,
-   "clicks": 0,
-   "position": 93.6,
-   "page": "/packers-and-movers-gurgaon-price/",
-   "fits": true,
-   "kind": "page",
-   "action": "deepen",
-   "hasBlog": false,
-   "score": 8
-  },
-  {
    "topic": "intercity packers and movers gurgaon",
    "variants": [
     "intercity movers and packers"
@@ -425,19 +427,32 @@
    "score": 7.5
   },
   {
-   "topic": "local shifting charges in gurgaon",
-   "variants": [
-    "local packers and movers in gurgaon"
-   ],
+   "topic": "packers and movers charges in najafgarh",
+   "variants": [],
    "impressions": 7,
    "clicks": 0,
-   "position": 61.7,
+   "position": 93.9,
    "page": "/packers-and-movers-gurgaon-price/",
    "fits": true,
    "kind": "page",
    "action": "deepen",
    "hasBlog": false,
    "score": 7
+  },
+  {
+   "topic": "defence packers and movers chandigarh",
+   "variants": [
+    "defence packers and movers sector 47 chandigarh"
+   ],
+   "impressions": 4,
+   "clicks": 0,
+   "position": 44.3,
+   "page": "/gurgaon-to-chandigarh/",
+   "fits": false,
+   "kind": "page",
+   "action": "new-page",
+   "hasBlog": false,
+   "score": 6
   },
   {
    "topic": "lorry receipt",
@@ -526,21 +541,6 @@
    "action": "new-page",
    "hasBlog": false,
    "score": 5
-  },
-  {
-   "topic": "defence packers and movers chandigarh",
-   "variants": [
-    "defence packers and movers sector 47 chandigarh"
-   ],
-   "impressions": 3,
-   "clicks": 0,
-   "position": 50,
-   "page": "/contact-us/",
-   "fits": false,
-   "kind": "page",
-   "action": "new-page",
-   "hasBlog": false,
-   "score": 4.5
   },
   {
    "topic": "shift checklist",

@@ -1,6 +1,6 @@
 {
- "from": "2026-11-22",
- "to": "2026-12-19",
+ "from": "2026-11-23",
+ "to": "2026-12-20",
  "host": "americanpackersncr.in",
  "blogIdeas": [],
  "track": [
@@ -26,8 +26,8 @@
   },
   {
    "business_id": "amex",
-   "keyword": "packers and movers sector 81 gurgaon",
-   "target_url": "https://americanpackersncr.in/packers-and-movers-sector-81-gurgaon/",
+   "keyword": "packers and movers gurgaon sector 56",
+   "target_url": "",
    "check": "web",
    "location": "",
    "volume": "",
@@ -48,15 +48,15 @@
     "movers packers in gurgaon",
     "near me packers and movers"
    ],
-   "impressions": 31,
+   "impressions": 36,
    "clicks": 0,
-   "position": 24.2,
+   "position": 24.8,
    "page": "/",
    "fits": false,
    "kind": "page",
    "action": "new-page",
    "hasBlog": true,
-   "score": 46.5
+   "score": 54
   },
   {
    "topic": "american express packers and movers",
@@ -72,20 +72,25 @@
    "score": 25
   },
   {
-   "topic": "packers and movers sector 81 gurgaon",
+   "topic": "packers and movers gurgaon sector 56",
    "variants": [
+    "packers and movers sector 37 gurgaon",
+    "packers and movers sector 81 gurgaon",
+    "packers and movers gurgaon sector 103",
     "packers and movers sector 23 gurgaon",
-    "packers and movers sector 57 gurgaon"
+    "packers and movers sector 56 gurgaon",
+    "packers and movers sector 57 gurgaon",
+    "packers and movers sector 70 gurgaon"
    ],
-   "impressions": 4,
+   "impressions": 11,
    "clicks": 0,
-   "position": 27.3,
-   "page": "/packers-and-movers-sector-81-gurgaon/",
-   "fits": true,
+   "position": 35.8,
+   "page": "/",
+   "fits": false,
    "kind": "page",
-   "action": "deepen",
+   "action": "new-page",
    "hasBlog": false,
-   "score": 6
+   "score": 16.5
   },
   {
    "topic": "packers and movers palam vihar",
