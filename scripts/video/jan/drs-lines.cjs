@@ -28,7 +28,7 @@ module.exports={
 '11-car-photo':[
 ['N','कार ट्रांसपोर्ट करवाने से पहले, चार फ़ोटो ज़रूर लीजिए।','Car Transport se Pehle|*4 Photo Lijiye*'],
 ['N','पहली, चारों तरफ़ से कार की बॉडी।','*1. Body*|Chaaron Taraf se'],
-['N','दूसरी, शीशे और लाइट।','*2. Sheeshe|aur Light*'],
+['N','दूसरी, शीशे और लाइट।','*2. Sheeshe*|*aur Light*'],
 ['N','तीसरी, मीटर की रीडिंग।','*3. Meter Reading*'],
 ['N','चौथी, अंदर की सीटें और डैशबोर्ड।','*4. Seat aur Dashboard*'],
 ['N','डिलीवरी पर, इन्हीं फ़ोटो से कार मिलाइए।','Delivery par|+Photo se Milaiye+'],
