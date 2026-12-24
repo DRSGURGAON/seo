@@ -1,4 +1,4 @@
-# Video plan January 2027 (Pradeep 2026-12-24: topics first; do NOT render until he approves)
+# Video plan January 2027 (topics approved by Pradeep 2026-12-24; Shorts only, no wide version)
 
 DRS on odd dates (16), AmEx on even dates (15): each channel posts every 2nd day. 15-25 s, rules in docs/video-rules.md.
 DRS = money, papers, being cheated. AmEx = packing, damage, hacks. Amounts in example scenes carry the word MISAAL.
