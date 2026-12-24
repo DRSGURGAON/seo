@@ -20,3 +20,10 @@ Limits: these are the visible hits, many small videos on the same topics got few
 
 Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show other movers' cartons.
 - Voice (Pradeep 2026-12-24): AmEx videos = female narrator, DRS videos = male narrator (Puck). The careless mover stays a second male voice (Algenib).
+
+## SEO in every video (Pradeep 2026-12-24: "keywords b ho sbme")
+- One main keyword per video, taken from YouTube/Google suggestions for that topic, plus 2-3 related ones. Never the same main keyword twice in a month.
+- Title = hook + main keyword, under 70 characters, #shorts last. (Rule 6 still holds: no "Best", no company name.)
+- Keyword is also spoken or written on screen in the first 5 seconds, in the first line of the description, in the file name and in the captions (.srt).
+- Description: 2-3 useful lines, "Gurgaon" once or twice, number, link to the matching page of the site. 3 hashtags, tags box 6-8 phrases. No keyword lists in the description (YouTube spam policy).
+- Main keywords used: 01 Jan DRS packers and movers quotation; 02 Jan AmEx mattress packing for moving; 03 Jan DRS sabse sasta / cheapest packers and movers in gurgaon.
