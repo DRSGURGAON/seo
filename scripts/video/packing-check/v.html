@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;font-weight:800;src:url(poppins-latin-800-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(poppins-latin-700-normal.woff2)}@font-face{font-family:P;font-weight:600;src:url(poppins-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0b1230;font-family:P;color:#fff}
+#cli{position:absolute;inset:0;width:1080px;height:1920px}
+#sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,34,.86) 0,rgba(8,12,34,.74) 380px,rgba(8,12,34,0) 620px,rgba(8,12,34,0) 1300px,rgba(8,12,34,.42) 1450px,rgba(8,12,34,.5) 1920px)}
+#h{position:absolute;left:50px;right:50px;top:175px;text-align:center;font-weight:800;font-size:92px;line-height:1.14}#h i{font-style:normal;color:#ffd61e;display:block}
+#pt{position:absolute;left:60px;right:60px;top:170px}#pt b{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:44px;background:#ffd61e;color:#14204f;font-size:138px;line-height:196px;text-align:center;font-weight:800}
+#pt h2{position:absolute;left:226px;top:-6px;font-size:96px;line-height:1.1;font-weight:800;white-space:nowrap}#pt p{position:absolute;left:230px;top:112px;font-size:50px;line-height:1.2;font-weight:700;color:#ffd61e;white-space:nowrap}
+#ck{position:absolute;left:40px;top:1380px;width:1000px;display:flex;gap:16px}#ck div{flex:1;height:118px;border-radius:26px;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.4);font-weight:700;font-size:38px;line-height:112px;text-align:center;white-space:nowrap}#ck div.on{background:#fff;color:#14204f;border-color:#fff}#ck svg{width:36px;height:36px;vertical-align:-5px;margin-right:9px}
+#e{position:absolute;inset:0;background:rgba(9,14,40,.8)}#e h1{position:absolute;left:40px;right:40px;top:190px;text-align:center;font-size:84px;line-height:1.14;font-weight:800}#e h1 i{font-style:normal;color:#ffd61e;display:block}
+.r{position:absolute;left:110px;right:110px;height:140px;border-radius:30px;background:#fff;color:#14204f;font-weight:700;font-size:54px;line-height:140px;padding-left:160px;white-space:nowrap}.r svg{position:absolute;left:34px;top:28px;width:84px;height:84px}
+.c{position:absolute;left:110px;right:110px;top:1140px;background:#ffd61e;border-radius:36px;padding:26px;text-align:center;color:#14204f}.c div{background:#fff;border-radius:20px;padding:12px}.c img{height:100px;display:block;margin:auto}.c p{font-weight:800;font-size:92px;line-height:1.25}.c span{font-weight:700;font-size:38px;display:block}
+</style><body><img id=cli><div id=sh></div><div id=h></div><div id=pt><b id=no></b><h2 id=w></h2><p id=s></p></div><div id=ck></div>
+<div id=e><h1>Shifting Se Pehle<i>Video Save Kijiye</i></h1><div id=rs></div><div class=c><div><img src=drs.png></div><p>85508 00801</p><span>Packers and Movers, Gurgaon</span></div></div>
+<script src=tl.js></script><script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eo=x=>1-Math.pow(1-cl(x),3),bk=x=>{x=cl(x);return 1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2)};
+const T=TL.T,tick=c=>`<svg viewBox="0 0 40 40"><circle cx=20 cy=20 r=20 fill="#1f9d55"/><path d="M10 21l7 7 13-15" fill=none stroke="#fff" stroke-width=5 stroke-linecap=round stroke-linejoin=round /></svg>`;
+const Q=[['Mota Gatta',[[2,'Upar se neeche tak'],[3,'Har kona dhaka ho']],1],['Plastic Wrap',[[2,'Dhool nahi lagti'],[3,'Gatta khisakta nahi']],1],['Rassi',[[2,'Upar, beech mein, neeche'],[3,'Kaskar bandhi ho']],1],['Number',[[1,'Ye aksar chhoot jaata hai'],[2,'Har packet par']],2]];
+const CH=['Gatta','Wrap','Rassi','Number'];
+$('rs').innerHTML=['Mota gatta, har kona','Plastic wrap','Rassi, teen jagah','Number aur list'].map((x,i)=>`<div class=r style="top:${450+i*162}px">${tick()}${x}</div>`).join('');
+let last='';const set=(e,v)=>{if(e.innerHTML!==v)e.innerHTML=v};
+function draw(t){const f=String(Math.min(843,Math.round(t*30))).padStart(4,'0');$('cli').src='c/'+f+'.jpg';
+ let k=0;T.forEach((l,i)=>{if(t>=l[0]-.12)k=i});const pt=k>=1&&k<=4;
+ $('h').style.display=k==0||k==5?'':'none';$('pt').style.display=pt?'':'none';
+ if(k==0||k==5){const b=t>=T[k][2][1]-.08,h0=b?T[k][2][1]-.08:T[k][0]-.12;set($('h'),k==0?(b?'Packing mein ye<i>4 Cheezein Dekhiye</i>':'Fridge ya Almirah<i>Shift Karni Hai?</i>'):(b?'Naye ghar par<i>List se Milaiye</i>':'Yahi number<i>List mein Likhwaiye</i>'));const o=h0<.1?1:eo((t-h0)/.25);$('h').style.opacity=o;$('h').style.transform=`translateY(${(1-o)*26}px)`}
+ if(pt){const q=Q[k-1],L=T[k],w=L[2][q[2]]-.05;$('no').textContent=k;$('no').style.transform=`scale(${bk((t-L[0]+.12)/.35)})`;$('w').textContent=t<w&&k==4?'Chauthi cheez?':q[0];const o=k==4?1:eo((t-w)/.25);$('w').style.fontSize=t<w&&k==4?'82px':'';$('w').style.opacity=o;$('w').style.transform=`translateX(${(1-o)*40}px)`;
+  let s='',s0=0;for(const[j,x]of q[1])if(t>=L[2][j]-.05){s=x;s0=L[2][j]-.05}$('s').textContent=s;$('s').style.opacity=eo((t-s0)/.22)}
+ const c=$('ck');c.style.display=k<6?'flex':'none';const a=eo((t-T[0][2][1])/.35);c.style.opacity=a;c.style.transform=`translateY(${(1-a)*60}px)`;
+ set(c,CH.map((x,i)=>{const on=t>=T[i+1][2][Q[i][2]]+.15;return`<div class="${on?'on':''}">${on?tick():''}${on||t>=T[i+1][0]&&i<3?x:i<3?i+1:'?'}</div>`}).join(''));
+ const E=t>=T[6][0]-.12;$('e').style.display=E?'':'none';if(E){const z=t-T[6][0]+.12;$('e').style.opacity=eo(z/.3);[...document.querySelectorAll('.r')].forEach((r,i)=>{const o=eo((z-.15-i*.13)/.3);r.style.opacity=o;r.style.transform=`translateX(${(1-o)*-90}px)`});const o=eo((z-.8)/.35),q=document.querySelector('.c');q.style.opacity=o;q.style.transform=`translateY(${(1-o)*70}px)`}
+}
+</script>

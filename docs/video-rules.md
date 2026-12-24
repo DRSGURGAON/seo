@@ -28,6 +28,9 @@ Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show othe
 - Description: 2-3 useful lines, "Gurgaon" once or twice, number, link to the matching page of the site. 3 hashtags, tags box 6-8 phrases. No keyword lists in the description (YouTube spam policy).
 - Main keywords used: 01 Jan DRS packers and movers quotation; 02 Jan AmEx mattress packing for moving; 03 Jan DRS sabse sasta / cheapest packers and movers in gurgaon.
 
+## Concept (Pradeep 2026-12-24)
+- No guessing games or festival gimmicks ("Christmas gift, andar kya hai?" was rejected: not right for the business). Use real packing clips plus advice a customer can use; source: scripts/video/packing-check/.
+
 ## Professional style (Pradeep 2026-12-24: "ruko" in every video is wrong, make it professional)
 - Never open with "Ruko". Every video opens differently, normally with one plain question the viewer already has.
 - Polite Hindi: dekhiye, poochiye, lijiye. No "lo!", "dekho", "arre", no shouting.
