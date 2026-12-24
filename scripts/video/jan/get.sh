@@ -1,0 +1,1 @@
+J=$(gh api repos/DRSGURGAON/seo/actions/runs/$1/jobs -q '.jobs[0].id'); gh api repos/DRSGURGAON/seo/actions/jobs/$J/logs | sed -E 's/^\xEF\xBB\xBF//;s/^[0-9T:.\-]+Z //' > log-$1.txt; python3 split.py log-$1.txt
