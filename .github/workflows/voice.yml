@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       name:
-        description: Script name in docs/voice (without .txt)
+        description: Script name(s) in docs/voice (without .txt), separated by spaces
         default: rate-badha
       narrator:
         description: Gemini voice for the narrator
@@ -21,18 +21,21 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Make the voice
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NAME: ${{ inputs.name }}
+          NAMES: ${{ inputs.name }}
           V1: ${{ inputs.narrator }}
           V2: ${{ inputs.mover }}
-        run: node scripts/voice.js "docs/voice/$NAME.txt" "$V1" "$V2"
-      - name: Print the audio
         run: |
-          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          ffmpeg -v error -i voice.wav -c:a libopus -b:a 64k voice.ogg
-          base64 -w 2000 voice.ogg | sed 's/^/AUDIO:/'
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          for n in $NAMES; do
+            echo "== $n"
+            rm -f voice.wav
+            node scripts/voice.js "docs/voice/$n.txt" "$V1" "$V2" || { sleep 40; node scripts/voice.js "docs/voice/$n.txt" "$V1" "$V2"; } || { echo "FAILED $n"; continue; }
+            ffmpeg -nostdin -v error -y -i voice.wav -c:a libopus -b:a 64k voice.ogg
+            base64 -w 2000 voice.ogg | sed "s/^/AUDIO:/"
+          done
