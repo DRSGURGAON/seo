@@ -44,6 +44,7 @@ DRS = money, papers, being cheated. AmEx = packing, damage, hacks. Amounts in ex
 - 02 Jan AmEx "Gadda aise mat bhejna": delivered 2026-12-24 (24.3 s, voice Leda, female). Source: scripts/video/gadda-cover.html + gadda-cover-sound.py.
 - 03 Jan DRS "Sabse sasta packers and movers?": delivered 2026-12-24 (22.8 s, voice Algieba). Source: scripts/video/sabse-sasta.html + sabse-sasta-sound.py. Each video folder also has upload-kit.md and captions-hindi.srt.
 - 2026-12-24 evening: all three remade in the professional style (no "Ruko", polite Hindi, Poppins, calm music; 24.2 / 24.3 / 24.6 s). scripts/video/*.html are the remade scenes, pro-sound.py makes the sound of all three.
+- 2026-12-24: the other 28 (DRS 14, AmEx 14) made with the 3D engine, scripts/video/jan/. Delivered as one zip per brand.
 
 ## Photos from Pradeep 2026-12-24 (both brands; upload id = first 8 letters). Not in the repo: some show plates or names
 - AmEx only (AE tape visible): 27e10d30 carton, 3201b75e two big wrapped pieces, b38a0efe (BLUR name + phone on the trunk), e66a771b man taping a carton (10 Jan), 86ea9583, 325b302a, 2b4c0f1d office board
