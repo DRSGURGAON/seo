@@ -45,3 +45,4 @@ DRS video 2 '5 things to check before you book' live (2026-12-21): YouTube j3JfB
 2026-12-23: DRS videos get few views (long 7-27, Shorts 6-310); new rules for every video in docs/video-rules.md.
 
 Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 views in ~12 h (old best Short 319), wide -TA_dAoW4P4 is on /blogs/avoid-hidden-charges-packers-movers/. AmEx YouTube channel is @americanpackersncr-y5r; "packed in 4 steps" pQjH_xhvqZo is on /packing-and-moving/ (services.ts `video`). Problem-first Hindi hook works: use it for the next videos.
+2026-12-24: DRS January Shorts are scheduled through Buffer (free plan, Claude connector; 3 channels, 10 scheduled posts per channel): 1-19 Jan on YouTube and Instagram at 7 pm IST; 21-31 Jan go in on 11 Jan when slots are free. Buffer cannot set YouTube tags, pinned comment or .srt captions. Upload: upload_asset with `file`, then PUT to uploads.buffer.com (allowed in this environment).
