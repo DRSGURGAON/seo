@@ -5,7 +5,7 @@ const [file, v1 = 'Puck', v2 = 'Algenib'] = process.argv.slice(2);
 const key = process.env.GEMINI_API_KEY, API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const h = { 'content-type': 'application/json', 'x-goog-api-key': key };
 const { models = [] } = await (await fetch(`${API}?pageSize=1000`, { headers: h })).json();
-const tts = models.map(m => m.name.replace('models/', '')).filter(n => /tts/.test(n)).filter(n => process.env.ANY_MODEL || !/2\.5/.test(n)).sort((a, b) => /pro/.test(a) - /pro/.test(b) || b.localeCompare(a));
+const tts = models.map(m => m.name.replace('models/', '')).filter(n => /tts/.test(n)).filter(n => process.env.ANY_MODEL || n.includes(process.env.TTS || "3.1")).sort((a, b) => /pro/.test(a) - /pro/.test(b) || b.localeCompare(a));
 console.log('Speech models:', tts.join(', ') || '(none)');
 const body = JSON.stringify({
   contents: [{ parts: [{ text: fs.readFileSync(file, 'utf8') }] }],
