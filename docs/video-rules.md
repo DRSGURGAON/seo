@@ -19,3 +19,4 @@ Limits: these are the visible hits, many small videos on the same topics got few
 10. After 48 hours compare with the last video: YouTube Studio > Shorts "Viewed vs swiped away" and average view duration. Low viewed = change the hook; drop in the middle = cut faster.
 
 Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show other movers' cartons.
+- Voice (Pradeep 2026-12-24): AmEx videos = female narrator, DRS videos = male narrator (Puck). The careless mover stays a second male voice (Algenib).
