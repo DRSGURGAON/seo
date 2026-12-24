@@ -60,7 +60,7 @@ export const add=(...a)=>{a.forEach(x=>S.add(x));return a[0]};
 export const show=(o,v)=>{o.visible=v>.001;if(o.visible)o.scale.setScalar((o.s0??=1)*Math.max(.001,v));return v};
 // ---- camera: keys [t,[px,py,pz],[lx,ly,lz]] ; shift = screen offset px (+ moves scene up)
 const V=a=>new T.Vector3(...a);
-export const camera=(t,K)=>{let a=K[0],b=a,x=0;for(let i=0;i<K.length;i++)if(t>=K[i][0]){a=K[i];b=a}for(let i=1;i<K.length;i++){const d=K[i][4]||1.1;if(t>=K[i][0]&&t<K[i][0]+d){a=K[i-1];b=K[i];x=io((t-K[i][0])/d)}}const p=V(a[1]).lerp(V(b[1]),x),l=V(a[2]).lerp(V(b[2]),x);const w=Math.sin(t*.5)*.06;p.sub(l).applyAxisAngle(new T.Vector3(0,1,0),w).multiplyScalar(1.02-.02*Math.sin(t*.3)).add(l);cam.position.copy(p);cam.lookAt(l);const s=lerp(a[3]??0,b[3]??0,x);cam.setViewOffset(1080,1920,0,s,1080,1920);cam.updateMatrixWorld()};
+export const camera=(t,K)=>{let a=K[0],b=a,x=0;for(let i=0;i<K.length;i++)if(t>=K[i][0]){a=K[i];b=a}for(let i=1;i<K.length;i++){const d=K[i][4]||1.1;if(t>=K[i][0]&&t<K[i][0]+d){a=K[i-1];b=K[i];x=io((t-K[i][0])/d)}}const p=V(a[1]).lerp(V(b[1]),x),l=V(a[2]).lerp(V(b[2]),x);const w=Math.sin(t*.5)*.06;p.sub(l).applyAxisAngle(new T.Vector3(0,1,0),w).multiplyScalar((1.02-.02*Math.sin(t*.3))*(1+.22*(1-eo(t/3.1)))).add(l);cam.position.copy(p);cam.lookAt(l);const s=lerp(a[3]??0,b[3]??0,x);cam.setViewOffset(1080,1920,0,s,1080,1920);cam.updateMatrixWorld()};
 // ---- html overlay
 const H=document.getElementById('ov');export const el=(h,c='',p=H)=>{const d=document.createElement('div');d.className=c;d.innerHTML=h;p.append(d);return d};
 export const rs=s=>s;
