@@ -38,3 +38,11 @@ DRS = money, papers, being cheated. AmEx = packing, damage, hacks. Amounts in ex
 - 26 Ye saaman shift karna bekaar hai | old and broken things: sell or give away first
 - 28 1 BHK shifting: kitna lagega? | Rs 4,000-8,000 within Gurgaon, what moves it up or down
 - 30 Wire nikaalne se pehle 1 photo | TV and router wires photo, screws in a labelled pouch (clip)
+
+## Made
+- 01 Jan DRS "1 line gayab hai": delivered 2026-12-24 (23.6 s, voice Puck). Source: scripts/video/ (quotation-line.html drawn frame by frame with render.cjs; sound-base.py + quotation-line-sound.py; fonts from npm @fontsource anton, poppins, kalam).
+
+## Photos from Pradeep 2026-12-24 (both brands; upload id = first 8 letters). Not in the repo: some show plates or names
+- AmEx only (AE tape visible): 27e10d30 carton, 3201b75e two big wrapped pieces, b38a0efe (BLUR name + phone on the trunk), e66a771b man taping a carton (10 Jan), 86ea9583, 325b302a, 2b4c0f1d office board
+- Either brand: 7877a951 wrapped goods in truck (used 01 Jan DRS), 92f0120f FRAGILE load, fae2f8e9 numbered cartons in truck (27 Jan DRS), dbf67b67 is a night truck with people (crop them), f3a5b17f numbered luggage + cartons (24 Jan AmEx, 27 Jan DRS), c0b31526 moving blankets, cb8a36fb open cartons at home (10 Jan), c0aabeb0 / 7318df64 rolled mattresses + old cooler (2 and 26 Jan AmEx), 7a97ae45 wrapped scooters (16 Jan AmEx: crop, DRS board and AmEx truck are in the same photo)
+- Do not use as is: 98f54cc7 (another mover's tape), plates in 4281cad2, 227fb413, a38f1d37, 2f635df5 must be blurred; factory loads with client brands (Whirlpool, Otis, Castrol, Paree) only if Pradeep says the client may be shown
