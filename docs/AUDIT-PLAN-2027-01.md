@@ -89,7 +89,7 @@ Not checked: Core Web Vitals field data, layout on real phones, Manual Actions, 
 | Phones | Different main numbers. The second number on the DRS board, 7009920160, is also StorageWale's number | Observed |
 | Staff, separate rooms, customer visits | Not known | ask |
 
-**Result: likely fine to keep both profiles, not proven.** Google asks for brands that operate independently and permanent, clearly different signs. The boards in the photos are printed banners; fixed boards outside are safer. Do not merge, rename or move a profile. Do not use one photo with both names.
+**Result: likely fine to keep both profiles, not proven.** Google asks for brands that operate independently and permanent, clearly different signs. Both websites show a fixed, lit board over the office door (AmEx photo confirmed as real by Pradeep, 25 December); the printed banners are extra. Keep a plain phone photo of both boards as proof in case Google asks. Do not merge, rename or move a profile. Do not use one photo with both names.
 
 ## 7. Rollback
 
