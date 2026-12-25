@@ -10,7 +10,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 6. Area / sector pages with real local facts (societies, roads, lift/parking rules) and a uniqueness gate (< 0.5 similarity).
 7. StorageWale city pages: price in title, per-item price table, 1,500-2,000 words, FAQ. (Title/H1/intro/FAQ part proposed 2026-12-12; pages already ~2,900 words with a price table and FAQ.)
 8. Niche pages with weak SERPs: document storage Gurgaon, bike storage Bangalore (only if the service is real). (Proposed 2026-12-20; both services real.)
-9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings).
+9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings). (Proposed 2026-12-25: "storagewale" search shows only StorageWala.)
 10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing; anchor text for pages at 11-30 proposed 2026-12-22.)
 11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
 12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press. (Proposed 2026-12-21.)
@@ -20,7 +20,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 16. (dropped 2026-12-12: doubled titles were not real.)
 17. Rank tracker: add the keywords where we already show (AmEx Maps #2 Palam Vihar, Sector 81). (Sector 81 now tracked for amex81, 2026-12-14; Palam Vihar for amex still to add.)
 18. Indexing coverage (proposed 2026-12-13): weekly site:/Search Console check; DRS still to be checked (site: capped at 50).
-19. Brand search: "Defence Relocation Services Gurgaon" shows defencerelocationservicesin.localo.site at #1 above our own site (Localo dropped; old Localo site should be removed or point to the real site).
+19. (Proposed 2026-12-25) Brand search: "Defence Relocation Services Gurgaon" shows defencerelocationservicesin.localo.site at #1 above our own site (Localo dropped; old Localo site should be removed or point to the real site).
 20. /bangalore/ StorageWale: weakest city; needs Bangalore-only facts once Search Console shows why it is not indexed. (Proposed 2026-12-23: 57% phrase overlap with /pune/, calculator 100% shared.)
 21. GBP landing page per profile (proposed 2026-12-15 for amex81). Main AmEx profile stays on the homepage.
 22. GBP primary category test for amex81 (Transportation service -> Mover), only after 21 settles.
