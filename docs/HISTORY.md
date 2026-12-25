@@ -54,3 +54,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2026-12-25 AmEx: Sector 37 page deepened (position 11.5); 2, 3 and 4 BHK local ranges removed from /pricing/, the charges guide and the lp page (only 1 BHK is printed). Intercity and car ranges removed too (Pradeep, same day): written quote after survey.
 - 2026-12-25 AmEx Sector 56 page deepened (searches at 43-45): cost, Sector 55/56/57/Sushant Lok address, society moving day, 2 FAQs.
 - 2026-12-25 AmEx Palam Vihar page deepened (search at 43): price, Palam Vihar vs New Palam Vihar vs Extension, house to flat, 2 FAQs.
+- 2026-12-25 AmEx new page /packers-and-movers-sector-23-gurgaon/ (homepage was at 24 for the search), linked from Palam Vihar, Sector 2, Sector 21, MM Residency and the hub.
