@@ -1,6 +1,6 @@
 # Request indexing list, January 2027
 
-Based on the URL Inspection status of 22 December 2026 (AmEx 41 of 61 indexed, DRS 84 of 89), plus three new AmEx pages. The earlier 78-URL list was wrong: it used a site: search sample. AmEx pages are live, start any day; DRS after the 1 January deploy. StorageWale: status unknown until its Search Console is shared with the report account, so no list yet.
+Based on the URL Inspection status of 25 December 2026 (AmEx 42 of 64 indexed, DRS 84 of 91). The earlier 78-URL list was wrong: it used a site: search sample. AmEx pages are live, start any day; DRS after the 1 January deploy. StorageWale: status unknown until its Search Console is shared with the report account, so no list yet.
 
 ## Aaj (AmEx, pehle se live)
 
@@ -9,7 +9,6 @@ AmEx
 https://americanpackersncr.in/guides/how-to-choose-packers-and-movers/
 https://americanpackersncr.in/golf-course-packers-movers/
 https://americanpackersncr.in/sec-21-packers-movers-gurgaon/
-https://americanpackersncr.in/sec-29-packers-movers/
 https://americanpackersncr.in/sector-12-packers-movers-gurgaon/
 https://americanpackersncr.in/packers-movers-emaar-palm/
 https://americanpackersncr.in/vipul-greens-packers-movers/
@@ -47,6 +46,8 @@ https://americanpackersncr.in/blogs/temporary-furniture-storage-renovation-gurga
 
 DRS
 ```
+https://defencerelocationservices.in/factory-shifting-services-gurgaon/
+https://defencerelocationservices.in/packers-and-movers-defence-colony-delhi/
 https://defencerelocationservices.in/packers-and-movers-sector-23-gurgaon/
 https://defencerelocationservices.in/documents/gst-invoice/
 https://defencerelocationservices.in/documents/bilty-lorry-receipt/

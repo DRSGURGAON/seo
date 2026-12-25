@@ -50,7 +50,7 @@ Not checked: Core Web Vitals field data, layout on real phones, Manual Actions, 
 | Same-address check of AmEx and DRS | **Accept, first priority.** Needs owner facts |
 | Trademark lawyer for the American Express name | **Accept.** We prepare the facts, a lawyer decides. No name or domain change now |
 | Old Bangalore number on americanpackersmovers.in | Checked: the site is a Bangalore movers site with 7676767570 and also the AmEx number 9008590012. Owner decides its future |
-| Old Localo page of DRS | Checked: still live, correct phone, 4.8 and 216 reviews. Not harmful, but it competes for the brand search |
+| Old Localo page of DRS | Checked: still live, correct phone, 4.8 and 216 reviews. It ranks first for "defence relocation services gurgaon", above our site, so it should be removed (research 25 December) |
 | StorageWale facility facts | **Accept.** Needs owner facts for each city |
 | Lead tracking | **Accept, high priority** |
 | Five keyword comparisons | To do in January, with dated results |
@@ -59,7 +59,7 @@ Not checked: Core Web Vitals field data, layout on real phones, Manual Actions, 
 
 | # | Task | Who | When |
 |---|---|---|---|
-| 1 | AmEx Request indexing, 23 pages (docs/INDEX-REQUESTS-JAN-2027.md) | Pradeep | from now |
+| 1 | AmEx Request indexing, 22 pages (docs/INDEX-REQUESTS-JAN-2027.md) | Pradeep | from now |
 | 2 | Same-address facts for AmEx and DRS | Pradeep, then Claude writes the assessment | before 1 January |
 | 3 | Visitor tracking: calls, WhatsApp, forms on all three sites | Pradeep creates the IDs, Claude installs | build before 1 January |
 | 4 | Deploy and check every changed page live | Claude | 1 January |
