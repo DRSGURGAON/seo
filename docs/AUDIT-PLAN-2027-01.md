@@ -20,7 +20,7 @@ Answer to the remediation brief from ChatGPT (25 December 2026). First step only
 | Broken or redirecting internal links | 0 | 0 | 0 |
 | Pages with fewer than 3 internal links | 0 | 0 | 0 |
 | Broken structured data; own ratings in schema | 0; 0 | 0; 0 | 0; 0 |
-| FAQ in schema but not visible on the page | 0 | 7 pages (at least 6 fixed, live 1 January; check /documents/) | 0 |
+| FAQ in schema but not visible on the page | 0 | 7 pages (all fixed in the build, live 1 January) | 0 |
 | Images without alt | 0 | 0 | 0 |
 | Median server response from our test machine | 0.40 s | 0.39 s | 0.44 s |
 | Visitor tracking | none (code ready, no ID) | none (code ready, no ID) | none (code ready, no ID) |
