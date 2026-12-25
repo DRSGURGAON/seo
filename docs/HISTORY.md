@@ -56,3 +56,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2026-12-25 AmEx Palam Vihar page deepened (search at 43): price, Palam Vihar vs New Palam Vihar vs Extension, house to flat, 2 FAQs.
 - 2026-12-25 AmEx new page /packers-and-movers-sector-23-gurgaon/ (homepage was at 24 for the search), linked from Palam Vihar, Sector 2, Sector 21, MM Residency and the hub.
 - 2026-12-25 AmEx new page /packers-and-movers-sector-70-gurgaon/ (work in Sectors 70 and 103 confirmed by Pradeep; no society names given), linked from IREO, Vipul Greens, Emaar Palm, Sector 49 and the hub. Next: Sector 103.
+- 2026-12-25 AmEx new page /packers-and-movers-sector-103-gurgaon/, linked from Raheja, Palam Vihar, Takshila Heights, Sector 23 and the hub.
