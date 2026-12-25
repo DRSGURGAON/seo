@@ -53,3 +53,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2026-12-25 DRS homepage deepened for "packers and movers gurgaon" (27 impressions at position 77.5 on the homepage): quick-answer table, intercity starting prices, mover check list, near-you table, 4 FAQs. Title, H1 and URL unchanged.
 - 2026-12-25 AmEx: Sector 37 page deepened (position 11.5); 2, 3 and 4 BHK local ranges removed from /pricing/, the charges guide and the lp page (only 1 BHK is printed). Intercity and car ranges removed too (Pradeep, same day): written quote after survey.
 - 2026-12-25 AmEx Sector 56 page deepened (searches at 43-45): cost, Sector 55/56/57/Sushant Lok address, society moving day, 2 FAQs.
+- 2026-12-25 AmEx Palam Vihar page deepened (search at 43): price, Palam Vihar vs New Palam Vihar vs Extension, house to flat, 2 FAQs.
