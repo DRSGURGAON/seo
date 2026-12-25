@@ -73,12 +73,23 @@ Not checked: Core Web Vitals field data, layout on real phones, Manual Actions, 
 
 ## 6. Needed from Pradeep
 
-1. At the New Palam Vihar office: does each business have its own permanent board, staff and registration?
+1. Same address: boards are separate (answered 25 December). Still open: separate staff and rooms.
 2. Analytics IDs for the three sites (IDs are public, no password).
 3. StorageWale Search Console: access for the report account.
 4. Search Console, for each site: is "Manual actions" and "Security issues" empty?
 5. StorageWale: is the facility in each city owned, rented or a partner's? Is it staffed?
 6. Photos and permission from real jobs.
+
+## 7. Same-address assessment (25 December, first reading)
+
+| Point | What we know | Source |
+|---|---|---|
+| Boards | Each business has its own board; a photo shows a DRS board outside and an AmEx board inside | Pradeep, his photos |
+| Tax registration | The two boards and websites carry different GSTINs | Observed |
+| Phones | Different main numbers. The second number on the DRS board, 7009920160, is also StorageWale's number | Observed |
+| Staff, separate rooms, customer visits | Not known | ask |
+
+**Result: likely fine to keep both profiles, not proven.** Google asks for brands that operate independently and permanent, clearly different signs. The boards in the photos are printed banners; fixed boards outside are safer. Do not merge, rename or move a profile. Do not use one photo with both names.
 
 ## 7. Rollback
 
