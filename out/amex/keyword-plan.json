@@ -1,6 +1,6 @@
 {
- "from": "2026-11-23",
- "to": "2026-12-20",
+ "from": "2026-11-25",
+ "to": "2026-12-22",
  "host": "americanpackersncr.in",
  "blogIdeas": [],
  "track": [
@@ -26,7 +26,7 @@
   },
   {
    "business_id": "amex",
-   "keyword": "packers and movers gurgaon sector 56",
+   "keyword": "packers and movers sector 37 gurgaon",
    "target_url": "",
    "check": "web",
    "location": "",
@@ -40,57 +40,64 @@
    "topic": "packers and movers gurgaon",
    "variants": [
     "movers and packers gurgaon",
-    "movers and packers gurgaon near me",
-    "packers and movers",
     "packers and movers in gurgaon",
     "packers and movers near me",
+    "movers and packers gurgaon near me",
+    "packers and movers",
+    "best packers and movers",
+    "best packers and movers gurgaon",
+    "gurgaon packers and movers",
     "movers and packers",
     "movers packers in gurgaon",
     "near me packers and movers"
    ],
-   "impressions": 36,
+   "impressions": 63,
    "clicks": 0,
-   "position": 24.8,
+   "position": 26.6,
    "page": "/",
    "fits": false,
    "kind": "page",
    "action": "new-page",
    "hasBlog": true,
-   "score": 54
+   "score": 94.5
   },
   {
    "topic": "american express packers and movers",
    "variants": [],
-   "impressions": 25,
+   "impressions": 32,
    "clicks": 0,
-   "position": 56.8,
+   "position": 46.3,
    "page": "/",
    "fits": false,
    "kind": "page",
    "action": "new-page",
    "hasBlog": false,
-   "score": 25
+   "score": 48
   },
   {
-   "topic": "packers and movers gurgaon sector 56",
+   "topic": "packers and movers sector 37 gurgaon",
    "variants": [
-    "packers and movers sector 37 gurgaon",
     "packers and movers sector 81 gurgaon",
+    "packers and movers gurgaon sector 43",
+    "packers and movers gurgaon sector 56",
+    "packers and movers sector 86 gurgaon",
     "packers and movers gurgaon sector 103",
+    "packers and movers in gurgaon sector 49",
+    "packers and movers in sector 86 gurgaon",
     "packers and movers sector 23 gurgaon",
     "packers and movers sector 56 gurgaon",
     "packers and movers sector 57 gurgaon",
     "packers and movers sector 70 gurgaon"
    ],
-   "impressions": 11,
+   "impressions": 21,
    "clicks": 0,
-   "position": 35.8,
+   "position": 34.7,
    "page": "/",
    "fits": false,
    "kind": "page",
    "action": "new-page",
    "hasBlog": false,
-   "score": 16.5
+   "score": 31.5
   },
   {
    "topic": "packers and movers palam vihar",
@@ -106,6 +113,21 @@
    "action": "new-page",
    "hasBlog": false,
    "score": 4.5
+  },
+  {
+   "topic": "agarwal packers and movers gurgaon",
+   "variants": [
+    "agarwal packers and movers chennai"
+   ],
+   "impressions": 3,
+   "clicks": 0,
+   "position": 67.3,
+   "page": "/",
+   "fits": false,
+   "kind": "page",
+   "action": "new-page",
+   "hasBlog": false,
+   "score": 3
   }
  ]
 }
