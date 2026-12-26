@@ -11,6 +11,7 @@ import { generateMonth, POST_SCHEMA, toCsv } from '../src/month.js';
 import { blogIdeasFor } from '../src/claudeblogs.js';
 import { generateBlogs, fetchSitePages, BLOG_SCHEMA, polishProblems, rewriteBlog, retopicBlog, topicTwin, holdReason } from '../src/blogs.js';
 import { POST_COLUMNS, BLOG_COLUMNS } from '../src/sheet.js';
+import { loadSpacing } from '../src/spacing.js';
 import { planQueue, remaining, budgeted, todayIST, addDays } from '../src/daily.js';
 
 // Columns an update may change in <id>_blogs (Apps Script action update-rows, only for blogs not live yet; id and date never change).
@@ -49,7 +50,8 @@ async function main() {
   if ((process.env.BLOG_WRITER || '').toLowerCase() === 'claude') say(claudeAlive ? `Blogs: Claude session (last delivered ${lastOk}); Gemini only fills gaps in the next ${process.env.BLOG_SAFETY_DAYS || 5} days.` : `Blogs: no Claude delivery since ${lastOk || 'ever'}, so Gemini writes the blogs today.`);
   const safety = addDays(today, Number(process.env.BLOG_SAFETY_DAYS || 5));
   const keep = t => !claudeBlogs || t.kind !== 'blog' || t.dates[0] <= safety;
-  const queue = planQueue(state, { today, perBiz }).filter(keep);
+  const queue = planQueue(state, { today, perBiz }).filter(keep)
+    .filter(t => t.kind !== 'blog' || loadSpacing()?.write_new !== false); // blog-spacing.json: enough blogs are written, no new ones
   const all = remaining(state, { today }).filter(keep);
   const nPosts = q => q.filter(t => t.kind === 'posts').reduce((n, t) => n + t.dates.length, 0), nBlogs = q => q.filter(t => t.kind === 'blog').length;
   say(`On ${today}: ${nPosts(all)} post(s) and ${nBlogs(all)} blog(s) still missing up to ${all.at(-1)?.dates.at(-1) || 'end of next month'}; today: ${nPosts(queue)} post(s) and ${nBlogs(queue)} blog(s) (${perBiz.blog} blog(s) + ${perBiz.posts * 10} posts per business at most). Budget ${budget} Gemini requests.`);

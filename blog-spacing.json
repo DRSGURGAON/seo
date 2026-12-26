@@ -1,0 +1,7 @@
+{
+  "note": "Pradeep 2026-12-26: one blog per website every 10-15 days. sync (src/spacing.js) gives blogs that are not live yet new dates this far apart. own = blogs written by hand in a website repo (real moves told by Pradeep); they take a slot. write_new false = no new blogs are generated.",
+  "gap_days": 12,
+  "from": "2026-12-26",
+  "write_new": false,
+  "own": { "defencerelocationservices.in": ["2027-01-01"] }
+}

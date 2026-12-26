@@ -14,6 +14,7 @@ import { loadState, planBlogs, promptFor, checkBlogs } from '../src/claudeblogs.
 import { BLOG_COLUMNS } from '../src/sheet.js';
 import { toCsv } from '../src/month.js';
 import { todayIST } from '../src/daily.js';
+import { loadSpacing } from '../src/spacing.js';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
@@ -34,6 +35,7 @@ if (cmd === 'plan') {
   // for the same date and sent as replacements (the sheet changes only keyword, slug, title, description, body, words, notes).
   const plan = args.includes('--held')
     ? state.filter(s => s.blogs).flatMap(s => s.blogs.filter(b => b.hold && b.date > today).map(b => ({ id: s.biz.id, date: b.date, replace: true, old: `${b.title} (${b.hold})` })))
+    : loadSpacing()?.write_new === false ? [] // blog-spacing.json: enough blogs are written, no new ones
     : planBlogs(state, { today, perBiz: Number(opt('--per-biz', 2)), max: Number(opt('--max', 8)) });
   const pages = new Map(), done = new Map();
   for (const { id, date } of plan) {

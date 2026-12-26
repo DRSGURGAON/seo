@@ -25,6 +25,8 @@ Pradeep edits one Google Sheet (tabs: Businesses, <id>_posts per profile, Photos
 ## Website blogs (separate from GBP posts)
 `<id>_posts` = GBP updates (short, daily, also in the widget). `<id>_blogs` = website-only articles (700-1400 words, Markdown body, one long-tail keyword each, page /blogs/<slug>/), never posted to GBP. `npm run blogs -- <id> <YYYY-MM>` / the "Generate month of blogs" Action (src/blogs.js) writes `out/<id>/<YYYY-MM>.blogs.csv` for import; Blog keywords are informational (questions, how-tos, cost factors, checklists, comparisons) and never name an area or a page the site already has (takenTopics: areas list + sitemap pages), so blogs do not compete with the area pages; each blog gets a different angle (BLOG_ANGLES). Count = Businesses `blogs_per_month` (empty = 8). Sync writes `out/<id>/blogs.json` (body + rendered html), only if the tab exists. The website (Astro, repo DRSGURGAON/website) builds /blogs/<slug>/ pages from out/amex/blogs.json at build time (src/data/blogs.ts), only on/after the blog date; its "Build and deploy" Action builds daily 06:00 IST into a `deploy` branch that Hostinger Git pulls (HOSTINGER-GIT.md there).
 
+Since 2026-12-26: one blog per website every 10-15 days (`blog-spacing.json`, `src/spacing.js`), no new blogs generated; see docs/HISTORY.md.
+
 ## Start here
 Read docs/SYSTEM.md first (one page: sites, what runs when, sessions, rules, common commands, open items). Older decisions and details: docs/HISTORY.md (grep it, do not read it whole). Weekly numbers: out/WEEKLY.md.
 
