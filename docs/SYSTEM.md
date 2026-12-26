@@ -49,3 +49,6 @@ Persistent sessions: AmEx pages session_01UvLJLwtb9ASZuu9u3rmCce, DRS pages sess
 ## Open items (update when done)
 - Pradeep: AmEx Search Console sitemap + Request indexing (12 area pages); StorageWale GSC access for the sheet Gmail; AmEx homepage facts (year, trucks, Sunday, claims, photos); Sector 56/57 society names; YouTube/Insta links for the DRS packing video.
 - Decisions pending: DRS price page as owner of "charges" searches (blog links to it); review WhatsApp system; amex81 category -> Mover; slow DRS new location pages (research 2026-12-18, reports/Local Maps ranking factors 2026.md).
+
+## SEO lock (2026-12-26)
+Existing pages are locked on all 3 sites (titles, H1, descriptions, URLs). Do not edit them until the end-of-January review unless Pradeep asks; see docs/HISTORY.md 2026-12-26 and `scripts/seo-lock.mjs` in each site.
