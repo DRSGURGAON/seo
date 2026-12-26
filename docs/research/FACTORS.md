@@ -14,7 +14,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing; anchor text for pages at 11-30 proposed 2026-12-22.)
 11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
 12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press. (Proposed 2026-12-21.)
-13. Page experience: speed / Core Web Vitals on mobile for the 3 sites.
+13. (closed 2026-12-26: lab test passes on all 3 sites; only a DRS hero-image fix.) Page experience: speed / Core Web Vitals on mobile.
 14. Title/snippet CTR: titles and meta descriptions vs ranking competitors (year, price, numbers).
 15. Topical coverage gaps: People-also-ask and related searches from the study not yet answered by any page or blog.
 16. (dropped 2026-12-12: doubled titles were not real.)
@@ -25,8 +25,9 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 21. GBP landing page per profile (proposed 2026-12-15 for amex81). Main AmEx profile stays on the homepage.
 22. GBP primary category test for amex81 (Transportation service -> Mover), only after 21 settles.
 23. (closed 2026-12-22: Pune moved up after the 12-12 titles: storage facility 42 -> 20, household storage pune 19.)
-24. Core Web Vitals check needs a PageSpeed API key (keyless quota is 0 from this session); measure once a key exists.
+24. (done 2026-12-26 with a local Chromium test instead of the PageSpeed API.)
 25. Topic owners + split-search report from Search Console (proposed 2026-12-19, DRS first; AmEx once its GSC data shows).
 26. AmEx Search Console data starts 2026-12-18 (property new); 13 AmEx pages last crawled Jul-Oct need "Request indexing".
 27. CTR: DRS /local-vs-intercity-moving-cost-gurgaon/ at position 5.9 with 113 impressions got 1 click; review title/description once there is more data.
 28. AmEx brand confusion: Search Console shows "american express gurgaon" searches (the card company). Keep "Packers and Movers" in every AmEx title/brand line.
+29. AmEx brand: "american express packers and movers" at position 7.8 for our own homepage (GSC 2026-12-22); same entity steps as 2026-12-25.
