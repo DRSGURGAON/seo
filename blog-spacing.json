@@ -1,5 +1,5 @@
 {
-  "note": "Pradeep 2026-12-27: 2 blogs a month per website (5th and 20th), each well researched and keyword-optimised, written by hand (docs/blog-playbook.md). queue false = the old generated blogs that are not live stay parked. write_new false = no new ones are generated. own = blogs that live in a website repo.",
+  "note": "Pradeep 2026-12-27: 2 blogs a month per website (5th and 20th), each well researched and keyword-optimised, written by hand (docs/blog-playbook.md). queue false = the old generated blogs that were not live are taken out of the feed (Pradeep 2026-12-27). write_new false = no new ones are generated. own = blogs that live in a website repo.",
   "gap_days": 15,
   "from": "2026-12-26",
   "queue": false,

@@ -18,7 +18,10 @@ Slots: 5th and 20th. Written by hand by the blog session (2nd and 17th), never b
 | Slot | AmEx | DRS | StorageWale |
 |---|---|---|---|
 | 1-5 Jan | [x] do packers and movers pack everything | [x] tower to tower shifting (real move) | [x] how to store a mattress |
-| 20 Jan | [ ] how to transport bike by train: charges, papers, train or packers | [ ] how to pack washing machine for shifting | [ ] how to store clothes long term without mould or smell |
-| 5 Feb | [ ] packers and movers GST: rate, bill, SAC code | [ ] transit insurance claim for household goods (we already get clicks for transit insurance) | [ ] how to protect stored furniture from termites |
-| 20 Feb | [ ] how to pack a TV without the box | [ ] vehicle NOC and re-registration, Delhi to Haryana | [ ] how to store books and papers long term |
-| 5 Mar | [ ] AC uninstallation and shifting: charges, who does it (ask Pradeep for AmEx facts) | [ ] gas connection transfer when you shift house | [ ] store or sell: old furniture when moving abroad |
+| 20 Jan | [x] how to transport bike by train: charges, papers, train or packers | [x] how to pack washing machine for shifting | [x] how to store clothes long term without mould or smell |
+| 5 Feb | [x] packers and movers GST: rate, bill, SAC code | [x] transit insurance claim for household goods (we already get clicks for transit insurance) | [x] how to protect stored furniture from termites |
+| 20 Feb | [x] how to pack a TV without the box | [x] vehicle NOC and re-registration, Delhi to Haryana | [x] how to store books and papers long term |
+| 5 Mar | [x] AC uninstallation and shifting: charges, who does it | [x] gas connection transfer when you shift house | [x] store or sell: old furniture when moving abroad |
+| 20 Mar | [x] address change after moving house | [x] how to pack kitchen items for shifting | [x] how to store a sofa long term |
+
+All slots to 31 March are written and dated (2026-12-27) and publish by themselves. A real move told by Pradeep takes the next slot of its site; the blog that was there moves to the first slot after March.

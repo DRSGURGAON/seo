@@ -11,5 +11,5 @@ spaceBlogs(list, id => list.find(x => x.biz.id === id).before, loadSpacing(), to
 for (const x of list) {
   x.feed.blogs = x.blogs;
   writeFileSync(`out/${x.id}/blogs.json`, JSON.stringify(x.feed, null, 2) + '\n');
-  console.log(`${x.id}: next`, x.blogs.filter(b => b.date > today && b.date < '2099').map(b => `${b.date} ${b.slug}`).join(', ') || 'nothing written yet');
+  console.log(`${x.id}: next`, x.blogs.filter(b => b.date > today).map(b => `${b.date} ${b.slug}`).join(', ') || 'nothing written yet');
 }

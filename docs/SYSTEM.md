@@ -17,10 +17,11 @@ GBP profiles: amex (main), amex81 (Sector 81, open 24h). DRS GBP = outside agenc
 |---|---|---|
 | 04:37 daily | Google review count (gbp-stats.yml) | out/<id>/gbp.json, gbp-history.json |
 | 05:17 daily | Sync from Google Sheet (sync.yml) | out/<id>/posts.json, blogs.json |
-| 10:37 on the 2nd and 17th | Blog session: next researched blog for each site (docs/blog-playbook.md) | own-blogs/, storagewale-src |
+| 10:37 on the 2nd and 17th | Blog session: checks the slot; all blogs to 20 March 2027 are written (docs/blog-playbook.md) | own-blogs/, storagewale-src |
 | 13:19 daily | Research session | docs/research/<date>.md |
 | 14:05 daily | Daily content (daily.yml): Gemini GBP posts | sheet + sync |
-| 15:47 daily, from 1 Jan 2027 | DRS pages session: ONE new page (queue drs-website scripts/pages-queue.md) | commits drs-website |
+| 15:47 on odd dates, 1 Jan to 31 Mar 2027 | DRS pages session: ONE new page, Delhi/NCR/routes (drs-website scripts/pages-queue.md) | commits drs-website |
+| 16:23 on even dates, 1 Jan to 31 Mar 2027 | AmEx pages session: ONE new page, Gurgaon sectors (scripts/amex-pages-queue.md) | commits the AmEx branch |
 | paused | AmEx pages session (queue website scripts/amex-pages-queue.md), starts when the DRS list is done | commits AmEx |
 | Mon 09:11 | Rankings (rank.yml, Serper, 61+ keywords) + audit + index check | out/<id>/RESULTS.md, AUDIT.md, INDEX.md |
 | Mon 10:37 | Search Console report (gsc.yml) | out/<id>/GSC.md, KEYWORD-PLAN.md |
@@ -51,4 +52,4 @@ Persistent sessions: AmEx pages session_01UvLJLwtb9ASZuu9u3rmCce, DRS pages sess
 - Decisions pending: DRS price page as owner of "charges" searches (blog links to it); review WhatsApp system; amex81 category -> Mover; slow DRS new location pages (research 2026-12-18, reports/Local Maps ranking factors 2026.md).
 
 ## SEO lock (2026-12-26)
-Existing pages are locked on all 3 sites (titles, H1, descriptions, URLs). Do not edit them until the end-of-January review unless Pradeep asks; see docs/HISTORY.md 2026-12-26 and `scripts/seo-lock.mjs` in each site.
+Existing pages are locked on all 3 sites (titles, H1, descriptions, URLs). Do not edit them until 31 March 2027 (Pradeep 2026-12-27: lock everything for 3 months, look at the result, change from April) unless Pradeep asks; see docs/HISTORY.md 2026-12-26 and `scripts/seo-lock.mjs` in each site.
