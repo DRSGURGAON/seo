@@ -12,7 +12,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 8. Niche pages with weak SERPs: document storage Gurgaon, bike storage Bangalore (only if the service is real). (Proposed 2026-12-20; both services real.)
 9. Brand clash StorageWale vs StorageWala: entity consistency (Organization schema sameAs, listings). (Proposed 2026-12-25: "storagewale" search shows only StorageWala.)
 10. Internal links: blogs -> money pages, area hub pages, breadcrumb. (Area-page part proposed 2026-12-13 with indexing; anchor text for pages at 11-30 proposed 2026-12-22.)
-11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions.
+11. AI search citations: third-party "best of" lists, directories with real traffic, consistent NAP, brand mentions. (Proposed 2026-12-27: ThreeBestRated, IndiaMART, quotable prices, monthly AI check.)
 12. Local links: housing societies/RWAs, builders, corporate HR, suppliers, local press. (Proposed 2026-12-21.)
 13. (closed 2026-12-26: lab test passes on all 3 sites; only a DRS hero-image fix.) Page experience: speed / Core Web Vitals on mobile.
 14. Title/snippet CTR: titles and meta descriptions vs ranking competitors (year, price, numbers).
