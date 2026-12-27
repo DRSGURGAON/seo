@@ -17,11 +17,11 @@ GBP profiles: amex (main), amex81 (Sector 81, open 24h). DRS GBP = outside agenc
 |---|---|---|
 | 04:37 daily | Google review count (gbp-stats.yml) | out/<id>/gbp.json, gbp-history.json |
 | 05:17 daily | Sync from Google Sheet (sync.yml) | out/<id>/posts.json, blogs.json |
-| 10:37 daily | Claude blogs runner session | blogs via "Add Claude blogs" Action |
+| 10:37 on the 2nd and 17th | Blog session: next researched blog for each site (docs/blog-playbook.md) | own-blogs/, storagewale-src |
 | 13:19 daily | Research session | docs/research/<date>.md |
-| 14:05 daily | Daily content (daily.yml): Gemini GBP posts + blog polish | sheet + sync |
-| 03:47 + 15:47 | DRS pages session (queue drs-website scripts/pages-queue.md) | commits drs-website |
-| 16:23 daily | AmEx pages session (queue website scripts/amex-pages-queue.md) | commits AmEx |
+| 14:05 daily | Daily content (daily.yml): Gemini GBP posts | sheet + sync |
+| 15:47 daily, from 1 Jan 2027 | DRS pages session: ONE new page (queue drs-website scripts/pages-queue.md) | commits drs-website |
+| paused | AmEx pages session (queue website scripts/amex-pages-queue.md), starts when the DRS list is done | commits AmEx |
 | Mon 09:11 | Rankings (rank.yml, Serper, 61+ keywords) + audit + index check | out/<id>/RESULTS.md, AUDIT.md, INDEX.md |
 | Mon 10:37 | Search Console report (gsc.yml) | out/<id>/GSC.md, KEYWORD-PLAN.md |
 | 2nd of month 06:13 | Citations check (citations.yml, ~55 Serper credits) | out/citations/CITATIONS.md; kits docs/citations/KITS.md |

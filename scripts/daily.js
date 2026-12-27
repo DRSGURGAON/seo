@@ -106,7 +106,8 @@ async function main() {
   // business gets its turn. Published blogs are never touched. First the blogs the websites hold back (same search topic as
   // an earlier blog: two pages competing in Google; or a wrong fact), nearest date first, then the ones below the quality rules.
   const polishPerBiz = Math.max(1, Number(process.env.POLISH_PER_BIZ || 3));
-  const todos = new Map(state.filter(s => s.blogs).map(s => [s, needsWork(s).map(w => ({ ...w, held: !!holdReason(s.biz, w.blog, s.blogs) }))
+  const parked = loadSpacing()?.queue === false; // generated blogs are parked (blog-spacing.json): do not spend calls on them
+  const todos = new Map(state.filter(s => s.blogs && !parked).map(s => [s, needsWork(s).map(w => ({ ...w, held: !!holdReason(s.biz, w.blog, s.blogs) }))
     .sort((a, b) => (b.held - a.held) || a.blog.date.localeCompare(b.blog.date))]));
   for (let round = 0; round < polishPerBiz; round++) for (const s of state) {
     const todo = todos.get(s) || [];

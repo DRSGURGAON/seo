@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 export const SPACING_FILE = 'blog-spacing.json';
 export const loadSpacing = (dir = '.') => (existsSync(`${dir}/${SPACING_FILE}`) ? JSON.parse(readFileSync(`${dir}/${SPACING_FILE}`, 'utf8')) : null);
+export const PARKED = '2099-12-31'; // never published
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const add = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const days = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
@@ -20,11 +21,14 @@ export function spaceBlogs(businesses, prevBlogs, cfg, today) {
       const pool = [];
       for (const b of blogs) {
         const p = prev.get(b.id);
-        if (p?.spaced && !p.hold && p.date <= today) { b.date = p.date; b.spaced = true; delete b.hold; fixed.push(b.date); } // went live on its slot
+        if (b.own) fixed.push(b.date); // hand-written: keeps its date
+        else if (p?.spaced && !p.hold && p.date <= today) { b.date = p.date; b.spaced = true; delete b.hold; fixed.push(b.date); } // went live on its slot
         else if (b.date < cfg.from) { if (!b.hold) fixed.push(b.date); }
         else if (!b.hold) pool.push(b);
       }
       pool.sort((a, b) => WINTER.test(b.title) - WINTER.test(a.title) || a.date.localeCompare(b.date));
+      // queue false: generated blogs that are not live stay parked; only hand-written ones go out.
+      if (cfg.queue === false) for (const b of pool.splice(0)) { b.date = PARKED; b.spaced = true; }
       pools.push(pool);
     }
     const free = d => fixed.every(f => days(f, d) >= cfg.gap_days);

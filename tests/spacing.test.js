@@ -18,3 +18,10 @@ test('a later sync keeps what went live and does not move the next slots', () =>
   const again = make(); spaceBlogs(again, prev, cfg, '2027-01-14');
   assert.deepEqual(dates(again), dates(first));
 });
+test('queue false: generated blogs are parked, hand-written ones keep their date', () => {
+  const l = make(); l[0].blogs.push({ id: 'own', date: '2027-01-05', title: 'real', own: true });
+  spaceBlogs(l, () => [], { ...cfg, queue: false }, '2026-12-27');
+  const d = dates(l);
+  assert.equal(d.a0, '2026-12-22'); assert.equal(d.own, '2027-01-05');
+  for (const k of ['a1', 'a3', 'b', 'c', 'd']) assert.equal(d[k], '2099-12-31');
+});

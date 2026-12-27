@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { loadWorkbook, parseWorkbook, feedHeader, blogFeed } from '../src/sheet.js';
 import { checkPosts, checkBlogs, checkAcrossProfiles } from '../src/check.js';
 import { applyMirror, MIRROR_FILE } from '../src/mirror.js';
+import { loadOwnBlogs, mergeOwn } from '../src/ownblogs.js';
 import { loadSpacing, spaceBlogs } from '../src/spacing.js';
 import { namePhotos, fillPhotos } from '../src/photoname.js';
 
@@ -56,7 +57,9 @@ async function main() {
     for (const b of blogs) if (b.hold && wasLive.has(b.id)) delete b.hold;
   }
 
-  // One blog per website every 10-15 days (blog-spacing.json).
+  // Hand-written blogs (own-blogs/<id>/*.md) join the feed.
+  for (const b of businesses) if (b.blogs) b.blogs = mergeOwn(b.blogs, loadOwnBlogs(b.biz.id));
+  // Which blogs go out when (blog-spacing.json).
   spaceBlogs(businesses, id => (existsSync(`out/${id}/blogs.json`) ? JSON.parse(readFileSync(`out/${id}/blogs.json`, 'utf8')).blogs || [] : []), loadSpacing(), todayIST);
 
   const writeIfChanged = (path, data) => {

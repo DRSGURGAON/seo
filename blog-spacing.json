@@ -1,7 +1,12 @@
 {
-  "note": "Pradeep 2026-12-26: one blog per website every 10-15 days. sync (src/spacing.js) gives blogs that are not live yet new dates this far apart. own = blogs written by hand in a website repo (real moves told by Pradeep); they take a slot. write_new false = no new blogs are generated.",
-  "gap_days": 12,
+  "note": "Pradeep 2026-12-27: 2 blogs a month per website (5th and 20th), each well researched and keyword-optimised, written by hand (docs/blog-playbook.md). queue false = the old generated blogs that are not live stay parked. write_new false = no new ones are generated. own = blogs that live in a website repo.",
+  "gap_days": 15,
   "from": "2026-12-26",
+  "queue": false,
   "write_new": false,
-  "own": { "defencerelocationservices.in": ["2027-01-01"] }
+  "own": {
+    "defencerelocationservices.in": [
+      "2027-01-01"
+    ]
+  }
 }

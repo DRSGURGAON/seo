@@ -1,5 +1,7 @@
 # Daily Claude blog session (instructions)
 
+**Replaced 2026-12-27 by docs/blog-playbook.md (2 researched blogs a month per site). Do not run the steps below.**
+
 A scheduled Claude Code session runs this every day. It writes the next website blogs for every business with the
 same prompt and the same checks as the Gemini writer, and hands them to the "Add Claude blogs" Action, which checks
 them again, adds them to the Google Sheet and runs Sync. Nothing here touches the sheet or a website directly.

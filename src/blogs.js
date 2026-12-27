@@ -363,6 +363,14 @@ export function markdownToHtml(md) {
     if (!line) { flushPara(); flushList(); continue; }
     if ((m = line.match(/^(#{2,4})\s+(.*)$/))) { flushPara(); flushList(); const n = Math.min(m[1].length, 4); out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
     if ((m = line.match(/^#\s+(.*)$/))) { flushPara(); flushList(); out.push(`<h2>${inline(m[1])}</h2>`); continue; }
+    if (/^\|.*\|$/.test(line)) { // table: header row, |---| row, body rows
+      flushPara(); flushList();
+      const cells = line.slice(1, -1).split('|').map(c => c.trim());
+      if (cells.every(c => /^:?-+:?$/.test(c))) continue;
+      if (out.at(-1)?.endsWith('</table>')) out[out.length - 1] = out.at(-1).replace(/<\/tbody><\/table>$/, `<tr>${cells.map(c => `<td>${inline(c)}</td>`).join('')}</tr></tbody></table>`);
+      else out.push(`<table><thead><tr>${cells.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody></tbody></table>`);
+      continue;
+    }
     const bullet = line.match(/^[-*•]\s+(.*)$/), numbered = line.match(/^\d+[.)]\s+(.*)$/);
     if (bullet || numbered) {
       flushPara();
