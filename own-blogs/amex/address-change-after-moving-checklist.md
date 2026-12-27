@@ -12,15 +12,15 @@ People leave this for months. Then a cheque book, a court notice or a new ATM ca
 
 ## In what order should you change your address?
 
-| When | What | Where | What to know |
-|---|---|---|---|
-| First week | Electricity, gas, internet | Provider's app or office | These bills become your address proof |
-| First week | Tenant verification, if renting | Police station or the state's citizen portal | Usually started by the owner |
-| Week 2 | Aadhaar | myAadhaar portal or centre | Needs a valid proof in your name |
-| Week 2-3 | Bank, cards, insurance, mutual funds | Bank app or branch | One KYC update can cover several |
-| Within 30 days | Vehicle RC | Parivahan portal or RTO | Form 33 |
-| Month 2 | Voter ID | ECI voter portal | Form 8 |
-| Month 2 | Driving licence, passport | Parivahan, Passport Seva | Update when needed or at renewal |
+| When | What | Where, and what to know |
+|---|---|---|
+| First week | Electricity, gas, internet | Provider's app or office. These bills become your address proof |
+| First week | Tenant verification, if renting | Police station or the state's citizen portal. Usually started by the owner |
+| Week 2 | Aadhaar | myAadhaar portal or centre. Needs a valid proof in your name |
+| Week 2-3 | Bank, cards, insurance, mutual funds | Bank app or branch. One KYC update can cover several |
+| Within 30 days | Vehicle RC | Parivahan portal or RTO. Form 33 |
+| Month 2 | Voter ID | ECI voter portal. Form 8 |
+| Month 2 | Driving licence, passport | Parivahan, Passport Seva. Update when needed or at renewal |
 
 ## How do you update the address in Aadhaar?
 
