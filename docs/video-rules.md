@@ -40,3 +40,6 @@ Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show othe
 - scripts/video/jan/: eng.js (three.js models: truck, house, building, person, car, crane, cartons, furniture; tags, lists, photo frames), drs.js / amex.js (one scene per video), *-lines.cjs (Hindi voice + screen text), kits.py (titles, descriptions, tags), index.html + app.js (page), rr.cjs (stills / frames), align.py (cuts the voice take into lines), mix.py (music), finish.py (joins, cover, kit, .srt). Build: npm i three esbuild @fontsource/poppins, esbuild app.js --bundle --outfile=app.b.js.
 - Free Gemini voice = 10 requests a day (resets 1:30 pm IST): put two scripts in one request (docs/voice/pair-*.txt).
 - A mover shown doing something wrong never stands next to our branded truck (truck({plain:1})). Photos are not in the repo.
+
+## Real move clips
+- 2026-12-30 Gurgaon to Hisar (DRS): scripts/video/hisar/ (snd.py, bg.py, v.html, voice docs/voice/drs-hisar.txt). Main keyword: packers and movers packing video (YouTube suggests it; the route itself has no suggestions). Blur the printed purple carton tape, skip shots with courier labels or the customer.

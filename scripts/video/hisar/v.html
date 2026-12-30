@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:P;font-weight:800;src:url(poppins-latin-800-normal.woff2)}@font-face{font-family:P;font-weight:700;src:url(poppins-latin-700-normal.woff2)}@font-face{font-family:P;font-weight:600;src:url(poppins-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0b1230;font-family:P;color:#fff}
+#cli{position:absolute;inset:0;width:1080px;height:1920px}
+#sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,34,.88) 0,rgba(8,12,34,.76) 400px,rgba(8,12,34,0) 680px)}
+#k{position:absolute;left:0;right:0;top:150px;text-align:center}#k span{display:inline-block;background:#ffd61e;color:#14204f;font-weight:700;font-size:37px;padding:10px 30px;white-space:nowrap;border-radius:40px}
+#h{position:absolute;left:40px;right:40px;top:245px;text-align:center;font-weight:800;font-size:86px;line-height:1.14}#h i{font-style:normal;color:#ffd61e;display:block}
+#rt{position:absolute;left:50px;right:50px;top:1130px;display:flex;gap:24px}
+#rt div{flex:1;background:#fff;color:#14204f;border-radius:36px;padding:26px 20px 30px;text-align:center}#rt b{display:block;font-weight:800;font-size:56px}#rt p{font-weight:700;font-size:46px;line-height:1.3}#rt em{display:block;font-style:normal;font-weight:700;font-size:38px;margin-top:14px;border-radius:20px;padding:10px;color:#fff}
+#e{position:absolute;inset:0;background:rgba(9,14,40,.8)}#e h1{position:absolute;left:40px;right:40px;top:330px;text-align:center;font-size:88px;line-height:1.16;font-weight:800}#e h1 i{font-style:normal;color:#ffd61e;display:block}
+.c{position:absolute;left:90px;right:90px;top:760px;background:#ffd61e;border-radius:40px;padding:34px;text-align:center;color:#14204f}.c div{background:#fff;border-radius:22px;padding:18px}.c img{height:130px;display:block;margin:auto}.c p{font-weight:800;font-size:98px;line-height:1.35}.c span{font-weight:700;font-size:40px;display:block}
+</style><body><img id=cli><div id=sh></div><div id=k><span>Packers and Movers Packing: Gurgaon to Hisar</span></div><div id=h></div>
+<div id=rt><div id=r1><b>Gurgaon</b><p>4th floor</p><em style="background:#1f9d55">Lift hai</em></div><div id=r2><b>Hisar</b><p>1st floor</p><em style="background:#d23b2f">Lift nahi, seedhiyan</em></div></div>
+<div id=e><h1>Doosre Sheher<br>Shift Hona Hai?<i>Pehle Free Survey</i></h1><div class=c><div><img src=drs.png></div><p>85508 00801</p><span>Packers and Movers, Gurgaon</span></div></div>
+<script src=tl.js></script><script>
+const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),eo=x=>1-Math.pow(1-cl(x),3),T=TL.T,s=(i,j=0)=>T[i][2][j]-.1;
+const H=[[0,'Gurgaon se Hisar<i>Ghar Shifting</i>'],[s(0,1),'Naye ghar mein<i>Lift Nahi Hai</i>'],[s(0,2),'Packing kaisi<i>Honi Chahiye?</i>'],[s(1),'Kahan se<i>Kahan Tak</i>'],[s(2),'Seedhiyon par<i>Ragad Ka Darr</i>'],[s(2,1),'Isliye<i>Mota Cover</i>'],[s(2,2),'Mota Cover<i>+ Tape</i>'],[s(2,3),'Mota Cover + Tape<i>+ Rassi</i>'],[s(3),'Furniture par bhi<i>Mota Cover</i>'],[s(4),'Nazuk saaman<i>Pehle Bubble Wrap</i>'],[s(4,1)+.0,'Phir<i>Carton Mein</i>'],[s(5),'Packing dekhkar<i>Customer Khush</i>']];
+let p='';function draw(t){$('cli').src='c/'+String(Math.min(Math.round(TL.D*30)-1,Math.round(t*30))).padStart(4,'0')+'.jpg';
+ let k=0;H.forEach((h,i)=>{if(t>=h[0])k=i});if(p!==H[k][1])$('h').innerHTML=p=H[k][1];const o=k?eo((t-H[k][0])/.25):1;$('h').style.opacity=o;$('h').style.transform=`translateY(${(1-o)*24}px)`;
+ const r=t>=s(1)&&t<s(2);$('rt').style.display=r?'flex':'none';[['r1',s(1)+.1],['r2',s(1,2)]].forEach(([i,a])=>{const o=eo((t-a)/.3);$(i).style.opacity=o;$(i).style.transform=`translateY(${(1-o)*60}px)`});
+ const E=t>=s(6);$('e').style.display=E?'':'none';$('k').style.display=$('h').style.display=E?'none':'';if(E){const z=t-s(6);$('e').style.opacity=eo(z/.3);const o=eo((z-.35)/.35),c=document.querySelector('.c');c.style.opacity=o;c.style.transform=`translateY(${(1-o)*70}px)`}}
+</script>
