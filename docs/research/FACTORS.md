@@ -23,7 +23,7 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 19. (Proposed 2026-12-25) Brand search: "Defence Relocation Services Gurgaon" shows defencerelocationservicesin.localo.site at #1 above our own site (Localo dropped; old Localo site should be removed or point to the real site).
 20. /bangalore/ StorageWale: weakest city; needs Bangalore-only facts once Search Console shows why it is not indexed. (Proposed 2026-12-23: 57% phrase overlap with /pune/, calculator 100% shared.)
 21. GBP landing page per profile (proposed 2026-12-15 for amex81). Main AmEx profile stays on the homepage.
-22. GBP primary category test for amex81 (Transportation service -> Mover), only after 21 settles.
+22. (2026-12-31: test cancelled; data says keep Transportation service primary; add secondary Mover + Moving and storage service instead.) GBP primary category test for amex81.
 23. (closed 2026-12-22: Pune moved up after the 12-12 titles: storage facility 42 -> 20, household storage pune 19.)
 24. (done 2026-12-26 with a local Chromium test instead of the PageSpeed API.)
 25. Topic owners + split-search report from Search Console (proposed 2026-12-19, DRS first; AmEx once its GSC data shows).
