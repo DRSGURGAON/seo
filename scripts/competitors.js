@@ -86,12 +86,21 @@ const data = { date: today, keywords: [], pages: {}, sites: {}, maps: {} };
 // QUERIES ("|" separated) = just print Google India top 10 for each query (e.g. site: checks), then stop.
 if (process.env.QUERIES) {
   const L = [`# Google queries (${today})`, ''];
-  for (const q of process.env.QUERIES.split('|').map(s => s.trim()).filter(Boolean)) {
-    let s = {}, org = [];
-    for (let page = 1; page <= (q.startsWith('site:') ? 5 : 1); page++) { // site: = count indexed pages, up to 50
+  for (const raw of process.env.QUERIES.split('|').map(s => s.trim()).filter(Boolean)) {
+    // "deep15: keyword" = first 15 result pages + Google Maps, to see where (or if) our sites show.
+    const deep = raw.match(/^deep(\d+):\s*(.+)$/), q = deep ? deep[2] : raw;
+    let s = {}, org = [], first = null;
+    for (let page = 1; page <= (deep ? Number(deep[1]) : q.startsWith('site:') ? 5 : 1); page++) { // site: = count indexed pages, up to 50
       s = await serper('search', { q, gl: 'in', hl: 'en', location: locationFor(process.env.QUERY_CITY || 'Gurgaon'), page });
-      org.push(...(s.organic || []).map(o => ({ ...o, position: org.length + o.position })));
-      if ((s.organic || []).length < 10) break;
+      first ||= s;
+      const base = org.length;
+      org.push(...(s.organic || []).map((o, i) => ({ ...o, title: deep ? `page ${page} | ${o.title}` : o.title, position: base + i + 1 })));
+      if (deep ? !(s.organic || []).length : (s.organic || []).length < 10) break;
+    }
+    if (deep) {
+      const m = await serper('maps', { q, gl: 'in', hl: 'en', ll: '@28.4595,77.0266,12z' });
+      L.push(`## Maps: ${q}`, '', ...(m.places || []).map((x, i) => `${i + 1}. ${x.title} | ${x.rating || ''} (${x.ratingCount || 0}) | ${x.address || ''} | ${x.website || ''}`), '');
+      L.push(`Map box on page 1: ${(first.places || []).map(x => x.title).join('; ') || 'none returned'}`, '');
     }
     L.push(`## ${q}`, '', `Results returned: ${org.length}${s.searchInformation?.totalResults ? `, Google estimate ${s.searchInformation.totalResults}` : ''}`, '', ...org.map(o => `${o.position}. ${o.link} | ${o.title}`), '');
     if (s.knowledgeGraph) L.push(`Knowledge panel: ${s.knowledgeGraph.title} (${s.knowledgeGraph.type || ''}) ${s.knowledgeGraph.rating ? `${s.knowledgeGraph.rating}/${s.knowledgeGraph.ratingCount}` : ''}`, '');
