@@ -42,4 +42,5 @@ Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show othe
 - A mover shown doing something wrong never stands next to our branded truck (truck({plain:1})). Photos are not in the repo.
 
 ## Real move clips
+- 2027-01-01 Three problem Shorts (DRS): scripts/video/problem/ (v.html scenes, lines.cjs, r.cjs render, align3.py, mix3.py, fin.py). Real photo behind, phone chat / quotation card marked MISAAL, problem in the first 2 seconds. Main keywords: packers and movers extra charges; tv packing for moving; packers and movers fraud. Helplines: 112, 1915 (consumer), 1930 (cyber).
 - 2026-12-30 Gurgaon to Hisar (DRS): scripts/video/hisar/ (snd.py, bg.py, v.html, voice docs/voice/drs-hisar.txt). Main keyword: packers and movers packing video (YouTube suggests it; the route itself has no suggestions). Blur the printed purple carton tape, skip shots with courier labels or the customer.

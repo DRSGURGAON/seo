@@ -1,0 +1,2 @@
+rm -f out/*; for i in drs-delivery-hold drs-tv-toota drs-advance-gaya; do F=$(python3 -c "import json;print(round(json.load(open('tl/$i.json'))['D']*30))"); for k in 0 1 2 3; do echo "$i r $((F*k/4)) $((F*(k+1)/4)) out/$i.$k.mp4"; done; done | xargs -P 4 -L 1 node r.cjs
+for i in drs-delivery-hold drs-tv-toota drs-advance-gaya; do for k in 0 1 2 3; do echo "file '$i.$k.mp4'"; done > out/$i.txt; ffmpeg -v error -y -f concat -i out/$i.txt -i vo/$i.mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/$i.mp4 || echo FAIL $i; done; echo DONE
