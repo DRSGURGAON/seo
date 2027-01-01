@@ -81,7 +81,7 @@ for (const biz of list) {
       if (web) {
         const pages = [];
         const prev = history.checks.filter(c => c.keyword === k.keyword && (force || c.date < today) && c.web !== undefined).pop();
-        const deep = depthFor(prev, today, depth);
+        const deep = depthFor(prev, today, k.full || depth);
         check.depth = deep;
         for (let page = 1; page <= deep / 10; page++) {
           const r = await serper('search', { q: k.keyword, gl: 'in', hl: 'en', location: loc, page });

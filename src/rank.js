@@ -30,7 +30,7 @@ export function mergeKeywordRows(sheetRows = [], tsv = '') {
 // Keywords to track for one business: the Keywords tab rows, or (no tab yet) its primary/secondary keyword and blog_focus.
 export function keywordsFor(biz, rows = []) {
   const own = rows.filter(r => r.business_id === biz.id && !/^(no|n|0|false)$/i.test(String(r.active || '').trim()));
-  const list = own.length ? own.map(r => ({ keyword: r.keyword, target_url: r.target_url || '', check: r.check || '', location: r.location || '', volume: r.volume || '' }))
+  const list = own.length ? own.map(r => ({ keyword: r.keyword, target_url: r.target_url || '', check: r.check || '', location: r.location || '', volume: r.volume || '', full: /to 100/.test(r.note || '') ? 100 : 0 })) // note "to 100" = look 10 pages deep
     : [biz.primary_keyword, biz.secondary_keyword, ...(biz.blog_focus || [])].filter(Boolean).map(keyword => ({ keyword, target_url: '', check: '', location: '', volume: '' }));
   const seen = new Set();
   return list.filter(k => k.keyword && !seen.has(norm(k.keyword)) && seen.add(norm(k.keyword)));
