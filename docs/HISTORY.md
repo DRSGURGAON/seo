@@ -96,3 +96,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2027-01-01 DRS YouTube views (Buffer): money-fight hook Short 1,315; car loading 367; packing photos 212; fridge 114; 5 things 106; Hisar 47 in 2 days; wide videos 6-17. Next videos: a customer problem with money or damage in the first 2 seconds, Shorts only.
 - 2027-01-01 Three new DRS problem Shorts made (truck held for extra money, TV broken, advance gone), suggested 4, 6, 8 January 7 pm; not published until Pradeep says OK.
 - 2027-01-02 Pradeep approved the 3 DRS problem Shorts. Instagram via Buffer: 4 Jan scheduled, 6 and 8 Jan added on 4 Jan evening when slots free up; YouTube by his hand, same dates, 7 pm.
+- 2027-01-02 Pradeep scheduled the 3 problem Shorts on YouTube by hand (4, 6, 8 Jan, 7 pm). Compare views with the January 3D Shorts after 10 Jan.
