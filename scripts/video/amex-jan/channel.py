@@ -24,10 +24,8 @@ open(C+'channel-details.md','w').write(f'''# AmEx YouTube channel: copy-paste
 ## Name
 American Express Packers and Movers
 
-## Handle (pehla khaali na ho to agla)
-1. @americanpackersncr
-2. @americanpackersgurgaon
-3. @americanpackersmoversgurgaon
+## Handle
+@americanpackersncr-y5r (purana channel, mat badaliye)
 
 ## Description
 {desc}
@@ -63,15 +61,32 @@ for i,v in enumerate(V):
     fo=O+('2-Videos-Pehla-Batch/' if i<9 else '3-Videos-Doosra-Batch/'); os.makedirs(fo,exist_ok=True); n=v[2]+'-gurgaon.mp4'; shutil.copy(src+n,fo+n)
     for d,f in (('4-Hindi-Captions/',v[2]+'-hindi.srt'),)+((('5-Thumbnail-Lambi-Videos/',v[2]+'-cover.jpg'),) if wd else ()): os.makedirs(O+d,exist_ok=True); shutil.copy(src+f,O+d+f)
     T+=f"\n=== VIDEO {i+1} ===\nFILE: {n}\nSCHEDULE: {v[1]} January 2027, {'11:00 AM' if wd else '7:00 PM'} IST\nPLAYLIST: {PN[PL.get(v[0],1)]}\nTITLE: {sec('YouTube title')}\nTAGS: {sec('Tags')}\nDESCRIPTION:\n{sec('Description')}\n"
-P1=f'''Kaam: mere YouTube account par American Express Packers and Movers ka channel taiyaar karo. YouTube Studio is Chrome mein khulega, login ho chuka hai.
+P1=f'''Kaam: mere purane YouTube channel "American Express Packers and movers Gurgaon" (@americanpackersncr-y5r) ki details theek karo. YouTube Chrome mein login hai.
 
-1. Pehle youtube.com par profile photo > "Switch account" kholkar dekho. Agar "American Express Packers and movers Gurgaon" (@americanpackersncr-y5r) naam ka channel dikhe, to naya mat banao, usi ko kholo aur neeche wali details usmein bharo. Na dikhe, to mujhse ek baar poocho ki naya channel banana hai ya doosri email se login karna hai. Main "naya" bolun, tabhi "Create a channel" karo.
-2. DRS / Defence Relocation wale channel mein kuch mat badalna.
-3. Neeche wali details bharo aur Publish dabao. Photo aur banner file main khud chunoonga, us jagah par rukkar mujhe batao.
-4. Phone verification ka code aaye to main khud daalunga.
-5. Aakhir mein batao kya bhar diya, aur channel ka link do.
+1. youtube.com par profile photo > "Switch account" kholo aur yahi channel chuno. Na dikhe to ruk jao aur mujhe batao, main doosri email se login karunga. Naya channel kabhi mat banana.
+2. DRS / Defence Relocation wale channel mein kuch mat badalna. Is channel ke purane videos bhi mat hatana.
+3. YouTube Studio > Customization > Profile mein Name, Description aur Links neeche wale daalo. Purani description poori hata do, usmein purana number aur purani website hai. Handle mat badalna.
+4. Picture aur Banner ki file main khud chunoonga, us jagah par rukkar mujhe batao.
+5. Settings > Channel mein Country, Keywords aur "not made for kids" bharo.
+6. Publish dabane se pehle mujhe dikhao. Phone verification ka code main khud daalunga.
 
-{open(C+'channel-details.md').read()}'''
+NAME
+American Express Packers and Movers
+
+DESCRIPTION
+{desc}
+
+LINKS
+Website: https://americanpackersncr.in
+Instagram: https://www.instagram.com/packersmoversingurgaon/
+Facebook: https://www.facebook.com/americanpackersmovers
+
+COUNTRY
+India
+
+KEYWORDS
+{kw}
+'''
 P2=f'''Kaam: YouTube Studio mein American Express Packers and Movers ke channel par in videos ko schedule karo. Shuru mein upar ka channel naam check karo. DRS / Defence Relocation ka channel khula ho to ruk jao.
 
 Files main khud Create > Upload videos mein daal chuka hoon, wo Content page par draft hain. Har draft kholo, file name neeche wali list se milao, aur:

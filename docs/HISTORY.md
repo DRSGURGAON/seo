@@ -99,3 +99,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2027-01-02 Pradeep scheduled the 3 problem Shorts on YouTube by hand (4, 6, 8 Jan, 7 pm). Compare views with the January 3D Shorts after 10 Jan.
 - 2027-01-02 AmEx January videos made from Pradeep's real photos and clips: 15 Shorts (4-31 Jan, 7 pm) and 3 wide videos; waiting for his OK, AmEx upload is by his hand. The older 15 AmEx 3D Shorts stay unpublished, for February.
 - 2027-01-02 Pradeep approved the AmEx January set (15 Shorts + 3 wide). He uploads and schedules on the AmEx channel by hand, dates in SCHEDULE.md of the zip.
+- 2027-01-02 AmEx YouTube: Pradeep chose the old channel @americanpackersncr-y5r (2017), no new channel. Kit and Chrome prompts: scripts/video/amex-jan/channel.py.
