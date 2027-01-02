@@ -101,3 +101,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2027-01-02 Pradeep approved the AmEx January set (15 Shorts + 3 wide). He uploads and schedules on the AmEx channel by hand, dates in SCHEDULE.md of the zip.
 - 2027-01-02 AmEx YouTube: Pradeep chose the old channel @americanpackersncr-y5r (2017), no new channel. Kit and Chrome prompts: scripts/video/amex-jan/channel.py.
 - 2027-01-02 YouTube check (public feed): DRS 23 videos, 13 subscribers, problem Shorts lead (rate badha diya 1,316, quotation 739 in a day), channel keywords empty; AmEx 12 old videos all without description, hashtag titles. Fix prompts sent.
+- 2027-01-02 Pradeep confirmed: DRS trucks have GPS tracking (fact may be used in videos and new pages; existing pages stay locked until 31 March).
