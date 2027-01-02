@@ -27,6 +27,7 @@ Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show othe
 - Keyword is also spoken or written on screen in the first 5 seconds, in the first line of the description, in the file name and in the captions (.srt).
 - Description: 2-3 useful lines, "Gurgaon" once or twice, number, link to the matching page of the site. 3 hashtags, tags box 6-8 phrases. No keyword lists in the description (YouTube spam policy).
 - Main keywords used: 01 Jan DRS packers and movers quotation; 02 Jan AmEx mattress packing for moving; 03 Jan DRS sabse sasta / cheapest packers and movers in gurgaon.
+- AmEx January real-photo set (4-31 Jan): sofa packing kaise karen; ac shifting kaise kare; bike parcel by train; scooty transport kaise kare; wooden crate packing; refrigerator shifting tips; washing machine shifting; truck loading; machine packing in wooden box; bubble wrap packing tips; packers and movers kaise book karen; part load transport service; transit insurance; ghar shifting kaise kare; cycle packing kaise karen; wide: house shifting packing tips, bike transport kaise kare, packers and movers kaise kaam karte hain.
 
 ## Concept (Pradeep 2026-12-24)
 - No guessing games or festival gimmicks ("Christmas gift, andar kya hai?" was rejected: not right for the business). Use real packing clips plus advice a customer can use; source: scripts/video/packing-check/.
@@ -44,3 +45,4 @@ Branding rules still apply: blur plates, keep KUNJEYANS sticker, never show othe
 ## Real move clips
 - 2027-01-01 Three problem Shorts (DRS): scripts/video/problem/ (v.html scenes, lines.cjs, r.cjs render, align3.py, mix3.py, fin.py). Real photo behind, phone chat / quotation card marked MISAAL, problem in the first 2 seconds. Main keywords: packers and movers extra charges; tv packing for moving; packers and movers fraud. Helplines: 112, 1915 (consumer), 1930 (cyber).
 - 2026-12-30 Gurgaon to Hisar (DRS): scripts/video/hisar/ (snd.py, bg.py, v.html, voice docs/voice/drs-hisar.txt). Main keyword: packers and movers packing video (YouTube suggests it; the route itself has no suggestions). Blur the printed purple carton tape, skip shots with courier labels or the customer.
+- 2027-01-02 AmEx real-photo set (15 Shorts + 3 wide): scripts/video/amex-jan/ (lines.cjs = script, headlines, picture and card per line; voices.cjs, prep.py crops and blurs, v.html one engine for 9:16 and 16:9, align.py, mix.py, all.sh render, fin.py kits). Number plates, client name, brand and other movers' names are cropped or blurred in prep.py.

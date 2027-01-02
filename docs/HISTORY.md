@@ -97,3 +97,4 @@ Videos live (2026-12-24): DRS "rate badha diya" Short RjrrWl_hruw got 1,300 view
 - 2027-01-01 Three new DRS problem Shorts made (truck held for extra money, TV broken, advance gone), suggested 4, 6, 8 January 7 pm; not published until Pradeep says OK.
 - 2027-01-02 Pradeep approved the 3 DRS problem Shorts. Instagram via Buffer: 4 Jan scheduled, 6 and 8 Jan added on 4 Jan evening when slots free up; YouTube by his hand, same dates, 7 pm.
 - 2027-01-02 Pradeep scheduled the 3 problem Shorts on YouTube by hand (4, 6, 8 Jan, 7 pm). Compare views with the January 3D Shorts after 10 Jan.
+- 2027-01-02 AmEx January videos made from Pradeep's real photos and clips: 15 Shorts (4-31 Jan, 7 pm) and 3 wide videos; waiting for his OK, AmEx upload is by his hand. The older 15 AmEx 3D Shorts stay unpublished, for February.
