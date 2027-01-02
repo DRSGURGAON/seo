@@ -34,3 +34,4 @@ Source of the first list: competitor study 2026-12-12 (docs/competitors/REPORT.m
 30. DRS invisible in Maps despite 216 reviews: same-address filter (audit plan item 2) or unknown profile settings; recheck after the DRS name fix.
 31. Watch (2026-12-29): Pune page out of top 30 after the 23-25 Dec content addition; wait for the 3-week median (pages locked). Wins: /gurgaon/document-storage/ #10, AmEx Sector 81 page #11, Sector 37 #19.
 32. Forum threads (Reddit/Quora) on page 1 for 14 keywords (proposed 2026-12-30); recheck which threads are still open.
+33. GBP Services/Products and justification lines (proposed 2027-01-02).
